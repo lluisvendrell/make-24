@@ -1532,7 +1532,7 @@ html_code = """<!DOCTYPE html>
           <span class="new-pill">EMPIEZA AQUÍ</span>
           <div class="icon">🎓</div>
           <div>
-            <h3>Academia Guiada</h3>
+            <h3>Academia Guiada 24</h3>
             <p>8 lecciones paso a paso desde pares directos hasta fracciones</p>
             <div class="mode-progress-badge" id="splash-academy-progress">Lección 1/8</div>
           </div>
@@ -1541,7 +1541,7 @@ html_code = """<!DOCTYPE html>
         <div class="mode-card" data-splash-mode="classic" role="button" tabindex="0">
           <div class="icon">🚀</div>
           <div>
-            <h3>Campaña Clásica</h3>
+            <h3>Campaña Clásica 24</h3>
             <p>Objetivo 24 con progresión de niveles y reto sorpresa de 20s</p>
           </div>
         </div>
@@ -1550,7 +1550,7 @@ html_code = """<!DOCTYPE html>
           <span class="new-pill">TECLADO</span>
           <div class="icon">⌨️</div>
           <div>
-            <h3>Expresión Directa</h3>
+            <h3>Expresión Directa 24</h3>
             <p>Escribe la fórmula completa (ej. (6 + 6) × 2) y apaga cada ficha</p>
           </div>
         </div>
