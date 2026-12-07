@@ -125,7 +125,7 @@ html_code = """<!DOCTYPE html>
     transition: background 0.55s ease;
   }
 
-  /* Tema especial y vibrante para Partida Sorpresa (idéntico a EquilibraX) */
+  /* Tema especial y vibrante para Partida Sorpresa */
   body.surprise-theme {
     background: radial-gradient(circle at 50% 22%, #581c1c 0%, #3b0d2a 46%, #140510 92%);
   }
@@ -259,13 +259,13 @@ html_code = """<!DOCTYPE html>
     border-color: #34d399;
     box-shadow: 0 14px 30px rgba(16, 185, 129, 0.28);
   }
-  .mode-card.mode-blitz {
-    border-color: rgba(244, 63, 94, 0.48);
-    background: linear-gradient(160deg, rgba(136, 19, 55, 0.45) 0%, rgba(23, 33, 56, 0.88) 100%);
+  .mode-card.mode-cifras {
+    border-color: rgba(244, 63, 94, 0.52);
+    background: linear-gradient(160deg, rgba(136, 19, 55, 0.48) 0%, rgba(23, 33, 56, 0.88) 100%);
   }
-  .mode-card.mode-blitz:hover {
+  .mode-card.mode-cifras:hover {
     border-color: #fb7185;
-    box-shadow: 0 14px 30px rgba(244, 63, 94, 0.28);
+    box-shadow: 0 14px 30px rgba(244, 63, 94, 0.32);
   }
   .mode-card.mode-variable {
     border-color: rgba(168, 85, 247, 0.45);
@@ -299,7 +299,7 @@ html_code = """<!DOCTYPE html>
   .mode-card.mode-academy .new-pill {
     background: linear-gradient(135deg, #0284c7, #38bdf8);
   }
-  .mode-card.mode-blitz .new-pill {
+  .mode-card.mode-cifras .new-pill {
     background: linear-gradient(135deg, #e11d48, #f43f5e);
   }
   .mode-card.mode-variable .new-pill {
@@ -326,7 +326,7 @@ html_code = """<!DOCTYPE html>
     border-color: rgba(52, 211, 153, 0.55);
     color: #6ee7b7;
   }
-  .mode-progress-badge.blitz-badge {
+  .mode-progress-badge.cifras-badge {
     background: rgba(244, 63, 94, 0.16);
     border-color: rgba(251, 113, 133, 0.45);
     color: #fda4af;
@@ -366,7 +366,7 @@ html_code = """<!DOCTYPE html>
     color: #ffffff;
   }
 
-  /* Barra Superior HUD (homologada con EquilibraX) */
+  /* Barra Superior HUD */
   .hud-top {
     position: relative;
     z-index: 40;
@@ -557,8 +557,8 @@ html_code = """<!DOCTYPE html>
     font-size: 0.68rem;
     font-weight: 800;
     letter-spacing: 0.3px;
-    cursor: pointer;
     white-space: nowrap;
+    user-select: none;
   }
 
   .toolbar { display: flex; align-items: center; gap: 6px; }
@@ -584,6 +584,8 @@ html_code = """<!DOCTYPE html>
   .btn-hint:hover:not(:disabled) { border-color: #fef08a; color: #fff; }
   .btn-surrender { background: linear-gradient(135deg, #be123c 0%, #e11d48 100%); border-color: #fda4af; color: #fff; }
   .btn-surrender:hover:not(:disabled) { border-color: #ffe4e6; color: #fff; }
+  .btn-cifras-submit { background: linear-gradient(135deg, #059669 0%, #10b981 100%); border-color: #6ee7b7; color: #fff; }
+  .btn-cifras-submit:hover:not(:disabled) { border-color: #d1fae5; color: #fff; }
   .btn-primary { background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%); border-color: #60a5fa; color: #fff; }
   .btn-continue {
     width: 100%; justify-content: center; padding: 12px 18px; font-size: 0.98rem;
@@ -621,6 +623,32 @@ html_code = """<!DOCTYPE html>
   }
 
   #fx-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 45; }
+
+  /* Cuenta atrás gigante en pantalla cuando quedan <= 10 segundos */
+  .final-countdown-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(5.5rem, 20dvh, 11rem);
+    font-weight: 900;
+    color: rgba(244, 63, 94, 0.22);
+    text-shadow: 0 0 38px rgba(244, 63, 94, 0.35);
+    pointer-events: none;
+    user-select: none;
+    z-index: 6;
+    display: none;
+    line-height: 1;
+  }
+  .final-countdown-overlay.visible {
+    display: block;
+    animation: countdownPulse 0.95s ease-out infinite;
+  }
+  @keyframes countdownPulse {
+    0% { transform: translate(-50%, -50%) scale(1.18); opacity: 0.42; }
+    100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.14; }
+  }
 
   .target-board-center {
     position: absolute;
@@ -749,6 +777,25 @@ html_code = """<!DOCTYPE html>
     box-shadow: 0 22px 54px rgba(244, 63, 94, 0.18), inset 0 1px 0 rgba(255,255,255,0.08);
   }
 
+  /* Barra de estado para Cifras y Letras */
+  .cifras-status-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 520px;
+    background: linear-gradient(135deg, rgba(136, 19, 55, 0.42) 0%, rgba(15, 23, 42, 0.92) 100%);
+    border: 1.5px solid rgba(251, 113, 133, 0.5);
+    border-radius: 14px;
+    padding: 8px 13px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.76rem;
+    font-weight: 800;
+  }
+  .cifras-status-bar.visible { display: flex; }
+
   /* Tarjeta de guía en Academia Guiada */
   .academy-coach-card {
     display: none;
@@ -860,14 +907,23 @@ html_code = """<!DOCTYPE html>
   }
   .hint-banner.visible { display: flex; }
 
+  /* Rejilla de 2 líneas (2x2 para 4 fichas, 3x2 para 6 fichas) */
   .tiles-row {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
     align-items: center;
+    justify-items: center;
     justify-content: center;
-    gap: clamp(10px, 2vw, 15px);
+    gap: clamp(10px, 1.8dvh, 14px) clamp(16px, 3.2vw, 26px);
     min-height: clamp(82px, 14dvh, 104px);
     position: relative;
+  }
+  .tiles-row.grid-6 {
+    grid-template-columns: repeat(3, auto);
+    gap: clamp(8px, 1.4dvh, 12px) clamp(12px, 2.4vw, 20px);
+  }
+  .tiles-row.single-center {
+    grid-template-columns: auto;
   }
 
   .tile-wrap {
@@ -878,7 +934,6 @@ html_code = """<!DOCTYPE html>
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, filter 0.2s ease;
   }
 
-  /* Estado apagado cuando la ficha ya fue escrita en Modo Expresión */
   .tile-wrap.used-off {
     opacity: 0.28;
     filter: grayscale(0.88);
@@ -890,10 +945,6 @@ html_code = """<!DOCTYPE html>
   }
   .tile-wrap.used-off .num-tile:hover {
     transform: none;
-  }
-  .tile-wrap.extra-error .num-tile {
-    outline: 3px solid #f43f5e !important;
-    box-shadow: 0 0 22px rgba(244, 63, 94, 0.75) !important;
   }
 
   .tile-tag {
@@ -1265,7 +1316,7 @@ html_code = """<!DOCTYPE html>
   .victory-modal {
     background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
     border: 1.5px solid rgba(52, 211, 153, 0.5); border-radius: 22px;
-    padding: 24px 28px; text-align: center; max-width: 410px; width: 100%;
+    padding: 24px 28px; text-align: center; max-width: 420px; width: 100%;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
   }
   .stars-row { font-size: 2.2rem; letter-spacing: 5px; margin-bottom: 8px; }
@@ -1275,7 +1326,7 @@ html_code = """<!DOCTYPE html>
   .victory-stats { display: flex; justify-content: center; gap: 18px; margin: 12px 0 18px 0; font-size: 0.84rem; color: var(--text-muted); }
   .victory-stats strong { font-family: 'JetBrains Mono', monospace; font-size: 1.02rem; font-weight: 900; color: #fbbf24; }
 
-  /* Anuncio espectacular de Subida de Nivel y Fin de Modo (homologado con EquilibraX) */
+  /* Anuncio espectacular de Subida de Nivel y Fin de Modo */
   .levelup-overlay {
     position: fixed;
     inset: 0;
@@ -1435,61 +1486,6 @@ html_code = """<!DOCTYPE html>
     font-weight: 700;
   }
 
-  .config-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin: 12px 0 16px 0;
-    text-align: left;
-  }
-  .config-section-label {
-    font-size: 0.7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: #94a3b8;
-    margin-top: 4px;
-  }
-  .option-row {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-  }
-  .option-btn {
-    padding: 8px 6px;
-    font-size: 0.74rem;
-    border-radius: 10px;
-    border: 1px solid #334155;
-    background: rgba(15, 23, 42, 0.85);
-    color: #cbd5e1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-  }
-  .option-btn.selected {
-    border-color: #38bdf8;
-    background: rgba(37, 99, 235, 0.28);
-    color: #ffffff;
-    box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
-  }
-  .tier-list {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-  .tier-btn {
-    width: 100%;
-    justify-content: space-between;
-    padding: 8px 12px;
-    font-size: 0.78rem;
-  }
-  .tier-btn.selected {
-    border-color: #fbbf24;
-    background: rgba(217, 119, 6, 0.25);
-    color: #fef08a;
-  }
-
   @media (max-width: 900px) {
     #splash-screen { justify-content: flex-start; padding: 16px 14px 28px 14px; }
     .mode-cards-layout { max-width: 370px; gap: 10px; }
@@ -1516,7 +1512,6 @@ html_code = """<!DOCTYPE html>
     .notebook-panel.open { transform: translateX(0); }
 
     .play-cluster { padding: 12px 10px; gap: 10px; }
-    .tiles-row { gap: 9px; }
     .btn-undo-inline { padding: 0 10px; font-size: 0.74rem; }
   }
 </style>
@@ -1524,11 +1519,11 @@ html_code = """<!DOCTYPE html>
 <body>
   <div class="bg-grid"></div>
 
-  <!-- PORTADA INICIAL DE MODOS (#splash-screen - homologada con EquilibraX) -->
+  <!-- PORTADA INICIAL DE MODOS (#splash-screen) -->
   <div id="splash-screen" role="dialog" aria-modal="true" aria-labelledby="splash-title-el">
     <div class="app-logo-badge">24</div>
     <h1 class="app-title" id="splash-title-el">Make 24</h1>
-    <p class="app-subtitle">Combina las 4 fichas con +, −, ×, ÷ para alcanzar el objetivo y ganar XP. Cada ficha crece según su magnitud numérica.</p>
+    <p class="app-subtitle">Combina las 4 fichas (1-9) con (+, −, ×, ÷) para alcanzar 24 o otro objetivo.</p>
 
     <div class="mode-cards-layout" id="splash-mode-cards">
       <!-- Fila superior (3 tarjetas — Progresión principal) -->
@@ -1547,7 +1542,7 @@ html_code = """<!DOCTYPE html>
           <div class="icon">🚀</div>
           <div>
             <h3>Campaña Clásica</h3>
-            <p>Objetivo 24 con progresión de niveles y reto sorpresa relámpago</p>
+            <p>Objetivo 24 con progresión de niveles y reto sorpresa de 20s</p>
           </div>
         </div>
 
@@ -1561,15 +1556,15 @@ html_code = """<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- Fila inferior (3 tarjetas — Contrarreloj, Objetivo Variable y Mano Propia) -->
+      <!-- Fila inferior (3 tarjetas — Cifras y Letras, Objetivo Variable y Mano Propia) -->
       <div class="mode-row mode-row-bottom">
-        <div class="mode-card mode-blitz" data-splash-mode="blitz" role="button" tabindex="0">
-          <span class="new-pill">45s</span>
-          <div class="icon">⏱️</div>
+        <div class="mode-card mode-cifras" data-splash-mode="cifras" role="button" tabindex="0">
+          <span class="new-pill">6 FICHAS</span>
+          <div class="icon">🔢</div>
           <div>
-            <h3>Contrarreloj</h3>
-            <p>Resuelve cada mano antes de agotar el reloj y gana ×1.5 XP</p>
-            <div class="mode-progress-badge blitz-badge">45 segundos</div>
+            <h3>Cifras y Letras</h3>
+            <p>Objetivo 1-999 con 6 fichas (1-99). Usa las 6 y acércate al máximo</p>
+            <div class="mode-progress-badge cifras-badge" id="splash-cifras-progress">Ronda 1 · Nivel 1</div>
           </div>
         </div>
 
@@ -1597,7 +1592,7 @@ html_code = """<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- Modal Anuncio de Subida de Nivel (idéntico a EquilibraX) -->
+  <!-- Modal Anuncio de Subida de Nivel -->
   <div class="levelup-overlay" id="levelup-overlay">
     <div class="levelup-card">
       <div class="levelup-ribbon">🏆 ¡ASCENSO DE NIVEL!</div>
@@ -1611,7 +1606,7 @@ html_code = """<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- Modal Final de Academia Completada (homologado con EquilibraX) -->
+  <!-- Modal Final de Academia Completada -->
   <div class="levelup-overlay" id="mode-completed-overlay">
     <div class="levelup-card">
       <div class="levelup-ribbon">🎓 ACADEMIA COMPLETADA</div>
@@ -1656,7 +1651,7 @@ html_code = """<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- HUD SUPERIOR (idéntico en estructura y estilo a EquilibraX) -->
+  <!-- HUD SUPERIOR -->
   <div class="hud-top">
     <div class="player-profile">
       <button id="btn-home" title="Menú principal">🏠</button>
@@ -1675,19 +1670,18 @@ html_code = """<!DOCTYPE html>
         </div>
       </div>
       <div class="timer-pill" id="timer-pill" title="Tiempo restante">⏱️<span id="timer-val">60s</span></div>
-      <div class="surprise-banner-hud" id="surprise-banner-hud" title="¡Reto sorpresa de 12 segundos! Resuélvelo antes de que llegue a 0 para ganar 100 pts">⚡ SORPRESA · 100 PTS</div>
+      <div class="surprise-banner-hud" id="surprise-banner-hud" title="¡Reto sorpresa de 20 segundos! Resuélvelo antes de que llegue a 0 para ganar 100 pts">⚡ SORPRESA · 100 PTS</div>
       <div class="learn-pill" id="learn-pill" title="Modo de aprendizaje guiado sin presión de reloj">🎓 Sin reloj</div>
       <div class="streak-pill" title="Racha de victorias">🔥<span id="streak-val">0</span></div>
       <button id="btn-reset-profile" class="btn-reset-profile" title="Reiniciar perfil y empezar desde nivel 1 (0 XP)">↺ 0</button>
-      <span id="mode-badge-hud" class="mode-badge-hud" title="Pulsa para cambiar modo o dificultad">🚀 CLÁSICO</span>
+      <span id="mode-badge-hud" class="mode-badge-hud">🚀 CLÁSICO</span>
     </div>
 
     <div class="toolbar">
-      <button id="btn-hint" class="btn-hint" title="Pedir pista (−10 pts) (H)">💡 <span class="btn-text-hide">Pista (−10)</span></button>
+      <button id="btn-hint" class="btn-hint" title="Pedir pista (H)">💡 <span class="btn-text-hide">Pista</span></button>
+      <button id="btn-cifras-submit" class="btn-cifras-submit" style="display:none;" title="Validar resultado final con las 6 fichas">✅ <span class="btn-text-hide">Plantarse</span></button>
       <button id="btn-surrender" class="btn-surrender" title="Rendirse y ver solución paso a paso (S)">🏳️ <span class="btn-text-hide">Solución</span></button>
-      <button id="btn-config" title="Elegir fase y modo de juego (M)">⚙️ <span class="btn-text-hide">Ajustes</span></button>
       <button id="btn-notebook-toggle" title="Cuaderno de pasos">📒</button>
-      <button id="btn-reset" title="Reiniciar mano (R)">🔄</button>
       <button id="btn-next" class="btn-primary" title="Nueva mano (N)">🎲 <span class="btn-text-hide">Nueva</span></button>
       <button id="btn-sound" title="Audio">🔊</button>
     </div>
@@ -1697,6 +1691,7 @@ html_code = """<!DOCTYPE html>
   <div class="main-arena">
     <div class="stage" id="stage">
       <canvas id="fx-canvas"></canvas>
+      <div class="final-countdown-overlay" id="final-countdown-overlay">10</div>
 
       <div class="target-board-center">
         <span class="target-label">🎯 Objetivo</span>
@@ -1709,6 +1704,12 @@ html_code = """<!DOCTYPE html>
       <div class="floating-toast" id="floating-toast">Mensaje</div>
 
       <div class="play-cluster" id="play-cluster">
+        <!-- Barra de estado de Cifras y Letras -->
+        <div class="cifras-status-bar" id="cifras-status-bar">
+          <span id="cifras-round-badge" style="color:#fda4af;">🔢 NIVEL 1 · RONDA 1/5</span>
+          <span id="cifras-best-badge" style="color:#fde047;">Mejor aprox.: —</span>
+        </div>
+
         <div class="academy-coach-card" id="academy-coach-card">
           <div class="academy-top-bar">
             <span class="academy-lesson-badge" id="academy-lesson-badge">LECCIÓN 1 / 8</span>
@@ -1773,7 +1774,7 @@ html_code = """<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- MODAL VICTORIA / BANDERA BLANCA -->
+      <!-- MODAL VICTORIA / BANDERA BLANCA / CIFRAS Y LETRAS -->
       <div class="victory-overlay" id="victory-overlay">
         <div class="victory-modal" id="victory-modal">
           <div class="stars-row" id="victory-icon">⭐⭐⭐</div>
@@ -1786,45 +1787,6 @@ html_code = """<!DOCTYPE html>
             <div><span id="vic-stat3-lbl">Racha:</span><br><strong id="vic-streak">1</strong></div>
           </div>
           <button class="btn-continue" id="btn-continue">Siguiente Reto ➔</button>
-        </div>
-      </div>
-
-      <!-- MODAL SELECTOR DE MODO Y FASE -->
-      <div class="victory-overlay" id="config-overlay">
-        <div class="victory-modal" style="border-color: rgba(56, 189, 248, 0.55); max-width: 460px;">
-          <div class="victory-title" style="color: #38bdf8;">Configuración de Laboratorio</div>
-          <div class="config-grid">
-            <div class="config-section-label">Modo de juego</div>
-            <div class="option-row">
-              <button class="option-btn" data-mode="classic">
-                <span>🚀 Campaña Clásica</span>
-                <span style="font-size:0.64rem; color:#94a3b8;">Objetivo 24</span>
-              </button>
-              <button class="option-btn" data-mode="academy">
-                <span>🎓 Academia</span>
-                <span style="font-size:0.64rem; color:#94a3b8;">8 lecciones guiadas</span>
-              </button>
-              <button class="option-btn" data-mode="formula">
-                <span>⌨️ Expresión</span>
-                <span style="font-size:0.64rem; color:#94a3b8;">Escribe la fórmula</span>
-              </button>
-              <button class="option-btn" data-mode="blitz">
-                <span>⏱️ Contrarreloj</span>
-                <span style="font-size:0.64rem; color:#94a3b8;">45s · ×1.5 XP</span>
-              </button>
-              <button class="option-btn" data-mode="variable" style="grid-column: span 2;">
-                <span>🎲 Objetivo Variable</span>
-                <span style="font-size:0.64rem; color:#94a3b8;">12, 16, 18, 20, 24, 30, 36</span>
-              </button>
-            </div>
-
-            <div class="config-section-label">Nivel / Dificultad</div>
-            <div class="tier-list" id="tier-selector-list"></div>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button id="btn-reset-save" style="flex:1; justify-content:center; border-color:#f43f5e; color:#fda4af;">🗑️ Borrar Progreso</button>
-            <button class="btn-continue" id="btn-close-config" style="flex:1.4; padding: 10px 14px; font-size:0.88rem;">Aplicar y Jugar ✓</button>
-          </div>
         </div>
       </div>
     </div>
@@ -1846,10 +1808,11 @@ html_code = """<!DOCTYPE html>
   const EPS = 1e-6;
   const POINTS_PER_LEVEL = 200;
   const HINT_COST = 10;
-  const BLITZ_SECONDS = 45;
+  const CIFRAS_SECONDS = 75;
   const CLASSIC_SECONDS = 60;
-  const SURPRISE_SECONDS = 12;
-  const STORAGE_KEY = "make24_lab_save_v2";
+  const SURPRISE_SECONDS = 20;
+  const CIFRAS_ROUNDS_PER_LEVEL = 5;
+  const STORAGE_KEY = "make24_lab_save_v3";
   const RANKS = ["🌱 Aprendiz", "⚡ Calculista", "🎯 Estratega", "🔥 Maestro 24", "👑 Gran Maestro"];
 
   const ACADEMY_LESSONS = [
@@ -1916,7 +1879,6 @@ html_code = """<!DOCTYPE html>
       level: 1,
       label: "Fase 1 · Muy Fácil",
       desc: "Parejas directas (6×4, 8×3) sin divisiones",
-      cssClass: "",
       curated: [
         [6, 4, 1, 1], [8, 3, 1, 1], [4, 6, 2, 1], [3, 8, 2, 2],
         [5, 1, 4, 1], [7, 1, 3, 1], [9, 1, 3, 1], [6, 2, 2, 1],
@@ -1928,7 +1890,6 @@ html_code = """<!DOCTYPE html>
       level: 2,
       label: "Fase 2 · Fácil",
       desc: "Sumas o restas previas para formar factores",
-      cssClass: "",
       curated: [
         [5, 3, 3, 1], [9, 3, 4, 1], [7, 5, 2, 1], [4, 4, 3, 2],
         [6, 3, 2, 2], [8, 4, 2, 1], [9, 6, 4, 2], [7, 2, 3, 2],
@@ -1940,7 +1901,6 @@ html_code = """<!DOCTYPE html>
       level: 3,
       label: "Fase 3 · Intermedio",
       desc: "Divisiones exactas y dos bloques combinados",
-      cssClass: "med",
       curated: [
         [8, 3, 6, 2], [4, 2, 5, 1], [9, 3, 8, 1], [7, 4, 2, 2],
         [6, 4, 5, 2], [9, 5, 3, 2], [8, 6, 4, 3], [7, 3, 5, 3]
@@ -1951,7 +1911,6 @@ html_code = """<!DOCTYPE html>
       level: 4,
       label: "Fase 4 · Desafío",
       desc: "Números negativos o productos mayores (5×5−1)",
-      cssClass: "hard",
       curated: [
         [5, 5, 2, 1], [7, 4, 4, 1], [9, 4, 3, 3],
         [8, 7, 3, 1], [6, 5, 4, 3], [9, 8, 3, 2]
@@ -1962,7 +1921,6 @@ html_code = """<!DOCTYPE html>
       level: 5,
       label: "Fase 5 · Experto",
       desc: "Fracciones intermedias clásicas (3,3,8,8 · 1,3,4,6)",
-      cssClass: "expert",
       curated: [
         [1, 3, 4, 6], [3, 3, 8, 8], [1, 5, 5, 5],
         [2, 5, 5, 10], [4, 4, 7, 7], [2, 7, 7, 10]
@@ -1971,12 +1929,22 @@ html_code = """<!DOCTYPE html>
     }
   ];
 
-  let profile = { xp: 0, level: 1, streak: 0, mode: "classic", solvedCount: 0, academyIdx: 0 };
+  let profile = {
+    xp: 0,
+    level: 1,
+    streak: 0,
+    mode: "classic",
+    solvedCount: 0,
+    academyIdx: 0,
+    cifrasRound: 1,
+    cifrasLevel: 1,
+    cifrasBestScore: 0
+  };
   let usedSignatures = new Set();
   let isCustomHandMode = false;
   let customHandData = { hand: [3, 3, 8, 8], target: 24 };
 
-  // Reto sorpresa relámpago en campaña clásica (homologado con EquilibraX)
+  // Reto sorpresa relámpago en campaña clásica (20s)
   let isSurpriseChallenge = false;
   let levelGamesPlayed = {};
   let surpriseTargetGameByLevel = {};
@@ -2000,7 +1968,10 @@ html_code = """<!DOCTYPE html>
         profile.streak = Number(parsed.streak) || 0;
         profile.solvedCount = Number(parsed.solvedCount) || 0;
         profile.academyIdx = Math.max(0, Math.min(ACADEMY_LESSONS.length, Number(parsed.academyIdx) || 0));
-        if (["classic", "academy", "formula", "blitz", "variable"].includes(parsed.mode)) {
+        profile.cifrasRound = Math.max(1, Number(parsed.cifrasRound) || 1);
+        profile.cifrasLevel = Math.max(1, Number(parsed.cifrasLevel) || 1);
+        profile.cifrasBestScore = Math.max(0, Number(parsed.cifrasBestScore) || 0);
+        if (["classic", "academy", "formula", "cifras", "variable"].includes(parsed.mode)) {
           profile.mode = parsed.mode;
         }
         if (Array.isArray(parsed.usedSignatures)) {
@@ -2019,6 +1990,9 @@ html_code = """<!DOCTYPE html>
         mode: profile.mode,
         solvedCount: profile.solvedCount,
         academyIdx: profile.academyIdx,
+        cifrasRound: profile.cifrasRound,
+        cifrasLevel: profile.cifrasLevel,
+        cifrasBestScore: profile.cifrasBestScore,
         usedSignatures: Array.from(usedSignatures).slice(-120)
       }));
     } catch (_) {}
@@ -2027,7 +2001,7 @@ html_code = """<!DOCTYPE html>
   loadProgress();
 
   /* =========================================================
-     SISTEMA DE SONIDO SINTETIZADO WEB AUDIO (IDÉNTICO A EQUILIBRAX)
+     SISTEMA DE SONIDO SINTETIZADO WEB AUDIO
      ========================================================= */
   let soundEnabled = true;
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -2083,6 +2057,7 @@ html_code = """<!DOCTYPE html>
   const sfx = {
     pop: () => playTone(430, 'sine', 0.08, 0.1, 0),
     select: () => playTone(560, 'triangle', 0.09, 0.1, 0),
+    tick: () => playTone(880, 'sine', 0.06, 0.09, 0),
     hint: () => { playTone(660, 'sine', 0.1, 0.11, 0); playTone(880, 'sine', 0.14, 0.11, 0.07); },
     merge: () => { playTone(520, 'triangle', 0.11, 0.11, 0); playTone(780, 'triangle', 0.15, 0.11, 0.05); },
     error: () => { playTone(620, 'sine', 0.13, 0.13, 0); playTone(290, 'sawtooth', 0.18, 0.08, 0.04); },
@@ -2260,6 +2235,106 @@ html_code = """<!DOCTYPE html>
     return solutions;
   }
 
+  /* =========================================================
+     MOTOR HEURÍSTICO PARA CIFRAS Y LETRAS (6 FICHAS 1-99 -> 1-999)
+     ========================================================= */
+  function findClosestCifrasPlan(tileObjs, targetVal) {
+    let bestDiff = Infinity;
+    let bestVal = null;
+    let bestPath = [];
+    let statesVisited = 0;
+    const MAX_STATES = 6500;
+
+    function search(arr, path) {
+      if (statesVisited++ > MAX_STATES || bestDiff < EPS) return;
+      if (arr.length === 1) {
+        const diff = Math.abs(arr[0].value - targetVal);
+        if (diff < bestDiff - 1e-7) {
+          bestDiff = diff;
+          bestVal = arr[0].value;
+          bestPath = path;
+        }
+        return;
+      }
+
+      // Ordenar pares priorizando cercanía intermedia
+      const n = arr.length;
+      const seen = new Set();
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          if (i === j) continue;
+          const tA = arr[i], tB = arr[j];
+          const a = tA.value, b = tB.value;
+          const rem = arr.filter((_, k) => k !== i && k !== j);
+
+          const cands = [
+            { op: '+', sym: '+', res: a + b, comm: true },
+            { op: '-', sym: '−', res: a - b, comm: false },
+            { op: '*', sym: '×', res: a * b, comm: true }
+          ];
+          if (Math.abs(b) > 1e-9) {
+            cands.push({ op: '/', sym: '÷', res: a / b, comm: false });
+          }
+
+          for (const c of cands) {
+            if (!Number.isFinite(c.res) || Math.abs(c.res) > 50000) continue;
+            const key = c.comm
+              ? `${c.op}:${Math.min(a, b).toFixed(4)}:${Math.max(a, b).toFixed(4)}`
+              : `${c.op}:${a.toFixed(4)}:${b.toFixed(4)}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+
+            const resLabel = formatNumber(c.res);
+            const nextExpr = buildCombinedExpr(tA, tB, c.sym);
+            const stepObj = {
+              uidA: tA.uid,
+              uidB: tB.uid,
+              labelA: tA.label,
+              labelB: tB.label,
+              op: c.op,
+              sym: c.sym,
+              resVal: c.res,
+              resLabel,
+              fullExpr: nextExpr,
+              desc: `${tA.label} ${c.sym} ${tB.label} = ${resLabel}`
+            };
+            search(
+              [...rem, { uid: null, value: c.res, label: resLabel, expr: nextExpr, origin: 'merged' }],
+              [...path, stepObj]
+            );
+            if (bestDiff < EPS || statesVisited > MAX_STATES) return;
+          }
+        }
+      }
+    }
+
+    search(tileObjs, []);
+    return { bestVal, bestDiff, bestPath };
+  }
+
+  function computeCifrasScore(val, targetVal) {
+    const diff = Math.abs(val - targetVal);
+    if (diff < EPS) return { score: 100, diff: 0 };
+    const roundedDiff = Math.round(diff * 100) / 100;
+    const score = Math.max(0, Math.round(100 - diff));
+    return { score, diff: roundedDiff };
+  }
+
+  function generateCifrasRound(cifrasLvl) {
+    // Objetivo aleatorio del 1 al 999
+    const target = Math.floor(Math.random() * 999) + 1;
+    // 6 números aleatorios del 1 al 99 (ajustando ligeramente la mezcla según nivel)
+    const hand = [];
+    for (let i = 0; i < 6; i++) {
+      if (cifrasLvl === 1 && i < 3) {
+        hand.push(Math.floor(Math.random() * 15) + 1);
+      } else {
+        hand.push(Math.floor(Math.random() * 99) + 1);
+      }
+    }
+    return { target, hand: shuffleArray(hand) };
+  }
+
   function hasAnySolution(tileObjs, targetVal) {
     return findBestPlans(tileObjs, targetVal, {}, 1).length > 0;
   }
@@ -2342,21 +2417,26 @@ html_code = """<!DOCTYPE html>
     return { hand: fallback, steps: plans[0].map(p => p.desc), fullFormula: plans[0][2].fullExpr, tier };
   }
 
-  function computeTileDimensions(value, allVals) {
+  function computeTileDimensions(value, allVals, tileCount) {
     const isMob = window.innerWidth <= 900;
     const isShort = window.innerHeight <= 720;
+    const isSix = tileCount > 4;
     const mag = Math.abs(value);
-    const maxMag = Math.max(...allVals.map(v => Math.abs(v)), 9);
+    const maxMag = Math.max(...allVals.map(v => Math.abs(v)), isSix ? 99 : 9);
     const minMag = Math.min(...allVals.map(v => Math.abs(v)), 1);
     const t = Math.abs(maxMag - minMag) < 1e-6
       ? 0.5
       : Math.max(0, Math.min(1, Math.sqrt(Math.max(0, (mag - minMag) / (maxMag - minMag)))));
 
-    const baseW = isMob ? 56 : (isShort ? 60 : 70);
-    const spanW = isMob ? 28 : (isShort ? 32 : 42);
+    const baseW = isSix
+      ? (isMob ? 54 : (isShort ? 58 : 66))
+      : (isMob ? 58 : (isShort ? 62 : 72));
+    const spanW = isSix
+      ? (isMob ? 22 : (isShort ? 24 : 30))
+      : (isMob ? 28 : (isShort ? 32 : 40));
     const w = Math.round(baseW + t * spanW);
     const h = Math.round(baseW + t * (spanW - 2));
-    const font = Math.round((isMob ? 17 : 20) + t * (isMob ? 8 : 11));
+    const font = Math.round((isSix ? (isMob ? 15 : 18) : (isMob ? 17 : 20)) + t * (isMob ? 7 : 10));
     return { w, h, font };
   }
 
@@ -2510,9 +2590,10 @@ html_code = """<!DOCTYPE html>
   let activeHint = null;
   let hintCycleIdx = 0;
 
-  // Sistema de temporizador unificado (homologado con EquilibraX)
+  // Sistema de temporizador unificado con cuenta atrás desde 10s
   let roundStartTime = Date.now();
   let timerInterval = null;
+  let lastCountdownSecond = null;
 
   const isUntimedLearningMode = () =>
     profile.mode === 'academy' || profile.mode === 'formula' || profile.mode === 'variable' || isCustomHandMode;
@@ -2521,45 +2602,75 @@ html_code = """<!DOCTYPE html>
     return Math.max(0, Math.floor((Date.now() - roundStartTime) / 1000));
   }
 
+  function hideFinalCountdown() {
+    const el = document.getElementById('final-countdown-overlay');
+    if (el) el.classList.remove('visible');
+    lastCountdownSecond = null;
+  }
+
   function stopRoundTimer() {
     if (timerInterval) {
       clearInterval(timerInterval);
       timerInterval = null;
     }
+    hideFinalCountdown();
   }
 
   function updateTimerHUD() {
     const pill = document.getElementById('timer-pill');
     const val = document.getElementById('timer-val');
+    const countdownEl = document.getElementById('final-countdown-overlay');
     if (!pill || !val) return;
-    if (isUntimedLearningMode()) return;
+    if (isUntimedLearningMode()) {
+      hideFinalCountdown();
+      return;
+    }
 
     const elapsed = getElapsedSeconds();
     const totalLimit = isSurpriseChallenge
       ? SURPRISE_SECONDS
-      : (profile.mode === 'blitz' ? BLITZ_SECONDS : CLASSIC_SECONDS);
+      : (profile.mode === 'cifras' ? CIFRAS_SECONDS : CLASSIC_SECONDS);
     const remaining = Math.max(0, totalLimit - elapsed);
 
     val.textContent = remaining + "s";
     pill.classList.remove('warn', 'danger', 'surprise-mode');
+
+    // Cuenta atrás visual desde 10s cuando queda poco tiempo
+    if (remaining <= 10 && remaining > 0 && !roundCompleted && !surrendered) {
+      if (countdownEl) {
+        countdownEl.textContent = String(remaining);
+        countdownEl.classList.add('visible');
+      }
+      if (lastCountdownSecond !== remaining) {
+        lastCountdownSecond = remaining;
+        sfx.tick();
+      }
+    } else {
+      hideFinalCountdown();
+    }
+
     if (isSurpriseChallenge) {
       pill.classList.add('surprise-mode');
-      if (remaining <= 4) pill.classList.add('danger');
+      if (remaining <= 10) pill.classList.add('danger');
       if (remaining === 0 && !roundCompleted && !surrendered) {
         stopRoundTimer();
         stopSurpriseRushMusic();
         surrenderRound(true);
       }
-    } else if (profile.mode === 'blitz') {
+    } else if (profile.mode === 'cifras') {
       if (remaining <= 10) pill.classList.add('danger');
-      else if (remaining <= 20) pill.classList.add('warn');
+      else if (remaining <= 25) pill.classList.add('warn');
+      if (remaining === 0 && !roundCompleted && !surrendered) {
+        stopRoundTimer();
+        finishCifrasRound(true);
+      }
+    } else {
+      if (remaining <= 10) pill.classList.add('danger');
+      else if (remaining <= 25) pill.classList.add('warn');
       if (remaining === 0 && !roundCompleted && !surrendered) {
         stopRoundTimer();
         surrenderRound(true);
       }
-    } else {
-      if (remaining <= 15) pill.classList.add('danger');
-      else if (remaining <= 30) pill.classList.add('warn');
     }
   }
 
@@ -2632,19 +2743,45 @@ html_code = """<!DOCTYPE html>
     } else if (roundCompleted) {
       stepHintEl.textContent = `✅ ¡Lección completada! Avanza a la siguiente para practicar otra técnica.`;
     } else {
-      stepHintEl.textContent = `↩️ Pulsa Deshacer o Reiniciar para volver a intentarlo.`;
+      stepHintEl.textContent = `↩️ Pulsa Deshacer para volver a intentarlo.`;
+    }
+  }
+
+  function renderCifrasStatusBar() {
+    const bar = document.getElementById('cifras-status-bar');
+    if (profile.mode !== 'cifras') {
+      bar.classList.remove('visible');
+      return;
+    }
+    bar.classList.add('visible');
+    document.getElementById('cifras-round-badge').textContent =
+      `🔢 NIVEL ${profile.cifrasLevel} · RONDA ${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`;
+
+    const bestEl = document.getElementById('cifras-best-badge');
+    if (tiles.length === 1) {
+      const { score, diff } = computeCifrasScore(tiles[0].value, currentTarget);
+      bestEl.textContent = diff === 0
+        ? `🎯 ¡EXACTO! (100 pts)`
+        : `Resultado: ${tiles[0].label} (dif. ${diff} → ${score} pts)`;
+    } else {
+      bestEl.textContent = `Quedan ${tiles.length} de 6 fichas por combinar`;
     }
   }
 
   function updateSplashProgressBadges() {
     const acadEl = document.getElementById('splash-academy-progress');
-    if (!acadEl) return;
-    if (profile.academyIdx >= ACADEMY_LESSONS.length) {
-      acadEl.textContent = `✅ Completado (${ACADEMY_LESSONS.length}/${ACADEMY_LESSONS.length})`;
-      acadEl.classList.add('completed');
-    } else {
-      acadEl.textContent = `Lección ${profile.academyIdx + 1}/${ACADEMY_LESSONS.length}`;
-      acadEl.classList.remove('completed');
+    if (acadEl) {
+      if (profile.academyIdx >= ACADEMY_LESSONS.length) {
+        acadEl.textContent = `✅ Completado (${ACADEMY_LESSONS.length}/${ACADEMY_LESSONS.length})`;
+        acadEl.classList.add('completed');
+      } else {
+        acadEl.textContent = `Lección ${profile.academyIdx + 1}/${ACADEMY_LESSONS.length}`;
+        acadEl.classList.remove('completed');
+      }
+    }
+    const cifEl = document.getElementById('splash-cifras-progress');
+    if (cifEl) {
+      cifEl.textContent = `Ronda ${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL} · Nivel ${profile.cifrasLevel}`;
     }
   }
 
@@ -2674,6 +2811,8 @@ html_code = """<!DOCTYPE html>
       if (profile.mode === 'academy') {
         const safeIdx = Math.min(profile.academyIdx, ACADEMY_LESSONS.length - 1);
         chip.textContent = `Academia ${safeIdx + 1}/${ACADEMY_LESSONS.length} · ${ACADEMY_LESSONS[safeIdx].title}`;
+      } else if (profile.mode === 'cifras') {
+        chip.textContent = `Cifras y Letras · Nivel ${profile.cifrasLevel} · Ronda ${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`;
       } else if (isCustomHandMode) {
         chip.textContent = `Mano propia · [${initialHand.join(', ')}] → ${currentTarget}`;
       } else {
@@ -2689,8 +2828,8 @@ html_code = """<!DOCTYPE html>
         modeBadge.textContent = '🎓 ACADEMIA';
       } else if (profile.mode === 'formula') {
         modeBadge.textContent = '⌨️ EXPRESIÓN';
-      } else if (profile.mode === 'blitz') {
-        modeBadge.textContent = '⏱️ CONTRARRELOJ';
+      } else if (profile.mode === 'cifras') {
+        modeBadge.textContent = `🔢 CIFRAS N${profile.cifrasLevel} (${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL})`;
       } else if (profile.mode === 'variable') {
         modeBadge.textContent = '🎲 VARIABLE';
       } else {
@@ -2704,14 +2843,15 @@ html_code = """<!DOCTYPE html>
     updateTimerHUD();
   }
 
-  /* Anuncio espectacular por pantalla al subir de nivel (idéntico a EquilibraX) */
-  function showLevelUpAnnouncement(newLvl, skillText) {
+  function showLevelUpAnnouncement(newLvl, skillText, customRibbon = "🏆 ¡ASCENSO DE NIVEL!", customTitle = null) {
     const overlay = document.getElementById('levelup-overlay');
     const numEl = document.getElementById('levelup-num');
     const rankEl = document.getElementById('levelup-rank');
     const skillEl = document.getElementById('levelup-skill');
+    const ribbonEl = overlay.querySelector('.levelup-ribbon');
     if (!overlay) return;
-    numEl.textContent = "NIVEL " + newLvl;
+    if (ribbonEl) ribbonEl.textContent = customRibbon;
+    numEl.textContent = customTitle || ("NIVEL " + newLvl);
     rankEl.textContent = RANKS[Math.min(RANKS.length - 1, newLvl - 1)];
     skillEl.textContent = skillText;
     overlay.classList.add('show');
@@ -2778,7 +2918,17 @@ html_code = """<!DOCTYPE html>
   }
 
   function resetProfileToZero() {
-    profile = { xp: 0, level: 1, streak: 0, mode: profile.mode, solvedCount: 0, academyIdx: 0 };
+    profile = {
+      xp: 0,
+      level: 1,
+      streak: 0,
+      mode: profile.mode,
+      solvedCount: 0,
+      academyIdx: 0,
+      cifrasRound: 1,
+      cifrasLevel: 1,
+      cifrasBestScore: 0
+    };
     usedSignatures.clear();
     isSurpriseChallenge = false;
     stopSurpriseRushMusic();
@@ -2827,6 +2977,16 @@ html_code = """<!DOCTYPE html>
       return;
     }
 
+    if (profile.mode === 'cifras') {
+      const cifrasData = generateCifrasRound(profile.cifrasLevel);
+      currentTarget = cifrasData.target;
+      initialHand = cifrasData.hand;
+      solutionSteps = [];
+      canonicalFormula = "";
+      resetCurrentHand(true);
+      return;
+    }
+
     if (profile.mode === 'classic') {
       const lvl = profile.level;
       levelGamesPlayed[lvl] = (levelGamesPlayed[lvl] || 0) + 1;
@@ -2835,7 +2995,7 @@ html_code = """<!DOCTYPE html>
         isSurpriseChallenge = true;
         surpriseTriggeredInLevel[lvl] = true;
         sfx.merge();
-        showToast("⚡ ¡PARTIDA SORPRESA! Resuélvela en ≤ 12s y gana 100 PTS", 'lesson', 3200);
+        showToast("⚡ ¡PARTIDA SORPRESA! Resuélvela en ≤ 20s y gana 100 PTS", 'lesson', 3200);
       }
     }
 
@@ -2878,6 +3038,8 @@ html_code = """<!DOCTYPE html>
 
     if (profile.mode === 'formula') {
       setStatus(`Escribe la expresión con las 4 fichas para obtener ${currentTarget}`);
+    } else if (profile.mode === 'cifras') {
+      setStatus(`Usa las 6 fichas para acercarte lo máximo posible a ${currentTarget}`);
     } else {
       setStatus("1º Toca una ficha · Atajos: + − * / y teclas 1-4");
     }
@@ -2892,7 +3054,7 @@ html_code = """<!DOCTYPE html>
   }
 
   function evaluateDeadEndState() {
-    if (roundCompleted || surrendered || tiles.length <= 1 || profile.mode === 'formula') {
+    if (roundCompleted || surrendered || tiles.length <= 1 || profile.mode === 'formula' || profile.mode === 'cifras') {
       isDeadEnd = false;
       return;
     }
@@ -2917,6 +3079,31 @@ html_code = """<!DOCTYPE html>
   function requestHint() {
     if (roundCompleted || surrendered || tiles.length <= 1) return;
 
+    if (profile.mode === 'cifras') {
+      const totalPoints = (profile.level - 1) * POINTS_PER_LEVEL + profile.xp;
+      if (!activeHint) {
+        if (totalPoints < HINT_COST) {
+          sfx.error();
+          showToast(`⚠️ Necesitas al menos ${HINT_COST} puntos para pedir una pista`, 'penalty', 2600);
+          return;
+        }
+        spendXP(HINT_COST);
+        showToast("💡 Pista activada", 'penalty', 2000);
+      }
+      const bestPlan = findClosestCifrasPlan(tiles, currentTarget);
+      const hb = document.getElementById('hint-banner');
+      if (bestPlan && bestPlan.bestPath && bestPlan.bestPath.length > 0) {
+        const next = bestPlan.bestPath[0];
+        activeHint = { uidA: next.uidA, uidB: next.uidB, op: next.op };
+        const diffTxt = bestPlan.bestDiff < EPS ? 'llega exacto' : `acerca a ${formatNumber(bestPlan.bestVal)}`;
+        hb.textContent = `💡 Prueba: ${next.labelA} ${next.sym} ${next.labelB} (= ${next.resLabel}) · ${diffTxt}`;
+        hb.classList.add('visible');
+        sfx.hint();
+        renderAll();
+      }
+      return;
+    }
+
     const plans = findBestPlans(tiles, currentTarget, {}, 8);
 
     if (profile.mode === 'formula') {
@@ -2928,7 +3115,7 @@ html_code = """<!DOCTYPE html>
           return;
         }
         spendXP(HINT_COST);
-        showToast(`💡 Pista activada (−${HINT_COST} puntos)`, 'penalty', 2200);
+        showToast("💡 Pista activada", 'penalty', 2000);
       }
       const hb = document.getElementById('hint-banner');
       if (plans.length > 0) {
@@ -2963,7 +3150,7 @@ html_code = """<!DOCTYPE html>
     }
 
     spendXP(HINT_COST);
-    showToast(`💡 Pista activada (−${HINT_COST} puntos)`, 'penalty', 2200);
+    showToast("💡 Pista activada", 'penalty', 2000);
 
     const hb = document.getElementById('hint-banner');
 
@@ -2989,12 +3176,122 @@ html_code = """<!DOCTYPE html>
     const extraTag = plans.length > 1 ? ` · (${plans.length} rutas, toca 💡 para alternar)` : '';
     hb.textContent = `💡 Prueba: ${nextStep.labelA} ${nextStep.sym} ${nextStep.labelB} (= ${nextStep.resLabel})${extraTag}`;
     hb.classList.add('visible');
-    setStatus(`💡 Pista (−${HINT_COST} pts): toca ${nextStep.labelA}, luego ${nextStep.sym} y luego ${nextStep.labelB}`, "op");
+    setStatus(`💡 Pista: toca ${nextStep.labelA}, luego ${nextStep.sym} y luego ${nextStep.labelB}`, "op");
     renderAll();
+  }
+
+  /* =========================================================
+     EVALUACIÓN Y CIERRE DE RONDA EN CIFRAS Y LETRAS
+     ========================================================= */
+  function finishCifrasRound(byTimeout = false) {
+    if (roundCompleted || surrendered) return;
+    stopRoundTimer();
+    clearHint();
+    roundCompleted = true;
+    firstUid = null;
+    selectedOp = null;
+
+    const usedAllSix = tiles.length === 1;
+    let userVal = null;
+    let earned = 0;
+    let diff = null;
+
+    if (usedAllSix) {
+      userVal = tiles[0].value;
+      const res = computeCifrasScore(userVal, currentTarget);
+      earned = res.score;
+      diff = res.diff;
+    } else {
+      earned = 0;
+    }
+
+    // Calcular también la mejor aproximación posible con las 6 fichas iniciales
+    const bestMachine = findClosestCifrasPlan(
+      initialHand.map((v, idx) => ({ uid: idx, value: Number(v), label: String(v), expr: String(v), origin: 'base' })),
+      currentTarget
+    );
+
+    if (earned > 0) {
+      profile.streak++;
+      profile.solvedCount++;
+      addXP(earned);
+      sfx.win();
+    } else {
+      profile.streak = 0;
+      saveProgress();
+      sfx.surrender();
+    }
+
+    const stageRect = document.getElementById('stage').getBoundingClientRect();
+    const clusterRect = document.getElementById('play-cluster').getBoundingClientRect();
+    const cx = clusterRect.left - stageRect.left + clusterRect.width / 2;
+    const cy = clusterRect.top - stageRect.top + clusterRect.height / 2;
+    if (earned >= 70) {
+      spawnParticles(cx - 60, cy, ['#34d399', '#fbbf24', '#38bdf8', '#ffffff'], 45, 9);
+      spawnParticles(cx + 60, cy, ['#34d399', '#fbbf24', '#f472b6', '#ffffff'], 45, 9);
+    }
+
+    const modal = document.getElementById('victory-modal');
+    modal.style.borderColor = earned === 100
+      ? 'rgba(52, 211, 153, 0.7)'
+      : (earned > 0 ? 'rgba(251, 191, 36, 0.6)' : 'rgba(244, 63, 94, 0.65)');
+
+    const stars = !usedAllSix
+      ? '⏳'
+      : (earned === 100 ? '🎯⭐⭐⭐' : (earned >= 80 ? '⭐⭐⭐' : (earned >= 50 ? '⭐⭐' : (earned > 0 ? '⭐' : '📊'))));
+    document.getElementById('victory-icon').textContent = stars;
+
+    if (!usedAllSix) {
+      document.getElementById('victory-title').textContent = byTimeout
+        ? `Tiempo agotado · Faltaron ${tiles.length - 1} fichas por usar`
+        : `Debes usar las 6 fichas (quedan ${tiles.length})`;
+    } else if (diff === 0) {
+      document.getElementById('victory-title').textContent = '🎯 ¡CLAVADO! (100 PUNTOS)';
+    } else {
+      document.getElementById('victory-title').textContent = `Aproximación a ${diff} del objetivo`;
+    }
+
+    const solEl = document.getElementById('victory-sol');
+    solEl.style.color = earned === 100 ? '#34d399' : (earned > 0 ? '#fde047' : '#fda4af');
+    solEl.style.fontSize = '1.15rem';
+
+    const machineExpr = bestMachine && bestMachine.bestPath.length > 0
+      ? `${bestMachine.bestPath[bestMachine.bestPath.length - 1].fullExpr} = ${formatNumber(bestMachine.bestVal)}`
+      : '';
+
+    if (usedAllSix) {
+      solEl.innerHTML = `${tiles[0].expr} = <strong>${formatNumber(userVal)}</strong> (Meta: ${currentTarget})` +
+        (machineExpr ? `<br><span style="font-size:0.82rem; color:#93c5fd;">Mejor opción posible: ${machineExpr}</span>` : '');
+    } else {
+      solEl.innerHTML = `No combinaste las 6 fichas a tiempo (0 pts)` +
+        (machineExpr ? `<br><span style="font-size:0.82rem; color:#93c5fd;">Mejor opción posible: ${machineExpr}</span>` : '');
+    }
+
+    document.getElementById('victory-expr').textContent =
+      `Cifras y Letras · Nivel ${profile.cifrasLevel} · Ronda ${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`;
+    document.getElementById('vic-stat1-lbl').textContent = 'Distancia:';
+    document.getElementById('vic-steps').textContent = usedAllSix ? String(diff) : 'Incompleto';
+    document.getElementById('vic-stat2-lbl').textContent = 'Puntuación:';
+    document.getElementById('vic-xp').textContent = `+${earned} pts`;
+    document.getElementById('vic-stat3-lbl').textContent = 'Ronda:';
+    document.getElementById('vic-streak').textContent = `${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`;
+
+    const isLastRound = profile.cifrasRound >= CIFRAS_ROUNDS_PER_LEVEL;
+    document.getElementById('btn-continue').textContent = isLastRound
+      ? `Subir a Nivel ${profile.cifrasLevel + 1} 🏆`
+      : `Siguiente Ronda (${profile.cifrasRound + 1}/${CIFRAS_ROUNDS_PER_LEVEL}) ➔`;
+
+    renderAll();
+    setTimeout(() => { document.getElementById('victory-overlay').style.display = 'flex'; }, 240);
   }
 
   function surrenderRound(byTimeout = false) {
     if (roundCompleted || surrendered) return;
+    if (profile.mode === 'cifras') {
+      finishCifrasRound(byTimeout);
+      return;
+    }
+
     stopRoundTimer();
     stopSurpriseRushMusic();
     clearHint();
@@ -3249,6 +3546,12 @@ html_code = """<!DOCTYPE html>
       }
 
       if (tiles.length === 1) {
+        if (profile.mode === 'cifras') {
+          // En Cifras y Letras, al combinar las 6 fichas se evalúa la distancia automáticamente
+          finishCifrasRound(false);
+          return;
+        }
+
         if (Math.abs(tiles[0].value - currentTarget) < EPS) {
           stopRoundTimer();
           stopSurpriseRushMusic();
@@ -3264,7 +3567,7 @@ html_code = """<!DOCTYPE html>
           const baseScore = Math.max(10, 60 - elapsedSec);
           const earned = wonSurprise
             ? 100
-            : (untimed ? 60 : (profile.mode === 'blitz' ? Math.round(baseScore * 1.5) : baseScore));
+            : (untimed ? 60 : baseScore);
 
           addXP(earned);
           sfx.win();
@@ -3437,21 +3740,37 @@ html_code = """<!DOCTYPE html>
 
   function renderAll() {
     const isFormula = profile.mode === 'formula';
+    const isCifras = profile.mode === 'cifras';
     const fInput = document.getElementById('formula-input');
     const formulaAnalysis = isFormula ? analyzeFormulaText(fInput.value, initialHand) : null;
 
     document.getElementById('formula-box').classList.toggle('visible', isFormula);
     document.getElementById('ops-strip').style.display = isFormula ? 'none' : 'flex';
 
+    // Alternar botones de toolbar según modo (en Cifras se muestra "Plantarse" en lugar de "Solución")
+    const surrenderBtn = document.getElementById('btn-surrender');
+    const cifrasSubmitBtn = document.getElementById('btn-cifras-submit');
+    surrenderBtn.style.display = isCifras ? 'none' : 'inline-flex';
+    cifrasSubmitBtn.style.display = isCifras ? 'inline-flex' : 'none';
+    cifrasSubmitBtn.disabled = roundCompleted || surrendered;
+
     renderAcademyCoach();
+    renderCifrasStatusBar();
 
     const row = document.getElementById('tiles-row');
     row.innerHTML = '';
+    row.classList.remove('grid-6', 'single-center');
+    if (tiles.length === 1) {
+      row.classList.add('single-center');
+    } else if (tiles.length > 4) {
+      row.classList.add('grid-6');
+    }
+
     const allVals = tiles.map(t => t.value);
     const isWinSingle = !isFormula && tiles.length === 1 && Math.abs(tiles[0].value - currentTarget) < EPS;
 
     tiles.forEach((tile, idx) => {
-      const dims = computeTileDimensions(tile.value, allVals);
+      const dims = computeTileDimensions(tile.value, allVals, tiles.length);
       const wrap = document.createElement('div');
       wrap.className = 'tile-wrap';
 
@@ -3558,7 +3877,6 @@ html_code = """<!DOCTYPE html>
     });
 
     const hintBtn = document.getElementById('btn-hint');
-    const surrenderBtn = document.getElementById('btn-surrender');
     hintBtn.disabled = roundCompleted || surrendered || tiles.length <= 1;
     surrenderBtn.disabled = roundCompleted || surrendered;
 
@@ -3567,7 +3885,7 @@ html_code = """<!DOCTYPE html>
   }
 
   /* =========================================================
-     NAVEGACIÓN DE PORTADA, MANO PROPIA Y CONFIGURACIÓN
+     NAVEGACIÓN DE PORTADA Y MANO PROPIA
      ========================================================= */
   function isSplashOpen() {
     return !document.getElementById('splash-screen').classList.contains('hidden');
@@ -3597,7 +3915,6 @@ html_code = """<!DOCTYPE html>
   function openSplashScreen() {
     stopRoundTimer();
     stopSurpriseRushMusic();
-    document.getElementById('config-overlay').style.display = 'none';
     document.getElementById('victory-overlay').style.display = 'none';
     document.getElementById('mode-completed-overlay').classList.remove('show');
     renderSplashPhaseStrip();
@@ -3623,7 +3940,6 @@ html_code = """<!DOCTYPE html>
     startNewRound();
   }
 
-  // Constructor de Mano Propia
   function previewCustomHand() {
     const nums = [1, 2, 3, 4].map(i => Math.max(1, Math.min(13, parseInt(document.getElementById('cust-n' + i).value, 10) || 1)));
     const tgt = Math.max(1, Math.min(100, parseInt(document.getElementById('cust-target').value, 10) || 24));
@@ -3702,64 +4018,6 @@ html_code = """<!DOCTYPE html>
 
   document.getElementById('btn-back-lobby-completed').addEventListener('click', openSplashScreen);
 
-  function openConfigModal() {
-    const overlay = document.getElementById('config-overlay');
-    document.querySelectorAll('[data-mode]').forEach(btn => {
-      btn.classList.toggle('selected', !isCustomHandMode && btn.dataset.mode === profile.mode);
-    });
-
-    const tierList = document.getElementById('tier-selector-list');
-    tierList.innerHTML = '';
-    if (profile.mode === 'academy') {
-      ACADEMY_LESSONS.forEach((les, idx) => {
-        const btn = document.createElement('button');
-        btn.className = 'tier-btn' + (profile.academyIdx === idx ? ' selected' : '');
-        btn.innerHTML = `<span><strong>${les.title}</strong></span><span style="font-size:0.7rem; color:#94a3b8;">[${les.hand.join(', ')}]</span>`;
-        btn.addEventListener('click', () => {
-          profile.academyIdx = idx;
-          saveProgress();
-          openConfigModal();
-        });
-        tierList.appendChild(btn);
-      });
-    } else {
-      PROGRESSIVE_TIERS.forEach(t => {
-        const btn = document.createElement('button');
-        btn.className = 'tier-btn' + (profile.level === t.level ? ' selected' : '');
-        btn.innerHTML = `<span><strong>${t.label}</strong></span><span style="font-size:0.7rem; color:#94a3b8;">${t.desc}</span>`;
-        btn.addEventListener('click', () => {
-          profile.level = t.level;
-          profile.xp = 0;
-          saveProgress();
-          openConfigModal();
-        });
-        tierList.appendChild(btn);
-      });
-    }
-
-    overlay.style.display = 'flex';
-  }
-
-  document.querySelectorAll('[data-mode]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      isCustomHandMode = false;
-      profile.mode = btn.dataset.mode;
-      saveProgress();
-      openConfigModal();
-    });
-  });
-
-  document.getElementById('btn-close-config').addEventListener('click', () => {
-    document.getElementById('config-overlay').style.display = 'none';
-    updateProfileHUD();
-    startNewRound();
-  });
-
-  document.getElementById('btn-reset-save').addEventListener('click', () => {
-    resetProfileToZero();
-    document.getElementById('config-overlay').style.display = 'none';
-  });
-
   document.querySelectorAll('.op-btn').forEach(btn => {
     btn.addEventListener('click', () => handleOperatorClick(btn.dataset.op));
   });
@@ -3800,9 +4058,7 @@ html_code = """<!DOCTYPE html>
   document.getElementById('btn-undo').addEventListener('click', undoStep);
   document.getElementById('btn-hint').addEventListener('click', requestHint);
   document.getElementById('btn-surrender').addEventListener('click', () => surrenderRound(false));
-  document.getElementById('btn-config').addEventListener('click', openConfigModal);
-  document.getElementById('mode-badge-hud').addEventListener('click', openConfigModal);
-  document.getElementById('btn-reset').addEventListener('click', () => resetCurrentHand(false));
+  document.getElementById('btn-cifras-submit').addEventListener('click', () => finishCifrasRound(false));
   document.getElementById('btn-next').addEventListener('click', () => {
     if (!roundCompleted && !surrendered && history.length > 0 && !isUntimedLearningMode()) {
       profile.streak = 0;
@@ -3814,6 +4070,27 @@ html_code = """<!DOCTYPE html>
     if (isCustomHandMode) {
       openCustomHandBuilder();
       return;
+    }
+    if (profile.mode === 'cifras') {
+      if (profile.cifrasRound >= CIFRAS_ROUNDS_PER_LEVEL) {
+        profile.cifrasLevel++;
+        profile.cifrasRound = 1;
+        saveProgress();
+        document.getElementById('victory-overlay').style.display = 'none';
+        showLevelUpAnnouncement(
+          profile.cifrasLevel,
+          `Cifras y Letras · Nivel ${profile.cifrasLevel} (Ronda 1/${CIFRAS_ROUNDS_PER_LEVEL})`,
+          "🔢 ¡NIVEL SUPERADO EN CIFRAS!",
+          `NIVEL ${profile.cifrasLevel}`
+        );
+        startNewRound();
+        return;
+      } else {
+        profile.cifrasRound++;
+        saveProgress();
+        startNewRound();
+        return;
+      }
     }
     if (profile.mode === 'academy' && !surrendered) {
       profile.academyIdx++;
@@ -3875,19 +4152,16 @@ html_code = """<!DOCTYPE html>
     }
     if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
     if (isSplashOpen()) return;
-    if (document.getElementById('config-overlay').style.display === 'flex') return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoStep(); }
     else if (e.key === '+' || e.key === '-') { e.preventDefault(); handleOperatorClick(e.key); }
     else if (e.key === '*' || e.key.toLowerCase() === 'x') { e.preventDefault(); handleOperatorClick('*'); }
     else if (e.key === '/') { e.preventDefault(); handleOperatorClick('/'); }
-    else if (['1', '2', '3', '4'].includes(e.key)) {
+    else if (['1', '2', '3', '4', '5', '6'].includes(e.key)) {
       const idx = parseInt(e.key, 10) - 1;
       if (tiles[idx]) handleTileClick(tiles[idx].uid);
     }
     else if (e.key.toLowerCase() === 'h') requestHint();
     else if (e.key.toLowerCase() === 's') surrenderRound(false);
-    else if (e.key.toLowerCase() === 'm') openConfigModal();
-    else if (e.key.toLowerCase() === 'r') resetCurrentHand(false);
     else if (e.key.toLowerCase() === 'n') startNewRound();
   });
 
