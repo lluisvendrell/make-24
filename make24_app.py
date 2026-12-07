@@ -334,7 +334,7 @@ html_code = """<!DOCTYPE html>
 
   .mode-card .icon { font-size: 2rem; margin-bottom: 8px; }
   .mode-card h3 { margin: 0 0 5px 0; font-size: 1.02rem; font-weight: 800; color: #fff; }
-  .mode-card p { margin: 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; }
+  .mode-card p { margin: 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.38; }
 
   .splash-phase-strip {
     margin-top: 16px;
@@ -777,7 +777,7 @@ html_code = """<!DOCTYPE html>
     box-shadow: 0 22px 54px rgba(244, 63, 94, 0.18), inset 0 1px 0 rgba(255,255,255,0.08);
   }
 
-  /* Barra de estado para Cifras y Letras */
+  /* Barra de estado para MAKE ??? */
   .cifras-status-bar {
     display: none;
     align-items: center;
@@ -1556,24 +1556,14 @@ html_code = """<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- Fila inferior (3 tarjetas — Cifras y Letras, Objetivo Variable y Mano Propia) -->
+      <!-- Fila inferior (3 tarjetas — Objetivo Variable, Mano Propia y MAKE ??? último) -->
       <div class="mode-row mode-row-bottom">
-        <div class="mode-card mode-cifras" data-splash-mode="cifras" role="button" tabindex="0">
-          <span class="new-pill">6 FICHAS</span>
-          <div class="icon">🔢</div>
-          <div>
-            <h3>Cifras y Letras</h3>
-            <p>Objetivo 1-999 con 6 fichas (1-99). Usa las 6 y acércate al máximo</p>
-            <div class="mode-progress-badge cifras-badge" id="splash-cifras-progress">Ronda 1 · Nivel 1</div>
-          </div>
-        </div>
-
         <div class="mode-card mode-variable" data-splash-mode="variable" role="button" tabindex="0">
           <span class="new-pill">NUEVO</span>
           <div class="icon">🎲</div>
           <div>
             <h3>Objetivo Variable</h3>
-            <p>Cada ronda cambia la meta numérica (12, 16, 18, 20, 24, 30 o 36)</p>
+            <p>Cada ronda cambia la meta numérica<br>(12, 16, 18, 20, 24, 30 o 36)</p>
           </div>
         </div>
 
@@ -1582,6 +1572,16 @@ html_code = """<!DOCTYPE html>
           <div>
             <h3>Crear Mano Propia</h3>
             <p>Elige 4 números y una meta personalizada verificada al instante</p>
+          </div>
+        </div>
+
+        <div class="mode-card mode-cifras" data-splash-mode="cifras" role="button" tabindex="0">
+          <span class="new-pill">6 FICHAS</span>
+          <div class="icon">🔢</div>
+          <div>
+            <h3>MAKE ???</h3>
+            <p>Objetivo 1-999 con 6 fichas (1-99). Usa las 6 y acércate al máximo</p>
+            <div class="mode-progress-badge cifras-badge" id="splash-cifras-progress">Ronda 1 · Nivel 1</div>
           </div>
         </div>
       </div>
@@ -1704,9 +1704,9 @@ html_code = """<!DOCTYPE html>
       <div class="floating-toast" id="floating-toast">Mensaje</div>
 
       <div class="play-cluster" id="play-cluster">
-        <!-- Barra de estado de Cifras y Letras -->
+        <!-- Barra de estado para MAKE ??? -->
         <div class="cifras-status-bar" id="cifras-status-bar">
-          <span id="cifras-round-badge" style="color:#fda4af;">🔢 NIVEL 1 · RONDA 1/5</span>
+          <span id="cifras-round-badge" style="color:#fda4af;">🔢 MAKE ??? · NIVEL 1 · RONDA 1/5</span>
           <span id="cifras-best-badge" style="color:#fde047;">Mejor aprox.: —</span>
         </div>
 
@@ -1774,7 +1774,7 @@ html_code = """<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- MODAL VICTORIA / BANDERA BLANCA / CIFRAS Y LETRAS -->
+      <!-- MODAL VICTORIA / BANDERA BLANCA / MAKE ??? -->
       <div class="victory-overlay" id="victory-overlay">
         <div class="victory-modal" id="victory-modal">
           <div class="stars-row" id="victory-icon">⭐⭐⭐</div>
@@ -1812,6 +1812,7 @@ html_code = """<!DOCTYPE html>
   const CLASSIC_SECONDS = 60;
   const SURPRISE_SECONDS = 20;
   const CIFRAS_ROUNDS_PER_LEVEL = 5;
+  const CIFRAS_EXACT_BONUS = 50;
   const STORAGE_KEY = "make24_lab_save_v3";
   const RANKS = ["🌱 Aprendiz", "⚡ Calculista", "🎯 Estratega", "🔥 Maestro 24", "👑 Gran Maestro"];
 
@@ -2009,22 +2010,48 @@ html_code = """<!DOCTYPE html>
   let rushMusicInterval = null;
   let rushStepIdx = 0;
 
-  function playTone(freq, type, duration, vol, delay) {
+  function playTone(freq, type, duration, vol, delay, endFreq) {
     if (!soundEnabled || !AudioCtx) return;
     try {
       if (!audioCtx) audioCtx = new AudioCtx();
       if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime + (delay || 0);
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = type || 'sine';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + (delay || 0));
-      gain.gain.setValueAtTime(vol || 0.1, audioCtx.currentTime + (delay || 0));
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (delay || 0) + (duration || 0.12));
+      osc.frequency.setValueAtTime(freq, now);
+      if (typeof endFreq === 'number') {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + (duration || 0.14));
+      }
+      gain.gain.setValueAtTime(vol || 0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (duration || 0.12));
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.start(audioCtx.currentTime + (delay || 0));
-      osc.stop(audioCtx.currentTime + (delay || 0) + (duration || 0.12));
+      osc.start(now);
+      osc.stop(now + (duration || 0.12));
     } catch (_) {}
+  }
+
+  // Fanfarria especial + traca de fuegos artificiales al acertar el número exacto en MAKE ???
+  function playExactJackpotFanfare() {
+    const melody = [
+      { f: 523.25, t: 'triangle', d: 0.16, v: 0.18, del: 0.00 },
+      { f: 659.25, t: 'triangle', d: 0.16, v: 0.18, del: 0.11 },
+      { f: 783.99, t: 'triangle', d: 0.16, v: 0.19, del: 0.22 },
+      { f: 1046.50, t: 'triangle', d: 0.28, v: 0.22, del: 0.34 },
+      { f: 1318.51, t: 'sine',     d: 0.24, v: 0.16, del: 0.52 },
+      { f: 1567.98, t: 'triangle', d: 0.45, v: 0.22, del: 0.66 },
+      { f: 1046.50, t: 'sine',     d: 0.18, v: 0.14, del: 0.88 },
+      { f: 1567.98, t: 'triangle', d: 0.55, v: 0.22, del: 1.02 }
+    ];
+    melody.forEach(n => playTone(n.f, n.t, n.d, n.v, n.del));
+
+    // Silbidos y estallidos simulados de fuegos artificiales
+    const bursts = [0.25, 0.58, 0.92, 1.24];
+    bursts.forEach((bDel, idx) => {
+      playTone(340 + idx * 90, 'sine', 0.18, 0.08, bDel, 1150 + idx * 140);
+      playTone(920 - idx * 80, 'sawtooth', 0.22, 0.07, bDel + 0.16, 140);
+    });
   }
 
   const RUSH_NOTES = [587.33, 698.46, 880.00, 698.46, 659.25, 783.99, 987.77, 1174.66];
@@ -2063,11 +2090,12 @@ html_code = """<!DOCTYPE html>
     error: () => { playTone(620, 'sine', 0.13, 0.13, 0); playTone(290, 'sawtooth', 0.18, 0.08, 0.04); },
     surrender: () => { playTone(392, 'sine', 0.16, 0.1, 0); playTone(311, 'sine', 0.24, 0.1, 0.12); },
     levelUp: () => [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => playTone(f, 'triangle', 0.34, 0.16, i * 0.09)),
-    win: () => [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.28, 0.14, i * 0.08))
+    win: () => [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.28, 0.14, i * 0.08)),
+    jackpot: playExactJackpotFanfare
   };
 
   /* =========================================================
-     PARTÍCULAS Y EFECTOS VISUALES
+     PARTÍCULAS Y EFECTOS VISUALES (INCLUYE FUEGOS ARTIFICIALES)
      ========================================================= */
   const fxCanvas = document.getElementById('fx-canvas');
   const fxCtx = fxCanvas.getContext('2d');
@@ -2086,9 +2114,47 @@ html_code = """<!DOCTYPE html>
         alpha: 1,
         gravity: 0.15,
         rotation: Math.random() * 360,
-        vRot: (Math.random() - 0.5) * 12
+        vRot: (Math.random() - 0.5) * 12,
+        trail: false
       });
     }
+  }
+
+  function launchFireworkBurst(bx, by) {
+    const pal = ['#fbbf24', '#34d399', '#38bdf8', '#f472b6', '#a855f7', '#fb7185', '#ffffff'];
+    const count = 58;
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+      const speed = 3.2 + Math.random() * 7.2;
+      particles.push({
+        x: bx,
+        y: by,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.2,
+        size: Math.random() * 4.5 + 2.5,
+        color: pal[i % pal.length],
+        alpha: 1,
+        gravity: 0.12,
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 14,
+        trail: true
+      });
+    }
+  }
+
+  function triggerExactFireworksShow() {
+    const w = fxCanvas.width || window.innerWidth;
+    const h = fxCanvas.height || window.innerHeight;
+    const spots = [
+      { x: w * 0.22, y: h * 0.30, delay: 0 },
+      { x: w * 0.78, y: h * 0.28, delay: 220 },
+      { x: w * 0.50, y: h * 0.22, delay: 440 },
+      { x: w * 0.32, y: h * 0.48, delay: 720 },
+      { x: w * 0.68, y: h * 0.46, delay: 960 }
+    ];
+    spots.forEach(s => {
+      setTimeout(() => launchFireworkBurst(s.x, s.y), s.delay);
+    });
   }
 
   function animateFx() {
@@ -2100,7 +2166,26 @@ html_code = """<!DOCTYPE html>
     fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      p.x += p.vx; p.y += p.vy; p.vy += p.gravity; p.rotation += p.vRot; p.alpha -= 0.017;
+      if (p.trail) {
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.max(0, p.alpha * 0.45);
+        fxCtx.strokeStyle = p.color;
+        fxCtx.lineWidth = Math.max(1.5, p.size * 0.55);
+        fxCtx.beginPath();
+        fxCtx.moveTo(p.x, p.y);
+        fxCtx.lineTo(p.x - p.vx * 2.4, p.y - p.vy * 2.4);
+        fxCtx.stroke();
+        fxCtx.restore();
+      }
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      if (p.trail) {
+        p.vx *= 0.975;
+        p.vy *= 0.975;
+      }
+      p.rotation += p.vRot;
+      p.alpha -= p.trail ? 0.015 : 0.017;
       if (p.alpha <= 0) { particles.splice(i, 1); continue; }
       fxCtx.save();
       fxCtx.globalAlpha = p.alpha;
@@ -2236,7 +2321,7 @@ html_code = """<!DOCTYPE html>
   }
 
   /* =========================================================
-     MOTOR HEURÍSTICO PARA CIFRAS Y LETRAS (6 FICHAS 1-99 -> 1-999)
+     MOTOR HEURÍSTICO PARA MAKE ??? (6 FICHAS 1-99 -> 1-999)
      ========================================================= */
   function findClosestCifrasPlan(tileObjs, targetVal) {
     let bestDiff = Infinity;
@@ -2257,7 +2342,6 @@ html_code = """<!DOCTYPE html>
         return;
       }
 
-      // Ordenar pares priorizando cercanía intermedia
       const n = arr.length;
       const seen = new Set();
       for (let i = 0; i < n; i++) {
@@ -2314,16 +2398,15 @@ html_code = """<!DOCTYPE html>
 
   function computeCifrasScore(val, targetVal) {
     const diff = Math.abs(val - targetVal);
-    if (diff < EPS) return { score: 100, diff: 0 };
+    const isExact = diff < EPS;
+    if (isExact) return { score: 100 + CIFRAS_EXACT_BONUS, diff: 0, isExact: true };
     const roundedDiff = Math.round(diff * 100) / 100;
     const score = Math.max(0, Math.round(100 - diff));
-    return { score, diff: roundedDiff };
+    return { score, diff: roundedDiff, isExact: false };
   }
 
   function generateCifrasRound(cifrasLvl) {
-    // Objetivo aleatorio del 1 al 999
     const target = Math.floor(Math.random() * 999) + 1;
-    // 6 números aleatorios del 1 al 99 (ajustando ligeramente la mezcla según nivel)
     const hand = [];
     for (let i = 0; i < 6; i++) {
       if (cifrasLvl === 1 && i < 3) {
@@ -2755,13 +2838,13 @@ html_code = """<!DOCTYPE html>
     }
     bar.classList.add('visible');
     document.getElementById('cifras-round-badge').textContent =
-      `🔢 NIVEL ${profile.cifrasLevel} · RONDA ${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`;
+      `🔢 MAKE ??? · NIVEL ${profile.cifrasLevel} · RONDA ${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`;
 
     const bestEl = document.getElementById('cifras-best-badge');
     if (tiles.length === 1) {
-      const { score, diff } = computeCifrasScore(tiles[0].value, currentTarget);
-      bestEl.textContent = diff === 0
-        ? `🎯 ¡EXACTO! (100 pts)`
+      const { score, diff, isExact } = computeCifrasScore(tiles[0].value, currentTarget);
+      bestEl.textContent = isExact
+        ? `🎯 ¡EXACTO! (${score} pts · +50 extra)`
         : `Resultado: ${tiles[0].label} (dif. ${diff} → ${score} pts)`;
     } else {
       bestEl.textContent = `Quedan ${tiles.length} de 6 fichas por combinar`;
@@ -2812,7 +2895,7 @@ html_code = """<!DOCTYPE html>
         const safeIdx = Math.min(profile.academyIdx, ACADEMY_LESSONS.length - 1);
         chip.textContent = `Academia ${safeIdx + 1}/${ACADEMY_LESSONS.length} · ${ACADEMY_LESSONS[safeIdx].title}`;
       } else if (profile.mode === 'cifras') {
-        chip.textContent = `Cifras y Letras · Nivel ${profile.cifrasLevel} · Ronda ${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`;
+        chip.textContent = `MAKE ??? · Nivel ${profile.cifrasLevel} · Ronda ${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`;
       } else if (isCustomHandMode) {
         chip.textContent = `Mano propia · [${initialHand.join(', ')}] → ${currentTarget}`;
       } else {
@@ -2829,7 +2912,7 @@ html_code = """<!DOCTYPE html>
       } else if (profile.mode === 'formula') {
         modeBadge.textContent = '⌨️ EXPRESIÓN';
       } else if (profile.mode === 'cifras') {
-        modeBadge.textContent = `🔢 CIFRAS N${profile.cifrasLevel} (${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL})`;
+        modeBadge.textContent = `🔢 MAKE ??? N${profile.cifrasLevel} (${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL})`;
       } else if (profile.mode === 'variable') {
         modeBadge.textContent = '🎲 VARIABLE';
       } else {
@@ -3181,7 +3264,7 @@ html_code = """<!DOCTYPE html>
   }
 
   /* =========================================================
-     EVALUACIÓN Y CIERRE DE RONDA EN CIFRAS Y LETRAS
+     EVALUACIÓN Y CIERRE DE RONDA EN MAKE ???
      ========================================================= */
   function finishCifrasRound(byTimeout = false) {
     if (roundCompleted || surrendered) return;
@@ -3195,17 +3278,18 @@ html_code = """<!DOCTYPE html>
     let userVal = null;
     let earned = 0;
     let diff = null;
+    let isExact = false;
 
     if (usedAllSix) {
       userVal = tiles[0].value;
       const res = computeCifrasScore(userVal, currentTarget);
       earned = res.score;
       diff = res.diff;
+      isExact = res.isExact;
     } else {
       earned = 0;
     }
 
-    // Calcular también la mejor aproximación posible con las 6 fichas iniciales
     const bestMachine = findClosestCifrasPlan(
       initialHand.map((v, idx) => ({ uid: idx, value: Number(v), label: String(v), expr: String(v), origin: 'base' })),
       currentTarget
@@ -3215,44 +3299,52 @@ html_code = """<!DOCTYPE html>
       profile.streak++;
       profile.solvedCount++;
       addXP(earned);
-      sfx.win();
     } else {
       profile.streak = 0;
       saveProgress();
-      sfx.surrender();
     }
 
     const stageRect = document.getElementById('stage').getBoundingClientRect();
     const clusterRect = document.getElementById('play-cluster').getBoundingClientRect();
     const cx = clusterRect.left - stageRect.left + clusterRect.width / 2;
     const cy = clusterRect.top - stageRect.top + clusterRect.height / 2;
-    if (earned >= 70) {
+
+    if (isExact) {
+      sfx.jackpot();
+      triggerExactFireworksShow();
+      showToast("🎆 ¡NÚMERO EXACTO! +50 PTS EXTRA DE BONIFICACIÓN", 'lesson', 3400);
+    } else if (earned >= 70) {
+      sfx.win();
       spawnParticles(cx - 60, cy, ['#34d399', '#fbbf24', '#38bdf8', '#ffffff'], 45, 9);
       spawnParticles(cx + 60, cy, ['#34d399', '#fbbf24', '#f472b6', '#ffffff'], 45, 9);
+    } else if (earned === 0) {
+      sfx.surrender();
+    } else {
+      sfx.win();
     }
 
     const modal = document.getElementById('victory-modal');
-    modal.style.borderColor = earned === 100
-      ? 'rgba(52, 211, 153, 0.7)'
+    modal.style.borderColor = isExact
+      ? '#fbbf24'
       : (earned > 0 ? 'rgba(251, 191, 36, 0.6)' : 'rgba(244, 63, 94, 0.65)');
 
     const stars = !usedAllSix
       ? '⏳'
-      : (earned === 100 ? '🎯⭐⭐⭐' : (earned >= 80 ? '⭐⭐⭐' : (earned >= 50 ? '⭐⭐' : (earned > 0 ? '⭐' : '📊'))));
+      : (isExact ? '🎆🎯⭐⭐⭐' : (earned >= 80 ? '⭐⭐⭐' : (earned >= 50 ? '⭐⭐' : (earned > 0 ? '⭐' : '📊'))));
     document.getElementById('victory-icon').textContent = stars;
 
     if (!usedAllSix) {
       document.getElementById('victory-title').textContent = byTimeout
         ? `Tiempo agotado · Faltaron ${tiles.length - 1} fichas por usar`
         : `Debes usar las 6 fichas (quedan ${tiles.length})`;
-    } else if (diff === 0) {
-      document.getElementById('victory-title').textContent = '🎯 ¡CLAVADO! (100 PUNTOS)';
+    } else if (isExact) {
+      document.getElementById('victory-title').textContent = '🎆 ¡NÚMERO EXACTO! (100 + 50 EXTRA = 150 PTS)';
     } else {
       document.getElementById('victory-title').textContent = `Aproximación a ${diff} del objetivo`;
     }
 
     const solEl = document.getElementById('victory-sol');
-    solEl.style.color = earned === 100 ? '#34d399' : (earned > 0 ? '#fde047' : '#fda4af');
+    solEl.style.color = isExact ? '#fde047' : (earned > 0 ? '#34d399' : '#fda4af');
     solEl.style.fontSize = '1.15rem';
 
     const machineExpr = bestMachine && bestMachine.bestPath.length > 0
@@ -3261,18 +3353,18 @@ html_code = """<!DOCTYPE html>
 
     if (usedAllSix) {
       solEl.innerHTML = `${tiles[0].expr} = <strong>${formatNumber(userVal)}</strong> (Meta: ${currentTarget})` +
-        (machineExpr ? `<br><span style="font-size:0.82rem; color:#93c5fd;">Mejor opción posible: ${machineExpr}</span>` : '');
+        (machineExpr && !isExact ? `<br><span style="font-size:0.82rem; color:#93c5fd;">Mejor opción posible: ${machineExpr}</span>` : '');
     } else {
       solEl.innerHTML = `No combinaste las 6 fichas a tiempo (0 pts)` +
         (machineExpr ? `<br><span style="font-size:0.82rem; color:#93c5fd;">Mejor opción posible: ${machineExpr}</span>` : '');
     }
 
     document.getElementById('victory-expr').textContent =
-      `Cifras y Letras · Nivel ${profile.cifrasLevel} · Ronda ${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`;
+      `MAKE ??? · Nivel ${profile.cifrasLevel} · Ronda ${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`;
     document.getElementById('vic-stat1-lbl').textContent = 'Distancia:';
     document.getElementById('vic-steps').textContent = usedAllSix ? String(diff) : 'Incompleto';
     document.getElementById('vic-stat2-lbl').textContent = 'Puntuación:';
-    document.getElementById('vic-xp').textContent = `+${earned} pts`;
+    document.getElementById('vic-xp').textContent = isExact ? `+${earned} pts (+50)` : `+${earned} pts`;
     document.getElementById('vic-stat3-lbl').textContent = 'Ronda:';
     document.getElementById('vic-streak').textContent = `${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`;
 
@@ -3547,7 +3639,6 @@ html_code = """<!DOCTYPE html>
 
       if (tiles.length === 1) {
         if (profile.mode === 'cifras') {
-          // En Cifras y Letras, al combinar las 6 fichas se evalúa la distancia automáticamente
           finishCifrasRound(false);
           return;
         }
@@ -3747,7 +3838,6 @@ html_code = """<!DOCTYPE html>
     document.getElementById('formula-box').classList.toggle('visible', isFormula);
     document.getElementById('ops-strip').style.display = isFormula ? 'none' : 'flex';
 
-    // Alternar botones de toolbar según modo (en Cifras se muestra "Plantarse" en lugar de "Solución")
     const surrenderBtn = document.getElementById('btn-surrender');
     const cifrasSubmitBtn = document.getElementById('btn-cifras-submit');
     surrenderBtn.style.display = isCifras ? 'none' : 'inline-flex';
@@ -4079,8 +4169,8 @@ html_code = """<!DOCTYPE html>
         document.getElementById('victory-overlay').style.display = 'none';
         showLevelUpAnnouncement(
           profile.cifrasLevel,
-          `Cifras y Letras · Nivel ${profile.cifrasLevel} (Ronda 1/${CIFRAS_ROUNDS_PER_LEVEL})`,
-          "🔢 ¡NIVEL SUPERADO EN CIFRAS!",
+          `MAKE ??? · Nivel ${profile.cifrasLevel} (Ronda 1/${CIFRAS_ROUNDS_PER_LEVEL})`,
+          "🔢 ¡NIVEL SUPERADO EN MAKE ???!",
           `NIVEL ${profile.cifrasLevel}`
         );
         startNewRound();
