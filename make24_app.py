@@ -122,6 +122,25 @@ html_code = """<!DOCTYPE html>
     overscroll-behavior: none;
     display: flex;
     flex-direction: column;
+    transition: background 0.55s ease;
+  }
+
+  /* Tema especial y vibrante para Partida Sorpresa (idéntico a EquilibraX) */
+  body.surprise-theme {
+    background: radial-gradient(circle at 50% 22%, #581c1c 0%, #3b0d2a 46%, #140510 92%);
+  }
+  body.surprise-theme .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(251, 191, 36, 0.085) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(244, 63, 94, 0.085) 1px, transparent 1px);
+  }
+  body.surprise-theme .hud-top {
+    background: rgba(34, 9, 20, 0.94);
+    border-color: rgba(251, 191, 36, 0.36);
+  }
+  body.surprise-theme .target-board-center {
+    border-color: rgba(251, 191, 36, 0.72);
+    box-shadow: 0 10px 32px rgba(225, 29, 72, 0.35), 0 0 22px rgba(251, 191, 36, 0.25);
   }
 
   .bg-grid {
@@ -133,6 +152,7 @@ html_code = """<!DOCTYPE html>
     background-size: 44px 44px;
     pointer-events: none;
     z-index: 0;
+    transition: background-image 0.5s ease;
   }
 
   /* =========================================================
@@ -141,7 +161,7 @@ html_code = """<!DOCTYPE html>
   #splash-screen {
     position: fixed;
     inset: 0;
-    background: radial-gradient(circle at 50% 24%, #152240 0%, #060913 84%);
+    background: radial-gradient(circle at 50% 28%, #162342 0%, #050811 85%);
     z-index: 200;
     display: flex;
     flex-direction: column;
@@ -149,73 +169,82 @@ html_code = """<!DOCTYPE html>
     justify-content: center;
     padding: 20px;
     overflow-y: auto;
-    transition: opacity 0.25s ease, transform 0.25s ease;
+    transition: opacity 0.28s ease, transform 0.28s ease;
   }
   #splash-screen.hidden {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: scale(1.02);
+    transform: scale(1.03);
   }
 
   .app-logo-badge {
-    width: 72px;
-    height: 72px;
-    border-radius: 20px;
+    width: 78px;
+    height: 78px;
+    border-radius: 22px;
     background: linear-gradient(145deg, #fbbf24 0%, #d97706 100%);
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 2rem;
+    font-size: 2.25rem;
     font-weight: 900;
     color: #1e1b04;
     border: 2px solid #fef08a;
-    box-shadow: 0 16px 36px rgba(245, 158, 11, 0.34), inset 0 2px 4px rgba(255,255,255,0.45);
-    margin-bottom: 10px;
+    box-shadow: 0 18px 40px rgba(245, 158, 11, 0.35), inset 0 2px 4px rgba(255,255,255,0.5);
+    margin-bottom: 12px;
     flex-shrink: 0;
   }
 
   .app-title {
-    font-size: 2.15rem;
+    font-size: 2.3rem;
     font-weight: 900;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.5px;
     margin: 0;
-    color: #ffffff;
+    background: linear-gradient(90deg, #ffffff 0%, #93c5fd 50%, #fbbf24 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   .app-subtitle {
-    color: #cbd5e1;
-    font-size: 0.92rem;
-    margin: 6px 0 18px 0;
+    color: var(--text-muted);
+    font-size: 0.94rem;
+    margin: 6px 0 20px 0;
     text-align: center;
-    max-width: 660px;
-    line-height: 1.42;
+    max-width: 540px;
+    line-height: 1.4;
   }
 
-  .mode-cards {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(156px, 194px));
-    gap: 12px;
+  .mode-cards-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
     width: 100%;
-    max-width: 1040px;
+    max-width: 940px;
+  }
+  .mode-row {
+    display: grid;
+    gap: 14px;
+    width: 100%;
     justify-content: center;
+  }
+  .mode-row-top {
+    grid-template-columns: repeat(3, minmax(210px, 260px));
+  }
+  .mode-row-bottom {
+    grid-template-columns: repeat(3, minmax(210px, 260px));
   }
 
   .mode-card {
     position: relative;
-    background: rgba(18, 26, 46, 0.92);
-    border: 1.5px solid rgba(148, 163, 184, 0.22);
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
     border-radius: 18px;
-    padding: 16px 12px;
+    padding: 18px 14px;
     text-align: center;
     cursor: pointer;
     transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 160px;
-    justify-content: center;
   }
   .mode-card:hover, .mode-card:active {
     transform: translateY(-3px);
@@ -223,75 +252,89 @@ html_code = """<!DOCTYPE html>
     box-shadow: 0 14px 30px rgba(56, 189, 248, 0.22);
   }
   .mode-card.mode-academy {
-    border-color: rgba(16, 185, 129, 0.45);
-    background: linear-gradient(165deg, rgba(6, 78, 59, 0.36) 0%, rgba(18, 26, 46, 0.94) 100%);
+    border-color: rgba(16, 185, 129, 0.48);
+    background: linear-gradient(160deg, rgba(6, 78, 59, 0.45) 0%, rgba(23, 33, 56, 0.88) 100%);
   }
   .mode-card.mode-academy:hover {
     border-color: #34d399;
-    box-shadow: 0 14px 30px rgba(16, 185, 129, 0.24);
+    box-shadow: 0 14px 30px rgba(16, 185, 129, 0.28);
   }
   .mode-card.mode-blitz {
-    border-color: rgba(244, 63, 94, 0.45);
-    background: linear-gradient(165deg, rgba(136, 19, 55, 0.36) 0%, rgba(18, 26, 46, 0.94) 100%);
+    border-color: rgba(244, 63, 94, 0.48);
+    background: linear-gradient(160deg, rgba(136, 19, 55, 0.45) 0%, rgba(23, 33, 56, 0.88) 100%);
   }
   .mode-card.mode-blitz:hover {
     border-color: #fb7185;
-    box-shadow: 0 14px 30px rgba(244, 63, 94, 0.26);
+    box-shadow: 0 14px 30px rgba(244, 63, 94, 0.28);
   }
   .mode-card.mode-variable {
     border-color: rgba(168, 85, 247, 0.45);
-    background: linear-gradient(165deg, rgba(88, 28, 135, 0.38) 0%, rgba(18, 26, 46, 0.94) 100%);
+    background: linear-gradient(160deg, rgba(46, 16, 101, 0.55) 0%, rgba(23, 33, 56, 0.85) 100%);
   }
   .mode-card.mode-variable:hover {
     border-color: #c084fc;
-    box-shadow: 0 14px 30px rgba(168, 85, 247, 0.28);
+    box-shadow: 0 14px 30px rgba(168, 85, 247, 0.3);
   }
   .mode-card.mode-formula {
     border-color: rgba(245, 158, 11, 0.52);
-    background: linear-gradient(165deg, rgba(120, 53, 15, 0.42) 0%, rgba(18, 26, 46, 0.94) 100%);
+    background: linear-gradient(160deg, rgba(120, 53, 15, 0.45) 0%, rgba(23, 33, 56, 0.88) 100%);
   }
   .mode-card.mode-formula:hover {
     border-color: #fbbf24;
-    box-shadow: 0 14px 30px rgba(245, 158, 11, 0.28);
+    box-shadow: 0 14px 30px rgba(245, 158, 11, 0.3);
   }
 
   .new-pill {
     position: absolute;
-    top: 9px;
-    right: 9px;
+    top: 10px;
+    right: 10px;
     background: linear-gradient(135deg, #2563eb, #38bdf8);
     color: #fff;
-    font-size: 0.6rem;
+    font-size: 0.62rem;
     font-weight: 900;
     padding: 2px 7px;
     border-radius: 999px;
     letter-spacing: 0.5px;
   }
   .mode-card.mode-academy .new-pill {
-    background: linear-gradient(135deg, #059669, #34d399);
-    color: #022c22;
+    background: linear-gradient(135deg, #0284c7, #38bdf8);
   }
   .mode-card.mode-blitz .new-pill {
-    background: linear-gradient(135deg, #e11d48, #fb7185);
+    background: linear-gradient(135deg, #e11d48, #f43f5e);
   }
   .mode-card.mode-variable .new-pill {
     background: linear-gradient(135deg, #9333ea, #c084fc);
   }
   .mode-card.mode-formula .new-pill {
-    background: linear-gradient(135deg, #d97706, #fbbf24);
-    color: #1e1b04;
+    background: linear-gradient(135deg, #059669, #10b981);
   }
 
-  .mode-card .icon {
-    font-size: 1.85rem;
-    line-height: 1;
-    margin-bottom: 9px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .mode-progress-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 800;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    color: #7dd3fc;
   }
-  .mode-card h3 { margin: 0 0 5px 0; font-size: 0.98rem; font-weight: 800; color: #ffffff; }
-  .mode-card p { margin: 0; font-size: 0.75rem; color: var(--text-muted); line-height: 1.35; }
+  .mode-progress-badge.completed {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #6ee7b7;
+  }
+  .mode-progress-badge.blitz-badge {
+    background: rgba(244, 63, 94, 0.16);
+    border-color: rgba(251, 113, 133, 0.45);
+    color: #fda4af;
+  }
+
+  .mode-card .icon { font-size: 2rem; margin-bottom: 8px; }
+  .mode-card h3 { margin: 0 0 5px 0; font-size: 1.02rem; font-weight: 800; color: #fff; }
+  .mode-card p { margin: 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.35; }
 
   .splash-phase-strip {
     margin-top: 16px;
@@ -300,7 +343,7 @@ html_code = """<!DOCTYPE html>
     justify-content: center;
     flex-wrap: wrap;
     gap: 8px;
-    max-width: 960px;
+    max-width: 820px;
   }
   .splash-phase-label {
     font-size: 0.76rem;
@@ -323,70 +366,88 @@ html_code = """<!DOCTYPE html>
     color: #ffffff;
   }
 
-  /* Barra Superior HUD */
+  /* Barra Superior HUD (homologada con EquilibraX) */
   .hud-top {
     position: relative;
     z-index: 40;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 7px 14px;
-    padding-top: max(7px, env(safe-area-inset-top));
+    padding: 8px 16px;
+    padding-top: max(8px, env(safe-area-inset-top));
     background: var(--bg-panel);
     border-bottom: 1px solid var(--border-subtle);
-    gap: 8px;
+    gap: 10px;
     flex-shrink: 0;
+    transition: background 0.5s ease, border-color 0.5s ease;
   }
 
   .player-profile { display: flex; align-items: center; gap: 8px; }
 
-  .brand-badge {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-    border: 1.5px solid #fef08a;
-    border-radius: 11px;
-    padding: 4px 11px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    line-height: 1.05;
-    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32), inset 0 1px 2px rgba(255,255,255,0.45);
-  }
-  .brand-badge-top {
-    font-size: 0.54rem;
-    font-weight: 900;
-    color: #fef3c7;
-    letter-spacing: 0.9px;
-  }
-  .brand-badge-num {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 1rem;
-    font-weight: 900;
-    color: #1e1b04;
-  }
-
   .level-badge {
+    position: relative;
     background: linear-gradient(135deg, #1d4ed8, #6d28d9);
     border: 1.5px solid #a5b4fc;
     border-radius: 11px;
-    padding: 4px 10px;
+    padding: 4px 11px;
     font-weight: 800;
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     display: flex;
     flex-direction: column;
     align-items: center;
     line-height: 1.1;
     box-shadow: 0 4px 14px rgba(79, 70, 229, 0.32);
+    cursor: help;
+  }
+  .level-tooltip-popup {
+    position: absolute;
+    top: calc(100% + 9px);
+    left: 0;
+    background: rgba(10, 15, 28, 0.98);
+    border: 1.5px solid rgba(56, 189, 248, 0.55);
+    color: #e0f2fe;
+    padding: 8px 13px;
+    border-radius: 11px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.72);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+    z-index: 220;
+    pointer-events: none;
+  }
+  .level-tooltip-popup::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 18px;
+    width: 10px;
+    height: 10px;
+    background: rgba(10, 15, 28, 0.98);
+    border-left: 1.5px solid rgba(56, 189, 248, 0.55);
+    border-top: 1.5px solid rgba(56, 189, 248, 0.55);
+    transform: rotate(45deg);
+  }
+  .level-badge:hover .level-tooltip-popup,
+  .level-badge:focus-within .level-tooltip-popup,
+  .level-badge.show-popup .level-tooltip-popup {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
   }
   .level-rank-tag {
-    font-size: 0.6rem;
+    font-size: 0.62rem;
     font-weight: 800;
     color: #fde047;
     letter-spacing: 0.3px;
     margin-top: 1px;
   }
 
-  .xp-box { display: flex; flex-direction: column; gap: 3px; min-width: 88px; }
-  .xp-labels { display: flex; justify-content: space-between; font-size: 0.66rem; font-weight: 700; color: var(--text-muted); }
+  .xp-box { display: flex; flex-direction: column; gap: 3px; min-width: 96px; }
+  .xp-labels { display: flex; justify-content: space-between; font-size: 0.68rem; font-weight: 700; color: var(--text-muted); }
   .xp-bar-bg { width: 100%; height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
   .xp-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #fbbf24); border-radius: 999px; transition: width 0.35s ease; }
 
@@ -394,9 +455,9 @@ html_code = """<!DOCTYPE html>
     background: rgba(245, 158, 11, 0.14);
     border: 1px solid rgba(251, 191, 36, 0.35);
     color: #fbbf24;
-    padding: 4px 8px;
+    padding: 5px 9px;
     border-radius: 9px;
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     font-weight: 800;
     font-family: 'JetBrains Mono', monospace;
     display: inline-flex;
@@ -404,78 +465,112 @@ html_code = """<!DOCTYPE html>
     gap: 3px;
   }
 
-  .difficulty-pill {
-    padding: 4px 9px;
+  .timer-pill {
+    width: 74px;
+    min-width: 74px;
+    max-width: 74px;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    justify-content: center;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    color: #7dd3fc;
+    padding: 5px 6px;
     border-radius: 9px;
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     font-weight: 800;
-    letter-spacing: 0.2px;
-    white-space: nowrap;
-    border: 1px solid rgba(52, 211, 153, 0.45);
-    background: rgba(16, 185, 129, 0.14);
-    color: #6ee7b7;
-    cursor: pointer;
-    transition: all 0.15s ease;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
   }
-  .difficulty-pill:hover { transform: translateY(-1px); filter: brightness(1.12); }
-  .difficulty-pill.med {
-    border-color: rgba(56, 189, 248, 0.45);
-    background: rgba(14, 165, 233, 0.14);
-    color: #bae6fd;
+  .timer-pill #timer-val {
+    display: inline-block;
+    width: 3ch;
+    text-align: right;
   }
-  .difficulty-pill.hard {
-    border-color: rgba(251, 191, 36, 0.5);
-    background: rgba(245, 158, 11, 0.16);
+  .timer-pill.warn {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: #fbbf24;
     color: #fde047;
   }
-  .difficulty-pill.expert {
-    border-color: rgba(244, 63, 94, 0.55);
-    background: rgba(225, 29, 72, 0.18);
+  .timer-pill.danger {
+    background: rgba(244, 63, 94, 0.22);
+    border-color: #fb7185;
     color: #fda4af;
   }
-
-  .mode-pill {
-    padding: 4px 9px;
+  .timer-pill.surprise-mode {
+    background: linear-gradient(135deg, rgba(217, 119, 6, 0.35), rgba(225, 29, 72, 0.38));
+    border-color: #fbbf24;
+    color: #fde047;
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.48);
+  }
+  .surprise-banner-hud {
+    background: linear-gradient(135deg, #d97706, #e11d48);
+    border: 1px solid #fef08a;
+    color: #ffffff;
+    padding: 4px 10px;
     border-radius: 9px;
-    font-size: 0.7rem;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    display: none;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.45);
+  }
+  .learn-pill {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(52, 211, 153, 0.42);
+    color: #6ee7b7;
+    padding: 5px 10px;
+    border-radius: 9px;
+    font-size: 0.75rem;
     font-weight: 800;
-    border: 1px solid rgba(168, 85, 247, 0.45);
-    background: rgba(147, 51, 234, 0.16);
+    display: none;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .btn-reset-profile {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #94a3b8;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.68rem;
+    font-weight: 700;
+  }
+  .btn-reset-profile:hover {
+    border-color: #fb7185;
+    color: #fecdd3;
+  }
+  .mode-badge-hud {
+    background: rgba(168, 85, 247, 0.16);
+    border: 1px solid rgba(192, 132, 252, 0.45);
     color: #e9d5ff;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
     cursor: pointer;
     white-space: nowrap;
   }
-  .mode-pill.academy {
-    border-color: rgba(52, 211, 153, 0.6);
-    background: rgba(16, 185, 129, 0.2);
-    color: #6ee7b7;
-  }
-  .mode-pill.blitz {
-    border-color: rgba(244, 63, 94, 0.6);
-    background: rgba(225, 29, 72, 0.22);
-    color: #fecdd3;
-  }
-  .mode-pill.sandbox {
-    border-color: rgba(56, 189, 248, 0.55);
-    background: rgba(2, 132, 199, 0.2);
-    color: #bae6fd;
-  }
-  .mode-pill.formula {
-    border-color: rgba(251, 191, 36, 0.65);
-    background: rgba(217, 119, 6, 0.24);
-    color: #fde047;
-  }
 
-  .toolbar { display: flex; align-items: center; gap: 5px; }
+  .toolbar { display: flex; align-items: center; gap: 6px; }
   button {
     background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
     color: #e2e8f0;
     border: 1px solid #334155;
-    padding: 6px 9px;
+    padding: 7px 10px;
     border-radius: 10px;
     cursor: pointer;
     font-weight: 700;
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -483,22 +578,31 @@ html_code = """<!DOCTYPE html>
     transition: all 0.14s ease;
     white-space: nowrap;
   }
-  button:hover:not(:disabled), button:active:not(:disabled) { border-color: var(--accent-cyan); color: #ffffff; transform: translateY(-1px); }
+  button:hover:not(:disabled), button:active:not(:disabled) { border-color: var(--accent-cyan); color: #ffffff; }
   button:disabled { opacity: 0.32; cursor: not-allowed; }
-  .btn-home {
-    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18) 0%, rgba(37, 99, 235, 0.26) 100%);
-    border-color: rgba(56, 189, 248, 0.5);
-    color: #bae6fd;
-  }
   .btn-hint { background: linear-gradient(135deg, #b45309 0%, #d97706 100%); border-color: #fbbf24; color: #fff; }
   .btn-hint:hover:not(:disabled) { border-color: #fef08a; color: #fff; }
-  .btn-surrender { background: linear-gradient(135deg, #be123c 0%, #9f1239 100%); border-color: #fda4af; color: #fff; }
+  .btn-surrender { background: linear-gradient(135deg, #be123c 0%, #e11d48 100%); border-color: #fda4af; color: #fff; }
   .btn-surrender:hover:not(:disabled) { border-color: #ffe4e6; color: #fff; }
   .btn-primary { background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%); border-color: #60a5fa; color: #fff; }
   .btn-continue {
     width: 100%; justify-content: center; padding: 12px 18px; font-size: 0.98rem;
     border-radius: 14px; background: linear-gradient(135deg, #10b981 0%, #059669 100%);
     border-color: #6ee7b7; color: #ffffff;
+  }
+  .btn-secondary-modal {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    border-radius: 13px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #e2e8f0;
+  }
+  .btn-secondary-modal:hover {
+    border-color: var(--accent-cyan);
+    color: #ffffff;
   }
   #btn-notebook-toggle { display: none; }
 
@@ -527,12 +631,13 @@ html_code = """<!DOCTYPE html>
     align-items: center;
     gap: 10px;
     background: rgba(6, 9, 19, 0.95);
-    padding: 5px 16px;
+    padding: 6px 18px;
     border-radius: 15px;
     border: 1.5px solid rgba(56, 189, 248, 0.48);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), 0 0 18px rgba(56, 189, 248, 0.16);
     z-index: 22;
     white-space: nowrap;
+    transition: border-color 0.5s ease, box-shadow 0.5s ease;
   }
   .target-label {
     font-size: 0.72rem;
@@ -559,28 +664,10 @@ html_code = """<!DOCTYPE html>
     padding: 3px 8px;
     border-radius: 8px;
   }
-  .blitz-timer {
-    display: none;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.82rem;
-    font-weight: 900;
-    color: #6ee7b7;
-    background: rgba(16, 185, 129, 0.18);
-    border: 1px solid rgba(52, 211, 153, 0.45);
-    padding: 3px 9px;
-    border-radius: 8px;
-  }
-  .blitz-timer.visible { display: inline-flex; align-items: center; gap: 4px; }
-  .blitz-timer.danger {
-    color: #fecdd3;
-    background: rgba(244, 63, 94, 0.28);
-    border-color: #fb7185;
-    animation: hintPulse 0.8s infinite;
-  }
 
   .status-pill {
     position: absolute;
-    top: clamp(46px, 7.2dvh, 56px);
+    top: clamp(48px, 7.4dvh, 58px);
     left: 50%;
     transform: translateX(-50%);
     background: rgba(13, 19, 34, 0.92);
@@ -610,15 +697,15 @@ html_code = """<!DOCTYPE html>
 
   .floating-toast {
     position: absolute;
-    top: clamp(78px, 12dvh, 90px);
+    top: clamp(80px, 12.5dvh, 92px);
     left: 50%;
     transform: translateX(-50%);
     background: rgba(15, 23, 42, 0.96);
     border: 1px solid rgba(56, 189, 248, 0.45);
     color: #f8fafc;
-    padding: 6px 15px;
+    padding: 7px 16px;
     border-radius: 12px;
-    font-size: 0.82rem;
+    font-size: 0.84rem;
     font-weight: 700;
     pointer-events: none;
     opacity: 0;
@@ -632,8 +719,9 @@ html_code = """<!DOCTYPE html>
   .floating-toast.lesson {
     background: linear-gradient(135deg, rgba(6, 78, 59, 0.97) 0%, rgba(15, 23, 42, 0.97) 100%);
     border: 2px solid #34d399;
-    font-size: 0.86rem;
-    padding: 8px 16px;
+    font-size: 0.92rem;
+    padding: 9px 18px;
+    box-shadow: 0 14px 32px rgba(16, 185, 129, 0.35);
   }
   .floating-toast.penalty {
     background: linear-gradient(135deg, rgba(136, 19, 55, 0.97) 0%, rgba(15, 23, 42, 0.97) 100%);
@@ -886,7 +974,7 @@ html_code = """<!DOCTYPE html>
     50% { transform: translateY(-5px) rotate(2deg); }
   }
   .tile-neg {
-    border-radius: 50% 50% 46% 46%;
+    border-radius: 50% 50% 46% 46% !important;
     background: radial-gradient(circle at 32% 28%, #fda4af 0%, #f43f5e 52%, #9f1239 100%);
     color: #ffffff;
     border: 2px solid #fecdd3;
@@ -1025,15 +1113,9 @@ html_code = """<!DOCTYPE html>
     font-size: 0.78rem;
     font-weight: 800;
   }
-  .formula-eval-val {
-    color: #38bdf8;
-  }
-  .formula-eval-val.match {
-    color: #34d399;
-  }
-  .formula-eval-val.err {
-    color: #fda4af;
-  }
+  .formula-eval-val { color: #38bdf8; }
+  .formula-eval-val.match { color: #34d399; }
+  .formula-eval-val.err { color: #fda4af; }
 
   .formula-keypad {
     display: flex;
@@ -1153,7 +1235,7 @@ html_code = """<!DOCTYPE html>
   }
 
   .notebook-panel {
-    width: 270px;
+    width: 265px;
     background: rgba(10, 15, 28, 0.94);
     border-left: 1px solid var(--border-subtle);
     display: flex;
@@ -1162,18 +1244,18 @@ html_code = """<!DOCTYPE html>
     transition: transform 0.25s ease;
   }
   .notebook-header {
-    padding: 11px 14px; font-size: 0.74rem; font-weight: 800; color: var(--text-muted);
+    padding: 12px 14px; font-size: 0.76rem; font-weight: 800; color: var(--text-muted);
     text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid var(--border-subtle);
     display: flex; justify-content: space-between; align-items: center;
   }
   .notebook-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
-  .log-item { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 10px; padding: 8px 11px; }
-  .log-item.active { border-color: rgba(56, 189, 248, 0.55); background: rgba(30, 41, 59, 0.88); }
-  .log-item.win-step { border-color: rgba(52, 211, 153, 0.7); background: linear-gradient(135deg, rgba(6, 78, 59, 0.45), rgba(15, 23, 42, 0.9)); }
-  .log-item.surrender-step { border-color: rgba(244, 63, 94, 0.65); background: linear-gradient(135deg, rgba(136, 19, 55, 0.4), rgba(15, 23, 42, 0.92)); }
-  .log-meta { font-size: 0.68rem; color: var(--text-muted); margin-bottom: 2px; font-weight: 600; }
-  .log-math { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 800; color: #fff; }
-  .log-formula { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: #93c5fd; margin-top: 2px; }
+  .log-item { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 10px; padding: 7px 11px; }
+  .log-item.active { border-color: rgba(56, 189, 248, 0.5); background: rgba(30, 41, 59, 0.88); }
+  .log-item.win-step { border-color: rgba(52, 211, 153, 0.65); background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(15, 23, 42, 0.9)); }
+  .log-item.surrender-step { border-color: rgba(251, 113, 133, 0.55); background: rgba(136, 19, 55, 0.24); }
+  .log-meta { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 2px; font-weight: 600; line-height: 1.3; }
+  .log-math { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 800; color: #fff; line-height: 1.4; }
+  .log-formula { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #93c5fd; margin-top: 2px; }
 
   .victory-overlay {
     position: absolute; inset: 0; background: rgba(6, 9, 19, 0.76);
@@ -1182,16 +1264,176 @@ html_code = """<!DOCTYPE html>
   }
   .victory-modal {
     background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
-    border: 1.5px solid rgba(52, 211, 153, 0.55); border-radius: 22px;
-    padding: 22px 26px; text-align: center; max-width: 420px; width: 100%;
+    border: 1.5px solid rgba(52, 211, 153, 0.5); border-radius: 22px;
+    padding: 24px 28px; text-align: center; max-width: 410px; width: 100%;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
   }
-  .stars-row { font-size: 2.1rem; letter-spacing: 5px; margin-bottom: 6px; }
-  .victory-title { font-size: 0.76rem; color: #94a3b8; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
-  .victory-sol { font-family: 'JetBrains Mono', monospace; font-size: 1.35rem; font-weight: 900; color: #34d399; margin: 6px 0 6px 0; line-height: 1.4; word-break: break-word; }
+  .stars-row { font-size: 2.2rem; letter-spacing: 5px; margin-bottom: 8px; }
+  .victory-title { font-size: 0.8rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .victory-sol { font-family: 'JetBrains Mono', monospace; font-size: 1.55rem; font-weight: 900; color: #34d399; margin: 6px 0 6px 0; line-height: 1.35; word-break: break-word; }
   .victory-expr { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: #7dd3fc; margin-bottom: 10px; }
-  .victory-stats { display: flex; justify-content: center; gap: 20px; margin: 10px 0 16px 0; font-size: 0.82rem; color: var(--text-muted); }
+  .victory-stats { display: flex; justify-content: center; gap: 18px; margin: 12px 0 18px 0; font-size: 0.84rem; color: var(--text-muted); }
   .victory-stats strong { font-family: 'JetBrains Mono', monospace; font-size: 1.02rem; font-weight: 900; color: #fbbf24; }
+
+  /* Anuncio espectacular de Subida de Nivel y Fin de Modo (homologado con EquilibraX) */
+  .levelup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 16, 0.84);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 260;
+    padding: 18px;
+  }
+  .levelup-overlay.show {
+    display: flex;
+    animation: fadeInBg 0.25s ease-out;
+  }
+  @keyframes fadeInBg {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes popLevelBanner {
+    0% { transform: scale(0.76) translateY(22px); opacity: 0; }
+    65% { transform: scale(1.04) translateY(-4px); opacity: 1; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .levelup-card {
+    position: relative;
+    background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.24) 0%, rgba(30, 27, 75, 0.96) 52%, #090e1c 100%);
+    border: 2px solid #fbbf24;
+    border-radius: 26px;
+    padding: 28px 26px 24px 26px;
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.82), 0 0 42px rgba(251, 191, 36, 0.35);
+    animation: popLevelBanner 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .levelup-ribbon {
+    display: inline-block;
+    background: linear-gradient(135deg, #f59e0b, #eab308);
+    color: #1e1b04;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+    margin-bottom: 12px;
+  }
+  .levelup-number {
+    font-size: 2.6rem;
+    font-weight: 900;
+    line-height: 1.05;
+    margin: 2px 0 6px 0;
+    background: linear-gradient(90deg, #ffffff 0%, #fde047 50%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .levelup-rank-pill {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.48);
+    color: #bae6fd;
+    font-size: 0.96rem;
+    font-weight: 800;
+    padding: 5px 16px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .levelup-skill-box {
+    background: rgba(6, 9, 19, 0.85);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+  }
+  .levelup-skill-title {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #34d399;
+    margin-bottom: 4px;
+  }
+  .levelup-skill-desc {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .mode-completed-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 14px;
+  }
+
+  /* Modal Constructor de Mano Propia */
+  .custom-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 17, 0.85);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 250;
+    padding: 16px;
+  }
+  .custom-card {
+    background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 22px;
+    padding: 22px;
+    width: 450px;
+    max-width: 100%;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  }
+  .custom-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .custom-num-input {
+    width: 100%;
+    background: #060913;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 10px 6px;
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.25rem;
+    font-weight: 900;
+    text-align: center;
+    outline: none;
+  }
+  .custom-num-input:focus {
+    border-color: var(--accent-cyan);
+  }
+  .custom-preview-box {
+    margin: 12px 0;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(6, 9, 19, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    text-align: center;
+  }
+  .custom-preview-eq {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #38bdf8;
+  }
+  .custom-preview-status {
+    font-size: 0.78rem;
+    margin-top: 4px;
+    font-weight: 700;
+  }
 
   .config-grid {
     display: flex;
@@ -1248,24 +1490,22 @@ html_code = """<!DOCTYPE html>
     color: #fef08a;
   }
 
-  @media (max-width: 1080px) {
-    .mode-cards { grid-template-columns: repeat(3, minmax(170px, 230px)); max-width: 720px; }
-  }
-
   @media (max-width: 900px) {
-    .mode-cards { grid-template-columns: 1fr; max-width: 380px; gap: 9px; }
-    .mode-card { flex-direction: row; text-align: left; gap: 14px; padding: 12px 15px; align-items: center; min-height: auto; }
-    .mode-card .icon { font-size: 1.6rem; margin-bottom: 0; flex-shrink: 0; }
-    .app-logo-badge { width: 60px; height: 60px; font-size: 1.65rem; margin-bottom: 8px; }
-    .app-title { font-size: 1.85rem; }
-    .app-subtitle { font-size: 0.84rem; margin-bottom: 12px; }
+    #splash-screen { justify-content: flex-start; padding: 16px 14px 28px 14px; }
+    .mode-cards-layout { max-width: 370px; gap: 10px; }
+    .mode-row-top, .mode-row-bottom { grid-template-columns: 1fr; gap: 10px; }
+    .mode-card { display: flex; align-items: center; text-align: left; gap: 14px; padding: 13px 16px; }
+    .mode-card .icon { font-size: 1.8rem; margin-bottom: 0; flex-shrink: 0; }
+    .app-logo-badge { width: 62px; height: 62px; font-size: 1.8rem; margin: 4px auto 8px auto; flex-shrink: 0; }
+    .app-title { font-size: 1.85rem; line-height: 1.15; text-align: center; }
+    .app-subtitle { font-size: 0.84rem; margin: 6px auto 14px auto; padding: 0 6px; }
 
     .hud-top { flex-wrap: wrap; padding: 6px 10px; gap: 6px; }
     .player-profile { width: 100%; justify-content: space-between; gap: 6px; }
     .xp-box { flex: 1; min-width: 56px; }
-    .difficulty-pill { display: none; }
-    .toolbar { width: 100%; justify-content: space-between; }
-    .toolbar button { flex: 1; padding: 6px 7px; font-size: 0.72rem; }
+    .level-tooltip-popup { white-space: normal; max-width: 240px; font-size: 0.7rem; }
+    .toolbar { width: 100%; justify-content: space-between; overflow-x: auto; padding-top: 2px; }
+    .toolbar button { flex: 1; padding: 6px 8px; font-size: 0.74rem; }
     .btn-text-hide { display: none; }
     #btn-notebook-toggle { display: flex; }
 
@@ -1284,54 +1524,70 @@ html_code = """<!DOCTYPE html>
 <body>
   <div class="bg-grid"></div>
 
-  <!-- PORTADA INICIAL DE MODOS (#splash-screen) -->
+  <!-- PORTADA INICIAL DE MODOS (#splash-screen - homologada con EquilibraX) -->
   <div id="splash-screen" role="dialog" aria-modal="true" aria-labelledby="splash-title-el">
     <div class="app-logo-badge">24</div>
     <h1 class="app-title" id="splash-title-el">Make 24</h1>
-    <p class="app-subtitle">Combina las 4 fichas con +, −, ×, ÷ para alcanzar el objetivo y ganar XP.</p>
+    <p class="app-subtitle">Combina las 4 fichas con +, −, ×, ÷ para alcanzar el objetivo y ganar XP. Cada ficha crece según su magnitud numérica.</p>
 
-    <div class="mode-cards" id="splash-mode-cards">
-      <div class="mode-card" data-splash-mode="classic" role="button" tabindex="0">
-        <div class="icon">🚀</div>
-        <div>
-          <h3>Clásico</h3>
-          <p>Objetivo 24 sin prisas con pistas opcionales y cuaderno de pasos.</p>
+    <div class="mode-cards-layout" id="splash-mode-cards">
+      <!-- Fila superior (3 tarjetas — Progresión principal) -->
+      <div class="mode-row mode-row-top">
+        <div class="mode-card mode-academy" data-splash-mode="academy" role="button" tabindex="0">
+          <span class="new-pill">EMPIEZA AQUÍ</span>
+          <div class="icon">🎓</div>
+          <div>
+            <h3>Academia Guiada</h3>
+            <p>8 lecciones paso a paso desde pares directos hasta fracciones</p>
+            <div class="mode-progress-badge" id="splash-academy-progress">Lección 1/8</div>
+          </div>
+        </div>
+
+        <div class="mode-card" data-splash-mode="classic" role="button" tabindex="0">
+          <div class="icon">🚀</div>
+          <div>
+            <h3>Campaña Clásica</h3>
+            <p>Objetivo 24 con progresión de niveles y reto sorpresa relámpago</p>
+          </div>
+        </div>
+
+        <div class="mode-card mode-formula" data-splash-mode="formula" role="button" tabindex="0">
+          <span class="new-pill">TECLADO</span>
+          <div class="icon">⌨️</div>
+          <div>
+            <h3>Expresión Directa</h3>
+            <p>Escribe la fórmula completa (ej. (6 + 6) × 2) y apaga cada ficha</p>
+          </div>
         </div>
       </div>
 
-      <div class="mode-card mode-academy" data-splash-mode="academy" role="button" tabindex="0">
-        <span class="new-pill">GUÍA</span>
-        <div class="icon">🎓</div>
-        <div>
-          <h3>Academia Guiada</h3>
-          <p>Aprende paso a paso desde pares directos hasta fracciones y paréntesis.</p>
+      <!-- Fila inferior (3 tarjetas — Contrarreloj, Objetivo Variable y Mano Propia) -->
+      <div class="mode-row mode-row-bottom">
+        <div class="mode-card mode-blitz" data-splash-mode="blitz" role="button" tabindex="0">
+          <span class="new-pill">45s</span>
+          <div class="icon">⏱️</div>
+          <div>
+            <h3>Contrarreloj</h3>
+            <p>Resuelve cada mano antes de agotar el reloj y gana ×1.5 XP</p>
+            <div class="mode-progress-badge blitz-badge">45 segundos</div>
+          </div>
         </div>
-      </div>
 
-      <div class="mode-card mode-formula" data-splash-mode="formula" role="button" tabindex="0">
-        <span class="new-pill">TECLADO</span>
-        <div class="icon">⌨️</div>
-        <div>
-          <h3>Expresión Directa</h3>
-          <p>Escribe la fórmula completa (ej. 6+6+6+6) y mira apagarse cada ficha usada.</p>
+        <div class="mode-card mode-variable" data-splash-mode="variable" role="button" tabindex="0">
+          <span class="new-pill">NUEVO</span>
+          <div class="icon">🎲</div>
+          <div>
+            <h3>Objetivo Variable</h3>
+            <p>Cada ronda cambia la meta numérica (12, 16, 18, 20, 24, 30 o 36)</p>
+          </div>
         </div>
-      </div>
 
-      <div class="mode-card mode-blitz" data-splash-mode="blitz" role="button" tabindex="0">
-        <span class="new-pill">45s</span>
-        <div class="icon">⏱️</div>
-        <div>
-          <h3>Contrarreloj</h3>
-          <p>Resuelve cada mano antes de agotar el reloj y suma bonificación extra.</p>
-        </div>
-      </div>
-
-      <div class="mode-card mode-variable" data-splash-mode="variable" role="button" tabindex="0">
-        <span class="new-pill">NUEVO</span>
-        <div class="icon">🎲</div>
-        <div>
-          <h3>Objetivo Variable</h3>
-          <p>Cada ronda cambia la meta numérica (12, 16, 18, 20, 24, 30 o 36).</p>
+        <div class="mode-card" data-splash-mode="custom" role="button" tabindex="0">
+          <div class="icon">🛠️</div>
+          <div>
+            <h3>Crear Mano Propia</h3>
+            <p>Elige 4 números y una meta personalizada verificada al instante</p>
+          </div>
         </div>
       </div>
     </div>
@@ -1341,16 +1597,73 @@ html_code = """<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- HUD SUPERIOR -->
+  <!-- Modal Anuncio de Subida de Nivel (idéntico a EquilibraX) -->
+  <div class="levelup-overlay" id="levelup-overlay">
+    <div class="levelup-card">
+      <div class="levelup-ribbon">🏆 ¡ASCENSO DE NIVEL!</div>
+      <div class="levelup-number" id="levelup-num">NIVEL 2</div>
+      <div class="levelup-rank-pill" id="levelup-rank">⚡ Calculista</div>
+      <div class="levelup-skill-box">
+        <div class="levelup-skill-title">✨ Nueva fase desbloqueada</div>
+        <div class="levelup-skill-desc" id="levelup-skill">Sumas o restas previas para formar factores</div>
+      </div>
+      <button class="btn-continue" id="btn-close-levelup">¡A por el siguiente reto! 🚀</button>
+    </div>
+  </div>
+
+  <!-- Modal Final de Academia Completada (homologado con EquilibraX) -->
+  <div class="levelup-overlay" id="mode-completed-overlay">
+    <div class="levelup-card">
+      <div class="levelup-ribbon">🎓 ACADEMIA COMPLETADA</div>
+      <div class="levelup-number">¡Modo completado!</div>
+      <div class="levelup-rank-pill" id="mode-completed-badge">8/8 lecciones superadas</div>
+      <div class="levelup-skill-box">
+        <div class="levelup-skill-title">🏅 Resumen del recorrido</div>
+        <div class="levelup-skill-desc">Has dominado todas las estrategias de Make 24, desde multiplicaciones directas hasta fracciones intermedias.</div>
+      </div>
+      <div class="mode-completed-actions">
+        <button class="btn-continue" id="btn-restart-academy">🔄 Reiniciar Academia desde la lección 1</button>
+        <button class="btn-secondary-modal" id="btn-back-lobby-completed">🏠 Volver al menú principal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Constructor de Mano Propia -->
+  <div class="custom-modal" id="custom-modal">
+    <div class="custom-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:1.15rem;">🛠️ Crea tu Mano Numérica</h3>
+        <button id="btn-close-custom">✕</button>
+      </div>
+      <div style="font-size:0.78rem; color:#94a3b8;">
+        Introduce 4 números (del 1 al 13) y el objetivo a alcanzar:
+      </div>
+      <div class="custom-grid-4">
+        <input type="number" id="cust-n1" class="custom-num-input" min="1" max="13" value="3" />
+        <input type="number" id="cust-n2" class="custom-num-input" min="1" max="13" value="3" />
+        <input type="number" id="cust-n3" class="custom-num-input" min="1" max="13" value="8" />
+        <input type="number" id="cust-n4" class="custom-num-input" min="1" max="13" value="8" />
+      </div>
+      <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:8px;">
+        <span style="font-size:0.8rem; font-weight:800; color:#cbd5e1;">🎯 Objetivo:</span>
+        <input type="number" id="cust-target" class="custom-num-input" style="width:96px; font-size:1.1rem; padding:6px;" min="1" max="100" value="24" />
+      </div>
+      <div class="custom-preview-box">
+        <div class="custom-preview-eq" id="custom-preview-eq">[3, 3, 8, 8] → 24</div>
+        <div class="custom-preview-status" id="custom-preview-status" style="color:#34d399;">✅ Tiene solución exacta</div>
+      </div>
+      <button class="btn-continue" id="btn-apply-custom">🚀 Cargar en la Mesa</button>
+    </div>
+  </div>
+
+  <!-- HUD SUPERIOR (idéntico en estructura y estilo a EquilibraX) -->
   <div class="hud-top">
     <div class="player-profile">
-      <div class="brand-badge">
-        <span class="brand-badge-top">MAKE</span>
-        <span class="brand-badge-num" id="brand-target-num">24</span>
-      </div>
-      <div class="level-badge">
-        <span style="font-size: 0.55rem; color: #c7d2fe;">NIVEL <span id="player-lvl" style="font-size: 0.94rem; color: #ffffff;">1</span></span>
+      <button id="btn-home" title="Menú principal">🏠</button>
+      <div class="level-badge" id="level-badge" tabindex="0">
+        <span style="font-size: 0.56rem; color: #c7d2fe;">NIVEL <span id="player-lvl" style="font-size: 0.96rem; color: #ffffff;">1</span></span>
         <span class="level-rank-tag" id="rank-name">🌱 Aprendiz</span>
+        <div class="level-tooltip-popup" id="structure-chip-hud">Fase 1 · Muy Fácil (Parejas directas)</div>
       </div>
       <div class="xp-box">
         <div class="xp-labels">
@@ -1361,20 +1674,22 @@ html_code = """<!DOCTYPE html>
           <div class="xp-bar-fill" id="xp-bar-fill"></div>
         </div>
       </div>
+      <div class="timer-pill" id="timer-pill" title="Tiempo restante">⏱️<span id="timer-val">60s</span></div>
+      <div class="surprise-banner-hud" id="surprise-banner-hud" title="¡Reto sorpresa de 12 segundos! Resuélvelo antes de que llegue a 0 para ganar 100 pts">⚡ SORPRESA · 100 PTS</div>
+      <div class="learn-pill" id="learn-pill" title="Modo de aprendizaje guiado sin presión de reloj">🎓 Sin reloj</div>
       <div class="streak-pill" title="Racha de victorias">🔥<span id="streak-val">0</span></div>
-      <span class="difficulty-pill" id="diff-chip" title="Pulsa para elegir fase o modo">Fase 1 · Muy Fácil</span>
-      <span class="mode-pill" id="mode-chip" title="Pulsa para cambiar modo de juego">🚀 Clásico</span>
+      <button id="btn-reset-profile" class="btn-reset-profile" title="Reiniciar perfil y empezar desde nivel 1 (0 XP)">↺ 0</button>
+      <span id="mode-badge-hud" class="mode-badge-hud" title="Pulsa para cambiar modo o dificultad">🚀 CLÁSICO</span>
     </div>
 
     <div class="toolbar">
-      <button id="btn-home" class="btn-home" title="Volver a la portada Make 24">🏠 <span class="btn-text-hide">Portada</span></button>
       <button id="btn-hint" class="btn-hint" title="Pedir pista (−10 pts) (H)">💡 <span class="btn-text-hide">Pista (−10)</span></button>
-      <button id="btn-surrender" class="btn-surrender" title="Bandera blanca: ver solución completa (S)">🏳️ <span class="btn-text-hide">Rendirse</span></button>
+      <button id="btn-surrender" class="btn-surrender" title="Rendirse y ver solución paso a paso (S)">🏳️ <span class="btn-text-hide">Solución</span></button>
       <button id="btn-config" title="Elegir fase y modo de juego (M)">⚙️ <span class="btn-text-hide">Ajustes</span></button>
       <button id="btn-notebook-toggle" title="Cuaderno de pasos">📒</button>
-      <button id="btn-reset" title="Reiniciar mano (R)">🔄 <span class="btn-text-hide">Reiniciar</span></button>
+      <button id="btn-reset" title="Reiniciar mano (R)">🔄</button>
       <button id="btn-next" class="btn-primary" title="Nueva mano (N)">🎲 <span class="btn-text-hide">Nueva</span></button>
-      <button id="btn-sound" title="Activar/silenciar sonido">🔊</button>
+      <button id="btn-sound" title="Audio">🔊</button>
     </div>
   </div>
 
@@ -1388,10 +1703,9 @@ html_code = """<!DOCTYPE html>
         <span class="target-value" id="target-value-el">24</span>
         <span class="hand-pill" id="target-hand-pill">6 · 4 · 1 · 1</span>
         <span class="hand-pill" id="academy-progress-pill" style="display:none; color:#6ee7b7; border-color:rgba(52,211,153,0.45); background:rgba(16,185,129,0.14);">Lección 1/8</span>
-        <span class="blitz-timer" id="blitz-timer">⏱️ 45s</span>
       </div>
 
-      <div class="status-pill" id="status-pill">1º Toca una ficha</div>
+      <div class="status-pill" id="status-pill">1º Toca una ficha · Atajos: + − * / y 1-4</div>
       <div class="floating-toast" id="floating-toast">Mensaje</div>
 
       <div class="play-cluster" id="play-cluster">
@@ -1467,11 +1781,11 @@ html_code = """<!DOCTYPE html>
           <div class="victory-sol" id="victory-sol">(6 × 4) × 1 × 1 = 24</div>
           <div class="victory-expr" id="victory-expr">Mano inicial: 6 · 4 · 1 · 1</div>
           <div class="victory-stats">
-            <div>Pasos:<br><strong id="vic-steps">3</strong></div>
-            <div>Recompensa:<br><strong id="vic-xp">+60 XP</strong></div>
-            <div>Racha:<br><strong id="vic-streak">1</strong></div>
+            <div><span id="vic-stat1-lbl">Tiempo:</span><br><strong id="vic-steps">12s</strong></div>
+            <div><span id="vic-stat2-lbl">Recompensa:</span><br><strong id="vic-xp">+60 XP</strong></div>
+            <div><span id="vic-stat3-lbl">Racha:</span><br><strong id="vic-streak">1</strong></div>
           </div>
-          <button class="btn-continue" id="btn-continue">Siguiente Mano ➔</button>
+          <button class="btn-continue" id="btn-continue">Siguiente Reto ➔</button>
         </div>
       </div>
 
@@ -1483,7 +1797,7 @@ html_code = """<!DOCTYPE html>
             <div class="config-section-label">Modo de juego</div>
             <div class="option-row">
               <button class="option-btn" data-mode="classic">
-                <span>🚀 Clásico</span>
+                <span>🚀 Campaña Clásica</span>
                 <span style="font-size:0.64rem; color:#94a3b8;">Objetivo 24</span>
               </button>
               <button class="option-btn" data-mode="academy">
@@ -1533,7 +1847,9 @@ html_code = """<!DOCTYPE html>
   const POINTS_PER_LEVEL = 200;
   const HINT_COST = 10;
   const BLITZ_SECONDS = 45;
-  const STORAGE_KEY = "make24_lab_save_v1";
+  const CLASSIC_SECONDS = 60;
+  const SURPRISE_SECONDS = 12;
+  const STORAGE_KEY = "make24_lab_save_v2";
   const RANKS = ["🌱 Aprendiz", "⚡ Calculista", "🎯 Estratega", "🔥 Maestro 24", "👑 Gran Maestro"];
 
   const ACADEMY_LESSONS = [
@@ -1574,7 +1890,7 @@ html_code = """<!DOCTYPE html>
     },
     {
       title: "6. Globos negativos (−)",
-      tip: "Las fichas rojas son negativas. Restar un globo negativo suma: 20 − (−4) = 24.",
+      tip: "Las fichas rojas son globos negativos. Restar un globo negativo suma: 20 − (−4) = 24.",
       target: 24,
       hand: [5, 4, 2, 2],
       steps: ["4 − 6 = -2", "5 × 4 = 20", "20 − (-4) = 24"]
@@ -1657,6 +1973,21 @@ html_code = """<!DOCTYPE html>
 
   let profile = { xp: 0, level: 1, streak: 0, mode: "classic", solvedCount: 0, academyIdx: 0 };
   let usedSignatures = new Set();
+  let isCustomHandMode = false;
+  let customHandData = { hand: [3, 3, 8, 8], target: 24 };
+
+  // Reto sorpresa relámpago en campaña clásica (homologado con EquilibraX)
+  let isSurpriseChallenge = false;
+  let levelGamesPlayed = {};
+  let surpriseTargetGameByLevel = {};
+  let surpriseTriggeredInLevel = {};
+
+  function getSurpriseTargetForLevel(lvl) {
+    if (!surpriseTargetGameByLevel[lvl]) {
+      surpriseTargetGameByLevel[lvl] = Math.floor(Math.random() * 4) + 3;
+    }
+    return surpriseTargetGameByLevel[lvl];
+  }
 
   function loadProgress() {
     try {
@@ -1668,7 +1999,7 @@ html_code = """<!DOCTYPE html>
         profile.level = Math.max(1, Number(parsed.level) || 1);
         profile.streak = Number(parsed.streak) || 0;
         profile.solvedCount = Number(parsed.solvedCount) || 0;
-        profile.academyIdx = Math.max(0, Math.min(ACADEMY_LESSONS.length - 1, Number(parsed.academyIdx) || 0));
+        profile.academyIdx = Math.max(0, Math.min(ACADEMY_LESSONS.length, Number(parsed.academyIdx) || 0));
         if (["classic", "academy", "formula", "blitz", "variable"].includes(parsed.mode)) {
           profile.mode = parsed.mode;
         }
@@ -1695,9 +2026,14 @@ html_code = """<!DOCTYPE html>
 
   loadProgress();
 
+  /* =========================================================
+     SISTEMA DE SONIDO SINTETIZADO WEB AUDIO (IDÉNTICO A EQUILIBRAX)
+     ========================================================= */
   let soundEnabled = true;
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   let audioCtx = null;
+  let rushMusicInterval = null;
+  let rushStepIdx = 0;
 
   function playTone(freq, type, duration, vol, delay) {
     if (!soundEnabled || !AudioCtx) return;
@@ -1717,16 +2053,47 @@ html_code = """<!DOCTYPE html>
     } catch (_) {}
   }
 
+  const RUSH_NOTES = [587.33, 698.46, 880.00, 698.46, 659.25, 783.99, 987.77, 1174.66];
+  function startSurpriseRushMusic() {
+    stopSurpriseRushMusic();
+    rushStepIdx = 0;
+    const tick = () => {
+      if (!isSurpriseChallenge || roundCompleted || surrendered) {
+        stopSurpriseRushMusic();
+        return;
+      }
+      const note = RUSH_NOTES[rushStepIdx % RUSH_NOTES.length];
+      playTone(note, 'triangle', 0.13, 0.08, 0);
+      if (rushStepIdx % 2 === 0) {
+        playTone(146.83, 'sawtooth', 0.11, 0.045, 0);
+      }
+      rushStepIdx++;
+    };
+    tick();
+    rushMusicInterval = setInterval(tick, 220);
+  }
+
+  function stopSurpriseRushMusic() {
+    if (rushMusicInterval) {
+      clearInterval(rushMusicInterval);
+      rushMusicInterval = null;
+    }
+  }
+
   const sfx = {
-    pop: () => playTone(440, 'sine', 0.08, 0.11, 0),
+    pop: () => playTone(430, 'sine', 0.08, 0.1, 0),
     select: () => playTone(560, 'triangle', 0.09, 0.1, 0),
     hint: () => { playTone(660, 'sine', 0.1, 0.11, 0); playTone(880, 'sine', 0.14, 0.11, 0.07); },
-    merge: () => { playTone(520, 'triangle', 0.11, 0.12, 0); playTone(780, 'triangle', 0.16, 0.12, 0.05); },
-    error: () => { playTone(260, 'sawtooth', 0.16, 0.09, 0); },
+    merge: () => { playTone(520, 'triangle', 0.11, 0.11, 0); playTone(780, 'triangle', 0.15, 0.11, 0.05); },
+    error: () => { playTone(620, 'sine', 0.13, 0.13, 0); playTone(290, 'sawtooth', 0.18, 0.08, 0.04); },
     surrender: () => { playTone(392, 'sine', 0.16, 0.1, 0); playTone(311, 'sine', 0.24, 0.1, 0.12); },
+    levelUp: () => [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => playTone(f, 'triangle', 0.34, 0.16, i * 0.09)),
     win: () => [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => playTone(f, 'triangle', 0.28, 0.14, i * 0.08))
   };
 
+  /* =========================================================
+     PARTÍCULAS Y EFECTOS VISUALES
+     ========================================================= */
   const fxCanvas = document.getElementById('fx-canvas');
   const fxCtx = fxCanvas.getContext('2d');
   let particles = [];
@@ -2007,7 +2374,6 @@ html_code = """<!DOCTYPE html>
     const pool = handArr.map((val, idx) => ({ idx, val: Number(val), used: false }));
     const extraNumbers = [];
 
-    // Extraer tokens numéricos escritos por el usuario
     const numMatches = cleaned.match(/\d+(?:\.\d+)?/g) || [];
     numMatches.forEach(tok => {
       const num = Number(tok);
@@ -2023,44 +2389,17 @@ html_code = """<!DOCTYPE html>
     const allUsed = usedCount === handArr.length && extraNumbers.length === 0;
 
     if (!cleaned) {
-      return {
-        cleaned,
-        pool,
-        extraNumbers,
-        usedCount,
-        allUsed: false,
-        value: null,
-        error: null
-      };
+      return { cleaned, pool, extraNumbers, usedCount, allUsed: false, value: null, error: null };
     }
 
-    // Validar caracteres permitidos (solo dígitos, operadores básicos, paréntesis y espacios)
     if (!/^[0-9+\-*/().\s]+$/.test(cleaned)) {
-      return {
-        cleaned,
-        pool,
-        extraNumbers,
-        usedCount,
-        allUsed,
-        value: null,
-        error: "Usa solo números, +, −, ×, ÷ y paréntesis"
-      };
+      return { cleaned, pool, extraNumbers, usedCount, allUsed, value: null, error: "Usa solo números, +, −, ×, ÷ y paréntesis" };
     }
 
-    // Evitar pegado implícito tipo "6(4)" o ")(" o "6 6"
     if (/\d\s+\d/.test(cleaned) || /\d\s*\(/.test(cleaned) || /\)\s*\d/.test(cleaned) || /\)\s*\(/.test(cleaned)) {
-      return {
-        cleaned,
-        pool,
-        extraNumbers,
-        usedCount,
-        allUsed,
-        value: null,
-        error: "Falta un operador (+, −, ×, ÷) entre términos"
-      };
+      return { cleaned, pool, extraNumbers, usedCount, allUsed, value: null, error: "Falta un operador (+, −, ×, ÷) entre términos" };
     }
 
-    // Evaluador descendente recursivo estricto (sin eval)
     const tokens = [];
     let i = 0;
     while (i < cleaned.length) {
@@ -2153,15 +2492,7 @@ html_code = """<!DOCTYPE html>
       return { cleaned, pool, extraNumbers, usedCount, allUsed, value: null, error: "Expresión incompleta" };
     }
 
-    return {
-      cleaned,
-      pool,
-      extraNumbers,
-      usedCount,
-      allUsed,
-      value: val,
-      error: null
-    };
+    return { cleaned, pool, extraNumbers, usedCount, allUsed, value: val, error: null };
   }
 
   let uidCounter = 1;
@@ -2179,47 +2510,77 @@ html_code = """<!DOCTYPE html>
   let activeHint = null;
   let hintCycleIdx = 0;
 
-  let blitzRemaining = BLITZ_SECONDS;
-  let blitzInterval = null;
+  // Sistema de temporizador unificado (homologado con EquilibraX)
+  let roundStartTime = Date.now();
+  let timerInterval = null;
 
-  function stopBlitzTimer() {
-    if (blitzInterval) {
-      clearInterval(blitzInterval);
-      blitzInterval = null;
+  const isUntimedLearningMode = () =>
+    profile.mode === 'academy' || profile.mode === 'formula' || profile.mode === 'variable' || isCustomHandMode;
+
+  function getElapsedSeconds() {
+    return Math.max(0, Math.floor((Date.now() - roundStartTime) / 1000));
+  }
+
+  function stopRoundTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
     }
   }
 
-  function updateBlitzUI() {
-    const el = document.getElementById('blitz-timer');
-    if (profile.mode !== 'blitz') {
-      el.classList.remove('visible', 'danger');
-      return;
-    }
-    el.classList.add('visible');
-    el.textContent = `⏱️ ${blitzRemaining}s`;
-    el.classList.toggle('danger', blitzRemaining <= 10 && !roundCompleted);
-  }
+  function updateTimerHUD() {
+    const pill = document.getElementById('timer-pill');
+    const val = document.getElementById('timer-val');
+    if (!pill || !val) return;
+    if (isUntimedLearningMode()) return;
 
-  function startBlitzTimer() {
-    stopBlitzTimer();
-    if (profile.mode !== 'blitz') {
-      updateBlitzUI();
-      return;
-    }
-    blitzRemaining = BLITZ_SECONDS;
-    updateBlitzUI();
-    blitzInterval = setInterval(() => {
-      if (roundCompleted || surrendered) {
-        stopBlitzTimer();
-        return;
-      }
-      blitzRemaining--;
-      updateBlitzUI();
-      if (blitzRemaining <= 0) {
-        stopBlitzTimer();
+    const elapsed = getElapsedSeconds();
+    const totalLimit = isSurpriseChallenge
+      ? SURPRISE_SECONDS
+      : (profile.mode === 'blitz' ? BLITZ_SECONDS : CLASSIC_SECONDS);
+    const remaining = Math.max(0, totalLimit - elapsed);
+
+    val.textContent = remaining + "s";
+    pill.classList.remove('warn', 'danger', 'surprise-mode');
+    if (isSurpriseChallenge) {
+      pill.classList.add('surprise-mode');
+      if (remaining <= 4) pill.classList.add('danger');
+      if (remaining === 0 && !roundCompleted && !surrendered) {
+        stopRoundTimer();
+        stopSurpriseRushMusic();
         surrenderRound(true);
       }
-    }, 1000);
+    } else if (profile.mode === 'blitz') {
+      if (remaining <= 10) pill.classList.add('danger');
+      else if (remaining <= 20) pill.classList.add('warn');
+      if (remaining === 0 && !roundCompleted && !surrendered) {
+        stopRoundTimer();
+        surrenderRound(true);
+      }
+    } else {
+      if (remaining <= 15) pill.classList.add('danger');
+      else if (remaining <= 30) pill.classList.add('warn');
+    }
+  }
+
+  function startRoundTimer() {
+    stopRoundTimer();
+    roundStartTime = Date.now();
+    if (isUntimedLearningMode()) {
+      stopSurpriseRushMusic();
+      return;
+    }
+    updateTimerHUD();
+    if (isSurpriseChallenge) {
+      startSurpriseRushMusic();
+    } else {
+      stopSurpriseRushMusic();
+    }
+    timerInterval = setInterval(() => {
+      if (!roundCompleted && !surrendered && !isUntimedLearningMode()) {
+        updateTimerHUD();
+      }
+    }, 200);
   }
 
   let toastTimer = null;
@@ -2253,12 +2614,13 @@ html_code = """<!DOCTYPE html>
       return;
     }
 
-    const lesson = ACADEMY_LESSONS[profile.academyIdx] || ACADEMY_LESSONS[0];
+    const safeIdx = Math.min(profile.academyIdx, ACADEMY_LESSONS.length - 1);
+    const lesson = ACADEMY_LESSONS[safeIdx] || ACADEMY_LESSONS[0];
     progPill.style.display = 'inline-flex';
-    progPill.textContent = `Lección ${profile.academyIdx + 1}/${ACADEMY_LESSONS.length}`;
+    progPill.textContent = `Lección ${safeIdx + 1}/${ACADEMY_LESSONS.length}`;
     card.classList.add('visible');
 
-    document.getElementById('academy-lesson-badge').textContent = `LECCIÓN ${profile.academyIdx + 1} / ${ACADEMY_LESSONS.length}`;
+    document.getElementById('academy-lesson-badge').textContent = `LECCIÓN ${safeIdx + 1} / ${ACADEMY_LESSONS.length}`;
     document.getElementById('academy-lesson-title').textContent = lesson.title;
     document.getElementById('academy-coach-text').textContent = lesson.tip;
 
@@ -2274,6 +2636,18 @@ html_code = """<!DOCTYPE html>
     }
   }
 
+  function updateSplashProgressBadges() {
+    const acadEl = document.getElementById('splash-academy-progress');
+    if (!acadEl) return;
+    if (profile.academyIdx >= ACADEMY_LESSONS.length) {
+      acadEl.textContent = `✅ Completado (${ACADEMY_LESSONS.length}/${ACADEMY_LESSONS.length})`;
+      acadEl.classList.add('completed');
+    } else {
+      acadEl.textContent = `Lección ${profile.academyIdx + 1}/${ACADEMY_LESSONS.length}`;
+      acadEl.classList.remove('completed');
+    }
+  }
+
   function updateProfileHUD() {
     document.getElementById('player-lvl').textContent = profile.level;
     document.getElementById('xp-text').textContent = `${profile.xp}/${POINTS_PER_LEVEL}`;
@@ -2281,44 +2655,108 @@ html_code = """<!DOCTYPE html>
     document.getElementById('streak-val').textContent = profile.streak;
     document.getElementById('rank-name').textContent = RANKS[Math.min(RANKS.length - 1, profile.level - 1)];
 
-    const tier = getTierForLevel(profile.level);
-    const diffChip = document.getElementById('diff-chip');
-    diffChip.textContent = profile.mode === 'academy' ? `Lección ${profile.academyIdx + 1}/${ACADEMY_LESSONS.length}` : tier.label;
-    diffChip.className = 'difficulty-pill' + (tier.cssClass ? ' ' + tier.cssClass : '');
+    const untimed = isUntimedLearningMode();
+    const timerPill = document.getElementById('timer-pill');
+    const learnPill = document.getElementById('learn-pill');
+    if (timerPill) timerPill.style.display = untimed ? 'none' : 'inline-flex';
+    if (learnPill) learnPill.style.display = untimed ? 'inline-flex' : 'none';
 
-    const modeChip = document.getElementById('mode-chip');
-    if (profile.mode === 'academy') {
-      modeChip.textContent = '🎓 Academia';
-      modeChip.className = 'mode-pill academy';
-    } else if (profile.mode === 'formula') {
-      modeChip.textContent = '⌨️ Expresión';
-      modeChip.className = 'mode-pill formula';
-    } else if (profile.mode === 'blitz') {
-      modeChip.textContent = '⏱️ Contrarreloj';
-      modeChip.className = 'mode-pill blitz';
-    } else if (profile.mode === 'variable') {
-      modeChip.textContent = '🎲 Variable';
-      modeChip.className = 'mode-pill sandbox';
-    } else {
-      modeChip.textContent = '🚀 Clásico';
-      modeChip.className = 'mode-pill';
+    const surpriseActive = profile.mode === 'classic' && isSurpriseChallenge;
+    document.body.classList.toggle('surprise-theme', surpriseActive);
+    const surpriseBadge = document.getElementById('surprise-banner-hud');
+    if (surpriseBadge) {
+      surpriseBadge.style.display = surpriseActive ? 'inline-flex' : 'none';
+    }
+
+    const tier = getTierForLevel(profile.level);
+    const chip = document.getElementById('structure-chip-hud');
+    if (chip) {
+      if (profile.mode === 'academy') {
+        const safeIdx = Math.min(profile.academyIdx, ACADEMY_LESSONS.length - 1);
+        chip.textContent = `Academia ${safeIdx + 1}/${ACADEMY_LESSONS.length} · ${ACADEMY_LESSONS[safeIdx].title}`;
+      } else if (isCustomHandMode) {
+        chip.textContent = `Mano propia · [${initialHand.join(', ')}] → ${currentTarget}`;
+      } else {
+        chip.textContent = `${tier.label} · ${tier.desc}`;
+      }
+    }
+
+    const modeBadge = document.getElementById('mode-badge-hud');
+    if (modeBadge) {
+      if (isCustomHandMode) {
+        modeBadge.textContent = '🛠️ MANO PROPIA';
+      } else if (profile.mode === 'academy') {
+        modeBadge.textContent = '🎓 ACADEMIA';
+      } else if (profile.mode === 'formula') {
+        modeBadge.textContent = '⌨️ EXPRESIÓN';
+      } else if (profile.mode === 'blitz') {
+        modeBadge.textContent = '⏱️ CONTRARRELOJ';
+      } else if (profile.mode === 'variable') {
+        modeBadge.textContent = '🎲 VARIABLE';
+      } else {
+        modeBadge.textContent = `🚀 ${tier.label.toUpperCase()}`;
+      }
     }
 
     document.getElementById('target-value-el').textContent = String(currentTarget);
-    document.getElementById('brand-target-num').textContent = String(currentTarget);
     document.getElementById('target-hand-pill').textContent = initialHand.join(' · ');
-    updateBlitzUI();
+    updateSplashProgressBadges();
+    updateTimerHUD();
+  }
+
+  /* Anuncio espectacular por pantalla al subir de nivel (idéntico a EquilibraX) */
+  function showLevelUpAnnouncement(newLvl, skillText) {
+    const overlay = document.getElementById('levelup-overlay');
+    const numEl = document.getElementById('levelup-num');
+    const rankEl = document.getElementById('levelup-rank');
+    const skillEl = document.getElementById('levelup-skill');
+    if (!overlay) return;
+    numEl.textContent = "NIVEL " + newLvl;
+    rankEl.textContent = RANKS[Math.min(RANKS.length - 1, newLvl - 1)];
+    skillEl.textContent = skillText;
+    overlay.classList.add('show');
+    sfx.levelUp();
+    const w = fxCanvas.width || window.innerWidth;
+    const h = fxCanvas.height || window.innerHeight;
+    const pal = ['#fbbf24', '#34d399', '#38bdf8', '#f472b6', '#a855f7', '#ffffff'];
+    spawnParticles(w * 0.25, h * 0.35, pal, 55, 10);
+    spawnParticles(w * 0.5, h * 0.25, pal, 60, 11);
+    spawnParticles(w * 0.75, h * 0.35, pal, 55, 10);
+  }
+
+  document.getElementById('btn-close-levelup').addEventListener('click', () => {
+    document.getElementById('levelup-overlay').classList.remove('show');
+  });
+
+  function showAcademyCompletedModal() {
+    const overlay = document.getElementById('mode-completed-overlay');
+    const badge = document.getElementById('mode-completed-badge');
+    if (!overlay) return;
+    document.getElementById('victory-overlay').style.display = 'none';
+    badge.textContent = `Lección ${ACADEMY_LESSONS.length}/${ACADEMY_LESSONS.length} · 100% superado`;
+    overlay.classList.add('show');
+    sfx.levelUp();
+    const w = fxCanvas.width || window.innerWidth;
+    const h = fxCanvas.height || window.innerHeight;
+    const pal = ['#fbbf24', '#34d399', '#38bdf8', '#f472b6', '#a855f7', '#ffffff'];
+    spawnParticles(w * 0.25, h * 0.35, pal, 50, 10);
+    spawnParticles(w * 0.5, h * 0.25, pal, 55, 11);
+    spawnParticles(w * 0.75, h * 0.35, pal, 50, 10);
   }
 
   function addXP(pts) {
     profile.xp += pts;
+    let leveledUp = false;
     while (profile.xp >= POINTS_PER_LEVEL) {
       profile.xp -= POINTS_PER_LEVEL;
       profile.level++;
-      const nextTier = getTierForLevel(profile.level);
-      showToast(`🎉 ¡Subiste a Nivel ${profile.level}! (${nextTier.label})`, 'lesson', 3400);
+      leveledUp = true;
     }
     saveProgress();
+    if (leveledUp) {
+      const nextTier = getTierForLevel(profile.level);
+      showLevelUpAnnouncement(profile.level, `${nextTier.label} — ${nextTier.desc}`);
+    }
     updateProfileHUD();
   }
 
@@ -2339,8 +2777,47 @@ html_code = """<!DOCTYPE html>
     return false;
   }
 
+  function resetProfileToZero() {
+    profile = { xp: 0, level: 1, streak: 0, mode: profile.mode, solvedCount: 0, academyIdx: 0 };
+    usedSignatures.clear();
+    isSurpriseChallenge = false;
+    stopSurpriseRushMusic();
+    document.body.classList.remove('surprise-theme');
+    levelGamesPlayed = {};
+    surpriseTargetGameByLevel = {};
+    surpriseTriggeredInLevel = {};
+    saveProgress();
+    updateProfileHUD();
+    startNewRound();
+    showToast("↺ Perfil reiniciado: empiezas desde Nivel 1 con 0 XP", 'neutral', 2400);
+  }
+  document.getElementById('btn-reset-profile').addEventListener('click', resetProfileToZero);
+
   function startNewRound() {
+    isSurpriseChallenge = false;
+    stopSurpriseRushMusic();
+
+    if (isCustomHandMode) {
+      currentTarget = customHandData.target;
+      initialHand = [...customHandData.hand];
+      const plans = findBestPlans(
+        initialHand.map((v, idx) => ({ uid: idx, value: Number(v), label: String(v), expr: String(v), origin: 'base' })),
+        currentTarget,
+        {},
+        3
+      );
+      solutionSteps = plans.length > 0 ? plans[0].map(p => p.desc) : [];
+      canonicalFormula = plans.length > 0 ? plans[0][plans[0].length - 1].fullExpr : initialHand.join(' + ');
+      resetCurrentHand(true);
+      return;
+    }
+
     if (profile.mode === 'academy') {
+      if (profile.academyIdx >= ACADEMY_LESSONS.length) {
+        updateProfileHUD();
+        showAcademyCompletedModal();
+        return;
+      }
       const lesson = ACADEMY_LESSONS[profile.academyIdx] || ACADEMY_LESSONS[0];
       currentTarget = lesson.target;
       initialHand = [...lesson.hand];
@@ -2348,6 +2825,18 @@ html_code = """<!DOCTYPE html>
       canonicalFormula = lesson.steps[lesson.steps.length - 1].split('=')[0].trim();
       resetCurrentHand(true);
       return;
+    }
+
+    if (profile.mode === 'classic') {
+      const lvl = profile.level;
+      levelGamesPlayed[lvl] = (levelGamesPlayed[lvl] || 0) + 1;
+      const targetGame = getSurpriseTargetForLevel(lvl);
+      if (!surpriseTriggeredInLevel[lvl] && levelGamesPlayed[lvl] >= targetGame) {
+        isSurpriseChallenge = true;
+        surpriseTriggeredInLevel[lvl] = true;
+        sfx.merge();
+        showToast("⚡ ¡PARTIDA SORPRESA! Resuélvela en ≤ 12s y gana 100 PTS", 'lesson', 3200);
+      }
     }
 
     currentTarget = chooseTargetForMode();
@@ -2359,7 +2848,7 @@ html_code = """<!DOCTYPE html>
   }
 
   function resetCurrentHand(isFreshRound = false) {
-    if (!isFreshRound && !roundCompleted && !surrendered && history.length > 0 && profile.mode !== 'academy') {
+    if (!isFreshRound && !roundCompleted && !surrendered && history.length > 0 && !isUntimedLearningMode()) {
       profile.streak = 0;
       saveProgress();
     }
@@ -2390,7 +2879,7 @@ html_code = """<!DOCTYPE html>
     if (profile.mode === 'formula') {
       setStatus(`Escribe la expresión con las 4 fichas para obtener ${currentTarget}`);
     } else {
-      setStatus("1º Toca una ficha");
+      setStatus("1º Toca una ficha · Atajos: + − * / y teclas 1-4");
     }
 
     updateProfileHUD();
@@ -2399,7 +2888,7 @@ html_code = """<!DOCTYPE html>
     if (profile.mode === 'formula' && !isSplashOpen()) {
       setTimeout(() => fInput.focus(), 60);
     }
-    if (isFreshRound && !isSplashOpen()) startBlitzTimer();
+    if (isFreshRound && !isSplashOpen()) startRoundTimer();
   }
 
   function evaluateDeadEndState() {
@@ -2506,7 +2995,8 @@ html_code = """<!DOCTYPE html>
 
   function surrenderRound(byTimeout = false) {
     if (roundCompleted || surrendered) return;
-    stopBlitzTimer();
+    stopRoundTimer();
+    stopSurpriseRushMusic();
     clearHint();
     surrendered = true;
     roundCompleted = true;
@@ -2517,7 +3007,7 @@ html_code = """<!DOCTYPE html>
     selectedOp = null;
     updateProfileHUD();
     sfx.surrender();
-    setStatus(byTimeout ? "⏱️ ¡Tiempo agotado! — solución revelada" : "🏳️ Bandera blanca — solución revelada", "warn");
+    setStatus(byTimeout ? "⏱️ ¡Tiempo agotado! — solución revelada" : "🏳️ Solución completa revelada en el cuaderno", "warn");
 
     history = solutionSteps.map(s => ({ snapshot: [], desc: s, formula: s }));
     document.getElementById('btn-undo').disabled = true;
@@ -2525,8 +3015,10 @@ html_code = """<!DOCTYPE html>
 
     const modal = document.getElementById('victory-modal');
     modal.style.borderColor = 'rgba(244, 63, 94, 0.65)';
-    document.getElementById('victory-icon').textContent = byTimeout ? '⏱️' : '🏳️';
-    document.getElementById('victory-title').textContent = byTimeout ? 'Tiempo Agotado · Solución' : 'Bandera Blanca · Solución';
+    document.getElementById('victory-icon').textContent = byTimeout ? '⏱️' : '📖';
+    document.getElementById('victory-title').textContent = byTimeout
+      ? (isSurpriseChallenge ? '¡Tiempo Agotado en la Partida Sorpresa!' : 'Tiempo Agotado · Solución')
+      : 'Solución Guiada (0 pts)';
     const solEl = document.getElementById('victory-sol');
     solEl.style.color = '#fde047';
     solEl.style.fontSize = '1.12rem';
@@ -2536,12 +3028,18 @@ html_code = """<!DOCTYPE html>
       solEl.innerHTML = solutionSteps.map((s, i) => `Paso ${i + 1}: ${s}`).join('<br>');
     }
     document.getElementById('victory-expr').textContent = `Mano inicial: ${initialHand.join(' · ')} → Objetivo ${currentTarget}`;
+    document.getElementById('vic-stat1-lbl').textContent = 'Pasos:';
     document.getElementById('vic-steps').textContent = String(solutionSteps.length);
-    document.getElementById('vic-xp').textContent = '+0 XP';
+    document.getElementById('vic-stat2-lbl').textContent = 'Puntuación:';
+    document.getElementById('vic-xp').textContent = '0 pts';
+    document.getElementById('vic-stat3-lbl').textContent = 'Racha:';
     document.getElementById('vic-streak').textContent = '0';
-    document.getElementById('btn-continue').textContent = profile.mode === 'academy' ? 'Reintentar Lección ➔' : 'Siguiente Mano ➔';
+    document.getElementById('btn-continue').textContent = profile.mode === 'academy' ? 'Reintentar Lección ➔' : 'Siguiente Reto ➔';
 
-    setTimeout(() => { document.getElementById('victory-overlay').style.display = 'flex'; }, 220);
+    if (window.innerWidth <= 900) {
+      document.getElementById('notebook-panel').classList.add('open');
+    }
+    setTimeout(() => { document.getElementById('victory-overlay').style.display = 'flex'; }, 260);
   }
 
   function submitFormulaExpression() {
@@ -2585,7 +3083,6 @@ html_code = """<!DOCTYPE html>
       return;
     }
 
-    // ¡Victoria en Modo Expresión Directa!
     roundCompleted = true;
     isDeadEnd = false;
     profile.streak++;
@@ -2603,7 +3100,7 @@ html_code = """<!DOCTYPE html>
       formula: `Fichas: ${initialHand.join(' · ')}`
     }];
 
-    const earned = 75 + Math.min(45, profile.streak * 5);
+    const earned = 60;
     addXP(earned);
     sfx.win();
     setStatus(`🎉 ¡Exacto! ${formulaDesc}`);
@@ -2618,16 +3115,19 @@ html_code = """<!DOCTYPE html>
     const modal = document.getElementById('victory-modal');
     modal.style.borderColor = 'rgba(52, 211, 153, 0.55)';
     document.getElementById('victory-icon').textContent = '⭐⭐⭐';
-    document.getElementById('victory-title').textContent = `¡Expresión Perfecta!`;
+    document.getElementById('victory-title').textContent = '¡Concepto Dominado!';
     const solEl = document.getElementById('victory-sol');
     solEl.style.color = '#34d399';
     solEl.style.fontSize = formulaDesc.length > 22 ? '1.22rem' : '1.52rem';
     solEl.textContent = formulaDesc;
     document.getElementById('victory-expr').textContent = `Mano inicial: ${initialHand.join(' · ')} · Resueltas: ${profile.solvedCount}`;
-    document.getElementById('vic-steps').textContent = '1 línea';
+    document.getElementById('vic-stat1-lbl').textContent = 'Ritmo:';
+    document.getElementById('vic-steps').textContent = 'Sin reloj';
+    document.getElementById('vic-stat2-lbl').textContent = 'Aprendizaje:';
     document.getElementById('vic-xp').textContent = `+${earned} XP`;
+    document.getElementById('vic-stat3-lbl').textContent = 'Racha:';
     document.getElementById('vic-streak').textContent = String(profile.streak);
-    document.getElementById('btn-continue').textContent = 'Siguiente Mano ➔';
+    document.getElementById('btn-continue').textContent = 'Siguiente Reto ➔';
 
     renderAll();
     setTimeout(() => { document.getElementById('victory-overlay').style.display = 'flex'; }, 350);
@@ -2730,119 +3230,126 @@ html_code = """<!DOCTYPE html>
       };
 
       const nextTiles = [];
-      for (let i = 0; i < tiles.length; i++) {
+      tiles.forEach((t, i) => {
         if (i === idxA) nextTiles.push(mergedTile);
-        else if (i !== idxB) nextTiles.push(tiles[i]);
-      }
+        else if (i !== idxB) nextTiles.push(t);
+      });
 
       tiles = nextTiles;
       firstUid = null;
       selectedOp = null;
+      sfx.merge();
 
-      const stageRect = document.getElementById('stage').getBoundingClientRect();
-      const clusterRect = document.getElementById('play-cluster').getBoundingClientRect();
-      const cx = impactX ?? (clusterRect.left - stageRect.left + clusterRect.width / 2);
-      const cy = impactY ?? (clusterRect.top - stageRect.top + clusterRect.height / 2);
+      if (typeof impactX === 'number' && typeof impactY === 'number') {
+        const isWinNow = tiles.length === 1 && Math.abs(tiles[0].value - currentTarget) < EPS;
+        const burstColors = isWinNow
+          ? ['#34d399', '#fbbf24', '#38bdf8', '#ffffff']
+          : ['#fde047', '#38bdf8', '#ffffff'];
+        spawnParticles(impactX, impactY, burstColors, isWinNow ? 42 : 20, isWinNow ? 8 : 5);
+      }
 
-      if (tiles.length === 1 && Math.abs(tiles[0].value - currentTarget) < EPS) {
-        stopBlitzTimer();
-        roundCompleted = true;
-        isDeadEnd = false;
-        profile.streak++;
-        profile.solvedCount++;
+      if (tiles.length === 1) {
+        if (Math.abs(tiles[0].value - currentTarget) < EPS) {
+          stopRoundTimer();
+          stopSurpriseRushMusic();
+          roundCompleted = true;
+          isDeadEnd = false;
+          profile.streak++;
+          profile.solvedCount++;
 
-        const baseXP = 60 + Math.min(40, profile.streak * 5);
-        const blitzBonus = profile.mode === 'blitz' ? Math.round(baseXP * 0.5) + blitzRemaining : 0;
-        const earned = baseXP + blitzBonus;
+          const untimed = isUntimedLearningMode();
+          const exactElapsedMs = Date.now() - roundStartTime;
+          const elapsedSec = getElapsedSeconds();
+          const wonSurprise = isSurpriseChallenge && exactElapsedMs <= (SURPRISE_SECONDS * 1000 + 500);
+          const baseScore = Math.max(10, 60 - elapsedSec);
+          const earned = wonSurprise
+            ? 100
+            : (untimed ? 60 : (profile.mode === 'blitz' ? Math.round(baseScore * 1.5) : baseScore));
 
-        if (profile.mode === 'academy') {
-          profile.academyIdx = (profile.academyIdx + 1) % ACADEMY_LESSONS.length;
+          addXP(earned);
+          sfx.win();
+
+          const fullFormula = `${tiles[0].expr} = ${currentTarget}`;
+          setStatus(`🎉 ¡Objetivo ${currentTarget} conseguido! ${fullFormula}`);
+
+          const stageRect = document.getElementById('stage').getBoundingClientRect();
+          const clusterRect = document.getElementById('play-cluster').getBoundingClientRect();
+          const cx = clusterRect.left - stageRect.left + clusterRect.width / 2;
+          const cy = clusterRect.top - stageRect.top + clusterRect.height / 2;
+          spawnParticles(cx - 70, cy, ['#34d399', '#fbbf24', '#38bdf8', '#ffffff'], 45, 9);
+          spawnParticles(cx + 70, cy, ['#34d399', '#fbbf24', '#f472b6', '#ffffff'], 45, 9);
+
+          const modal = document.getElementById('victory-modal');
+          modal.style.borderColor = 'rgba(52, 211, 153, 0.55)';
+          const stars = (untimed || wonSurprise) ? '⭐⭐⭐' : (earned >= 40 ? '⭐⭐⭐' : (earned >= 20 ? '⭐⭐' : '⭐'));
+          document.getElementById('victory-icon').textContent = stars;
+          document.getElementById('victory-title').textContent = wonSurprise
+            ? '⚡ ¡Partida Sorpresa Superada! (+100 PTS)'
+            : (profile.mode === 'academy'
+              ? `¡Lección ${profile.academyIdx + 1}/${ACADEMY_LESSONS.length} Superada!`
+              : (untimed ? '¡Concepto Dominado!' : '¡Objetivo Alcanzado!'));
+          const solEl = document.getElementById('victory-sol');
+          solEl.style.color = '#34d399';
+          solEl.style.fontSize = fullFormula.length > 22 ? '1.22rem' : '1.52rem';
+          solEl.textContent = fullFormula;
+          document.getElementById('victory-expr').textContent = `Mano inicial: ${initialHand.join(' · ')} · Resueltas: ${profile.solvedCount}`;
+
+          if (untimed) {
+            document.getElementById('vic-stat1-lbl').textContent = 'Ritmo:';
+            document.getElementById('vic-steps').textContent = 'Sin reloj';
+            document.getElementById('vic-stat2-lbl').textContent = 'Aprendizaje:';
+            document.getElementById('vic-xp').textContent = `+${earned} XP`;
+          } else {
+            document.getElementById('vic-stat1-lbl').textContent = 'Tiempo:';
+            document.getElementById('vic-steps').textContent = `${elapsedSec}s`;
+            document.getElementById('vic-stat2-lbl').textContent = 'Puntuación:';
+            document.getElementById('vic-xp').textContent = `${earned} pts`;
+          }
+          document.getElementById('vic-stat3-lbl').textContent = 'Racha:';
+          document.getElementById('vic-streak').textContent = String(profile.streak);
+
+          const isLastAcademy = profile.mode === 'academy' && profile.academyIdx === ACADEMY_LESSONS.length - 1;
+          document.getElementById('btn-continue').textContent = isLastAcademy
+            ? 'Completar Academia 🏆'
+            : (profile.mode === 'academy' ? 'Siguiente Lección ➔' : 'Siguiente Reto ➔');
+
+          setTimeout(() => { document.getElementById('victory-overlay').style.display = 'flex'; }, 350);
+        } else {
+          isDeadEnd = true;
+          sfx.error();
+          setStatus(`Quedó ${tiles[0].label} (≠ ${currentTarget}) — pulsa ↩️ Deshacer`, "warn");
         }
-
-        addXP(earned);
-        sfx.win();
-        setStatus(`🎉 ¡Objetivo ${currentTarget} alcanzado! ${formulaDesc}`);
-        spawnParticles(cx - 70, cy, ['#34d399', '#fbbf24', '#38bdf8', '#ffffff'], 45, 9);
-        spawnParticles(cx + 70, cy, ['#34d399', '#fbbf24', '#f472b6', '#ffffff'], 45, 9);
-
-        const modal = document.getElementById('victory-modal');
-        modal.style.borderColor = 'rgba(52, 211, 153, 0.55)';
-        document.getElementById('victory-icon').textContent = '⭐⭐⭐';
-        document.getElementById('victory-title').textContent = `¡Objetivo ${currentTarget} Alcanzado!`;
-        const solEl = document.getElementById('victory-sol');
-        solEl.style.color = '#34d399';
-        solEl.style.fontSize = formulaDesc.length > 22 ? '1.22rem' : '1.52rem';
-        solEl.textContent = formulaDesc;
-        document.getElementById('victory-expr').textContent = `Mano inicial: ${initialHand.join(' · ')} · Resueltas: ${profile.solvedCount}`;
-        document.getElementById('vic-steps').textContent = String(history.length);
-        document.getElementById('vic-xp').textContent = `+${earned} XP`;
-        document.getElementById('vic-streak').textContent = String(profile.streak);
-        document.getElementById('btn-continue').textContent = profile.mode === 'academy' ? 'Siguiente Lección ➔' : 'Siguiente Mano ➔';
-        renderAll();
-        setTimeout(() => { document.getElementById('victory-overlay').style.display = 'flex'; }, 420);
-      } else if (tiles.length === 1) {
-        isDeadEnd = true;
-        sfx.error();
-        setStatus(`Resultado final: ${formatNumber(tiles[0].value)} ≠ ${currentTarget} — pulsa ↩️ Deshacer`, "warn");
-        spawnParticles(cx, cy, ['#fb7185', '#fbbf24'], 18, 5);
-        renderAll();
       } else {
         evaluateDeadEndState();
         if (isDeadEnd) {
           sfx.error();
           setStatus(`⚠️ Sin combinación posible hacia ${currentTarget} — pulsa ↩️ Deshacer`, "warn");
-          spawnParticles(cx, cy, ['#fb7185', '#fda4af'], 16, 4.5);
         } else {
-          sfx.merge();
-          setStatus(`${desc} — 1º Toca una ficha`);
-          spawnParticles(cx, cy, resVal < 0 ? ['#fb7185', '#fda4af', '#ffffff'] : ['#fde047', '#38bdf8', '#ffffff'], 24, 6);
+          setStatus(`${desc} · Selecciona la siguiente ficha`);
         }
-        renderAll();
       }
+
+      renderAll();
     });
   }
 
-  function onTileClick(uid, idxInRow) {
-    if (profile.mode === 'formula') {
-      const tile = tiles[idxInRow];
-      if (!tile || roundCompleted || surrendered) return;
-      const fInput = document.getElementById('formula-input');
-      const analysis = analyzeFormulaText(fInput.value, initialHand);
-      if (analysis.pool[idxInRow] && !analysis.pool[idxInRow].used) {
-        insertFormulaToken(String(tile.label));
-      } else {
-        sfx.error();
-        showToast(`La ficha ${tile.label} ya está apagada en tu expresión`, "neutral", 1500);
-      }
-      return;
-    }
-
-    if (tiles.length <= 1 || roundCompleted || surrendered) return;
-    const tObj = tiles.find(t => t.uid === uid);
-    if (!tObj) return;
-
-    if (firstUid === null) {
-      firstUid = uid;
-      selectedOp = null;
-      sfx.select();
-      setStatus(`2º Elige una operación (+, −, ×, ÷) para ${tObj.expr}`, "op");
-      renderAll();
-      return;
-    }
-
+  function handleTileClick(uid) {
+    if (roundCompleted || surrendered || profile.mode === 'formula') return;
     if (firstUid === uid) {
       firstUid = null;
       selectedOp = null;
       sfx.pop();
-      setStatus(isDeadEnd ? `⚠️ Sin combinación posible hacia ${currentTarget} — pulsa ↩️ Deshacer` : "1º Toca una ficha", isDeadEnd ? "warn" : "neutral");
+      setStatus("1º Toca una ficha");
       renderAll();
       return;
     }
 
-    if (selectedOp === null) {
-      sfx.error();
-      const firstObj = tiles.find(t => t.uid === firstUid);
-      setStatus(`2º Primero toca una operación (+, −, ×, ÷) tras ${firstObj.label}`, "warn");
+    if (firstUid === null || selectedOp === null) {
+      firstUid = uid;
+      selectedOp = null;
+      const t = tiles.find(x => x.uid === uid);
+      sfx.select();
+      setStatus(`Ficha [${t.label}] elegida · 2º Pulsa un operador (+, −, ×, ÷)`);
       renderAll();
       return;
     }
@@ -2850,432 +3357,484 @@ html_code = """<!DOCTYPE html>
     executeMerge(firstUid, uid, selectedOp);
   }
 
-  function onOpClick(op) {
-    if (profile.mode === 'formula') return;
-    if (tiles.length <= 1 || roundCompleted || surrendered) return;
-
-    if (firstUid === null) {
-      sfx.error();
-      setStatus("1º Toca primero una ficha antes de elegir operación", "warn");
-      renderAll();
-      return;
-    }
-
-    const sym = { '+': '+', '-': '−', '*': '×', '/': '÷' }[op];
-    if (selectedOp === op) {
-      selectedOp = null;
-      sfx.pop();
-      const firstObj = tiles.find(t => t.uid === firstUid);
-      setStatus(`2º Elige una operación (+, −, ×, ÷) para ${firstObj.label}`, "op");
-      renderAll();
-      return;
-    }
-
-    selectedOp = op;
+  function handleOperatorClick(op) {
+    if (roundCompleted || surrendered || firstUid === null || profile.mode === 'formula') return;
+    selectedOp = (selectedOp === op) ? null : op;
+    const t = tiles.find(x => x.uid === firstUid);
+    const opSym = { '+': '+', '-': '−', '*': '×', '/': '÷' }[op];
     sfx.select();
-    const firstObj = tiles.find(t => t.uid === firstUid);
-    setStatus(`3º Toca la otra ficha para: ${firstObj.expr} ${sym} ?`, "op");
+    if (selectedOp) {
+      setStatus(`${t.label} ${opSym} [ ? ] · 3º Toca la segunda ficha`, "op");
+    } else {
+      setStatus(`Ficha [${t.label}] elegida · 2º Pulsa un operador`);
+    }
     renderAll();
   }
 
-  function getTileVisualClass(tile) {
-    if (tiles.length === 1 && Math.abs(tile.value - currentTarget) < EPS) return 'tile-win24';
-    const isFrac = tile.label.includes('/');
-    const base = tile.value < 0
-      ? 'tile-neg'
-      : (tile.origin === 'merged' ? 'tile-merged' : 'tile-base');
-    return isFrac ? `${base} tile-frac` : base;
+  function renderNotebook() {
+    const list = document.getElementById('notebook-list');
+    list.innerHTML = '';
+    document.getElementById('move-count-badge').textContent = `${history.length} ${history.length === 1 ? 'paso' : 'pasos'}`;
+
+    const initCard = document.createElement('div');
+    initCard.className = 'log-item';
+    initCard.innerHTML = `<div class="log-meta">Mano inicial · Objetivo ${currentTarget}</div><div class="log-math">${initialHand.join(' · ')}</div>`;
+    list.appendChild(initCard);
+
+    history.forEach((step, idx) => {
+      const card = document.createElement('div');
+      const isWinStep = roundCompleted && !surrendered && idx === history.length - 1;
+      card.className = 'log-item ' + (isWinStep ? 'win-step' : (surrendered ? 'surrender-step' : 'active'));
+      card.innerHTML = `<div class="log-meta">${surrendered ? 'Solución paso ' : 'Paso '}${idx + 1}</div><div class="log-math">${step.desc}</div><div class="log-formula">${step.formula}</div>`;
+      list.appendChild(card);
+    });
+
+    list.scrollTop = list.scrollHeight;
   }
 
-  function renderExprPreview() {
-    const previewEl = document.getElementById('expr-preview');
-    if (profile.mode === 'formula') {
-      previewEl.style.display = 'none';
-      return;
-    }
-    previewEl.style.display = 'flex';
-
+  function renderPreview() {
     const slotA = document.getElementById('slot-a');
     const slotOp = document.getElementById('slot-op');
     const slotB = document.getElementById('slot-b');
 
-    const firstObj = firstUid !== null ? tiles.find(t => t.uid === firstUid) : null;
-    const opSym = selectedOp ? { '+': '+', '-': '−', '*': '×', '/': '÷' }[selectedOp] : null;
-
-    if (!firstObj) {
-      slotA.className = 'expr-slot';
-      slotA.textContent = '1º Ficha';
-      slotOp.textContent = '·';
-      slotOp.style.color = '#64748b';
-      slotB.className = 'expr-slot';
-      slotB.textContent = 'Operación';
-    } else if (!opSym) {
+    if (profile.mode === 'formula') {
       slotA.className = 'expr-slot filled-num';
-      slotA.textContent = firstObj.origin === 'merged' ? `(${firstObj.expr})` : firstObj.expr;
-      slotOp.textContent = '➔';
+      slotA.textContent = `Fichas: ${initialHand.join(' · ')}`;
       slotOp.style.color = '#fbbf24';
-      slotB.className = 'expr-slot awaiting';
-      slotB.textContent = '2º Operación';
-    } else {
-      slotA.className = 'expr-slot filled-num';
-      slotA.textContent = firstObj.origin === 'merged' ? `(${firstObj.expr})` : firstObj.expr;
-      slotOp.textContent = opSym;
-      slotOp.style.color = '#fde047';
+      slotOp.textContent = '→';
       slotB.className = 'expr-slot filled-op';
-      slotB.textContent = '3º Otra ficha';
-    }
-  }
-
-  function renderFormulaPanel(analysis) {
-    const fBox = document.getElementById('formula-box');
-    const opsStrip = document.getElementById('ops-strip');
-
-    if (profile.mode !== 'formula') {
-      fBox.classList.remove('visible');
-      opsStrip.style.display = 'flex';
+      slotB.textContent = `Meta = ${currentTarget}`;
       return;
     }
 
-    fBox.classList.add('visible');
-    opsStrip.style.display = 'none';
-
-    const fInput = document.getElementById('formula-input');
-    const statusSpan = document.getElementById('formula-tiles-status');
-    const evalSpan = document.getElementById('formula-eval-val');
-
-    if (analysis.extraNumbers.length > 0) {
-      statusSpan.textContent = `⚠️ Número ajeno: ${analysis.extraNumbers.join(', ')}`;
-      statusSpan.style.color = '#fda4af';
-    } else {
-      statusSpan.textContent = `Fichas usadas: ${analysis.usedCount} / ${initialHand.length}`;
-      statusSpan.style.color = analysis.allUsed ? '#6ee7b7' : '#cbd5e1';
+    if (firstUid === null) {
+      slotA.className = 'expr-slot awaiting';
+      slotA.textContent = '1º Ficha';
+      slotOp.style.color = '#64748b';
+      slotOp.textContent = '·';
+      slotB.className = 'expr-slot';
+      slotB.textContent = 'Operación';
+      return;
     }
 
-    fInput.classList.remove('valid-ready', 'invalid-warn');
+    const tA = tiles.find(t => t.uid === firstUid);
+    slotA.className = 'expr-slot filled-num';
+    slotA.textContent = tA ? tA.label : '?';
 
-    if (!analysis.cleaned) {
-      evalSpan.textContent = 'Resultado: —';
-      evalSpan.className = 'formula-eval-val';
-    } else if (analysis.error) {
-      evalSpan.textContent = analysis.error;
-      evalSpan.className = 'formula-eval-val err';
-    } else if (analysis.value !== null) {
-      const formatted = formatNumber(analysis.value);
-      const isMatch = Math.abs(analysis.value - currentTarget) < EPS;
-      evalSpan.textContent = `= ${formatted}${isMatch && analysis.allUsed ? ' ✓ ¡Listo!' : ''}`;
-      evalSpan.className = 'formula-eval-val' + (isMatch && analysis.allUsed ? ' match' : '');
-      if (isMatch && analysis.allUsed) {
-        fInput.classList.add('valid-ready');
-      } else if (analysis.extraNumbers.length > 0) {
-        fInput.classList.add('invalid-warn');
-      }
+    if (!selectedOp) {
+      slotOp.style.color = '#fbbf24';
+      slotOp.textContent = '2º';
+      slotB.className = 'expr-slot awaiting';
+      slotB.textContent = '+ − × ÷';
+    } else {
+      const opSym = { '+': '+', '-': '−', '*': '×', '/': '÷' }[selectedOp];
+      slotOp.style.color = '#fbbf24';
+      slotOp.textContent = opSym;
+      slotB.className = 'expr-slot awaiting';
+      slotB.textContent = '3º Ficha';
     }
   }
 
   function renderAll() {
-    const isFormulaMode = profile.mode === 'formula';
-    const formulaAnalysis = isFormulaMode
-      ? analyzeFormulaText(document.getElementById('formula-input').value, initialHand)
-      : null;
+    const isFormula = profile.mode === 'formula';
+    const fInput = document.getElementById('formula-input');
+    const formulaAnalysis = isFormula ? analyzeFormulaText(fInput.value, initialHand) : null;
 
-    const cluster = document.getElementById('play-cluster');
-    cluster.classList.toggle('dead-end', isDeadEnd && !roundCompleted && !isFormulaMode);
+    document.getElementById('formula-box').classList.toggle('visible', isFormula);
+    document.getElementById('ops-strip').style.display = isFormula ? 'none' : 'flex';
 
-    const undoBtn = document.getElementById('btn-undo');
-    undoBtn.classList.toggle('urgent', isDeadEnd && history.length > 0 && !roundCompleted && !isFormulaMode);
+    renderAcademyCoach();
 
     const row = document.getElementById('tiles-row');
-    row.querySelectorAll('.tile-wrap').forEach(el => el.remove());
-
-    const allVals = [...tiles.map(t => t.value), ...initialHand];
+    row.innerHTML = '';
+    const allVals = tiles.map(t => t.value);
+    const isWinSingle = !isFormula && tiles.length === 1 && Math.abs(tiles[0].value - currentTarget) < EPS;
 
     tiles.forEach((tile, idx) => {
-      const { w, h, font } = computeTileDimensions(tile.value, allVals);
+      const dims = computeTileDimensions(tile.value, allVals);
       const wrap = document.createElement('div');
-      const isUsedInFormula = isFormulaMode && formulaAnalysis && formulaAnalysis.pool[idx] && formulaAnalysis.pool[idx].used;
-      wrap.className = 'tile-wrap' + (isUsedInFormula ? ' used-off' : '');
+      wrap.className = 'tile-wrap';
 
-      const isWin = !isFormulaMode && tiles.length === 1 && Math.abs(tile.value - currentTarget) < EPS;
-      const isFirst = !isFormulaMode && firstUid === tile.uid;
-      const isSecondCandidate = !isFormulaMode && firstUid !== null && selectedOp !== null && !isFirst && !roundCompleted;
-      const isHintA = !isFormulaMode && activeHint && activeHint.uidA === tile.uid;
-      const isHintB = !isFormulaMode && activeHint && activeHint.uidB === tile.uid;
-
-      const tag = document.createElement('div');
-      tag.className = 'tile-tag'
-        + (isUsedInFormula ? ' used-tag' : '')
-        + ((isHintA || isHintB) ? ' hint-tag' : '')
-        + (tile.origin === 'merged' && !isWin && !isFirst && !isHintA && !isHintB ? ' expr-tag' : '');
-
-      if (isFormulaMode) {
-        tag.textContent = isUsedInFormula ? '✓ USADA' : 'DISPONIBLE';
-      } else if (isWin) {
-        tag.textContent = `★ OBJETIVO ${currentTarget}`;
-      } else if (isFirst) {
-        tag.textContent = '1ª FICHA';
-      } else if (isHintA) {
-        tag.textContent = '💡 1º ESTA';
-      } else if (isHintB) {
-        tag.textContent = '💡 2º ESTA';
-      } else if (isSecondCandidate) {
-        tag.textContent = '2ª FICHA';
-      } else if (tile.origin === 'merged') {
-        tag.textContent = tile.expr;
-        tag.title = tile.expr;
-      } else {
-        tag.textContent = tile.value < 0 ? 'GLOBO (−)' : 'FICHA';
+      const isUsedInFormula = isFormula && formulaAnalysis && formulaAnalysis.pool[idx] && formulaAnalysis.pool[idx].used;
+      if (isUsedInFormula) {
+        wrap.classList.add('used-off');
       }
 
-      const box = document.createElement('div');
-      box.className = 'num-tile ' + getTileVisualClass(tile)
-        + (isFirst ? ' selected' : '')
-        + (isSecondCandidate ? ' candidate-second' : '')
-        + ((isHintA || isHintB) && !isFirst ? ' hint-target' : '')
-        + (tile.uid === lastSpawnedUid ? ' tile-spawn' : '');
-      box.dataset.uid = tile.uid;
-      box.style.width = w + 'px';
-      box.style.height = h + 'px';
-      box.style.fontSize = font + 'px';
-      box.textContent = tile.label;
+      const btn = document.createElement('div');
+      let cls = 'num-tile ';
+      if (isWinSingle) cls += 'tile-win24 ';
+      else if (tile.value < 0) cls += 'tile-neg ';
+      else if (tile.origin === 'merged') cls += 'tile-merged ';
+      else cls += 'tile-base ';
 
-      box.addEventListener('click', () => onTileClick(tile.uid, idx));
+      if (Math.abs(tile.value - Math.round(tile.value)) > 1e-6) {
+        cls += 'tile-frac ';
+      }
 
+      const isHintTile = activeHint && (tile.uid === activeHint.uidA || tile.uid === activeHint.uidB);
+      if (!isFormula) {
+        if (tile.uid === firstUid) cls += 'selected ';
+        else if (firstUid !== null && selectedOp !== null) cls += 'candidate-second ';
+        if (isHintTile) cls += 'hint-target ';
+      }
+
+      if (tile.uid === lastSpawnedUid) cls += 'tile-spawn ';
+
+      btn.className = cls.trim();
+      btn.dataset.uid = String(tile.uid);
+      btn.style.width = dims.w + 'px';
+      btn.style.height = dims.h + 'px';
+      btn.style.fontSize = dims.font + 'px';
+      btn.textContent = tile.label;
+
+      if (isFormula) {
+        btn.title = isUsedInFormula ? 'Ficha ya usada en tu expresión' : `Pulsa para insertar ${tile.label}`;
+        btn.addEventListener('click', () => {
+          if (!isUsedInFormula) insertFormulaToken(String(tile.label));
+        });
+      } else {
+        btn.addEventListener('click', () => handleTileClick(tile.uid));
+      }
+
+      const tag = document.createElement('div');
+      tag.className = 'tile-tag' + (isHintTile ? ' hint-tag' : (isUsedInFormula ? ' used-tag' : (tile.origin === 'merged' ? ' expr-tag' : '')));
+      if (isFormula) {
+        tag.textContent = isUsedInFormula ? '✓ usada' : `ficha #${idx + 1}`;
+      } else if (isHintTile) {
+        tag.textContent = tile.uid === activeHint.uidA ? '1º pista' : '2º pista';
+      } else {
+        tag.textContent = tile.origin === 'merged' ? tile.expr : `ficha #${idx + 1}`;
+      }
+
+      wrap.appendChild(btn);
       wrap.appendChild(tag);
-      wrap.appendChild(box);
       row.appendChild(wrap);
     });
 
     lastSpawnedUid = null;
 
-    const canPickOp = !isFormulaMode && firstUid !== null && tiles.length > 1 && !roundCompleted && !surrendered;
-    document.querySelectorAll('.op-btn').forEach(btn => {
-      btn.disabled = !canPickOp;
-      btn.classList.toggle('active', canPickOp && btn.dataset.op === selectedOp);
-      btn.classList.toggle('hint-op', Boolean(activeHint && btn.dataset.op === activeHint.op));
-    });
+    if (isFormula && formulaAnalysis) {
+      const tilesStatusEl = document.getElementById('formula-tiles-status');
+      const evalEl = document.getElementById('formula-eval-val');
 
-    const totalPoints = (profile.level - 1) * POINTS_PER_LEVEL + profile.xp;
-    const disableHelp = roundCompleted || surrendered;
-    document.getElementById('btn-surrender').disabled = disableHelp;
-    document.getElementById('btn-hint').disabled = disableHelp || (!activeHint && totalPoints < HINT_COST);
+      if (formulaAnalysis.extraNumbers.length > 0) {
+        tilesStatusEl.style.color = '#fda4af';
+        tilesStatusEl.textContent = `⚠️ Número ajeno: ${formulaAnalysis.extraNumbers.join(', ')}`;
+      } else {
+        tilesStatusEl.style.color = formulaAnalysis.allUsed ? '#6ee7b7' : '#cbd5e1';
+        tilesStatusEl.textContent = `Fichas usadas: ${formulaAnalysis.usedCount} / ${initialHand.length}`;
+      }
 
-    renderFormulaPanel(formulaAnalysis);
-    renderAcademyCoach();
-    renderExprPreview();
-    renderHistory();
-  }
+      fInput.classList.remove('valid-ready', 'invalid-warn');
+      evalEl.classList.remove('match', 'err');
 
-  function renderHistory() {
-    const list = document.getElementById('notebook-list');
-    document.getElementById('move-count-badge').textContent = `${history.length} paso${history.length === 1 ? '' : 's'}`;
-    list.innerHTML = '';
-
-    if (history.length === 0) {
-      const empty = document.createElement('div');
-      empty.className = 'log-item';
-      empty.innerHTML = `<div class="log-meta">Mano inicial · Objetivo ${currentTarget}</div><div class="log-math">${initialHand.join(' , ')}</div>`;
-      list.appendChild(empty);
-      return;
+      if (!formulaAnalysis.cleaned) {
+        evalEl.textContent = 'Resultado: —';
+      } else if (formulaAnalysis.error) {
+        evalEl.classList.add('err');
+        evalEl.textContent = formulaAnalysis.error;
+      } else if (formulaAnalysis.value !== null) {
+        const isMatch = Math.abs(formulaAnalysis.value - currentTarget) < EPS && formulaAnalysis.allUsed;
+        evalEl.textContent = `Resultado: ${formatNumber(formulaAnalysis.value)}`;
+        if (isMatch) {
+          evalEl.classList.add('match');
+          fInput.classList.add('valid-ready');
+        } else if (formulaAnalysis.extraNumbers.length > 0) {
+          fInput.classList.add('invalid-warn');
+        }
+      }
     }
 
-    history.forEach((step, idx) => {
-      const isLast = idx === history.length - 1;
-      const item = document.createElement('div');
-      const stateClass = surrendered ? ' surrender-step' : (isLast && roundCompleted ? ' win-step' : (isLast ? ' active' : ''));
-      item.className = 'log-item' + stateClass;
-      const showFormula = step.formula && step.formula !== step.desc;
-      item.innerHTML = `<div class="log-meta">${surrendered ? 'Solución · ' : ''}Paso ${idx + 1}</div>`
-        + `<div class="log-math">${step.desc}</div>`
-        + (showFormula ? `<div class="log-formula">${step.formula}</div>` : '');
-      list.appendChild(item);
+    const cluster = document.getElementById('play-cluster');
+    const undoBtn = document.getElementById('btn-undo');
+    cluster.classList.toggle('dead-end', isDeadEnd && !roundCompleted && !surrendered);
+    undoBtn.classList.toggle('urgent', isDeadEnd && history.length > 0 && !roundCompleted && !surrendered);
+
+    document.querySelectorAll('.op-btn').forEach(b => {
+      const op = b.dataset.op;
+      b.disabled = roundCompleted || surrendered || firstUid === null;
+      b.classList.toggle('active', selectedOp === op);
+      b.classList.toggle('hint-op', Boolean(activeHint && activeHint.op === op && firstUid !== null));
     });
-    list.scrollTop = list.scrollHeight;
+
+    const hintBtn = document.getElementById('btn-hint');
+    const surrenderBtn = document.getElementById('btn-surrender');
+    hintBtn.disabled = roundCompleted || surrendered || tiles.length <= 1;
+    surrenderBtn.disabled = roundCompleted || surrendered;
+
+    renderPreview();
+    renderNotebook();
   }
 
-  let splashLevel = Math.min(5, profile.level);
-
+  /* =========================================================
+     NAVEGACIÓN DE PORTADA, MANO PROPIA Y CONFIGURACIÓN
+     ========================================================= */
   function isSplashOpen() {
     return !document.getElementById('splash-screen').classList.contains('hidden');
   }
 
-  function renderSplashScreen() {
-    splashLevel = Math.min(5, profile.level);
+  function renderSplashPhaseStrip() {
     const strip = document.getElementById('splash-phase-strip');
     strip.innerHTML = '<span class="splash-phase-label">Dificultad inicial:</span>';
     PROGRESSIVE_TIERS.forEach(t => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'phase-pill-btn' + (splashLevel === t.level ? ' active' : '');
-      btn.textContent = t.label;
+      btn.className = 'phase-pill-btn' + (profile.level === t.level ? ' active' : '');
+      btn.textContent = t.label.replace('Fase ', 'F');
       btn.title = t.desc;
-      btn.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        splashLevel = t.level;
-        renderSplashScreen();
+      btn.addEventListener('click', () => {
+        profile.level = t.level;
+        profile.xp = 0;
+        saveProgress();
+        renderSplashPhaseStrip();
+        updateProfileHUD();
+        sfx.select();
       });
       strip.appendChild(btn);
     });
   }
 
   function openSplashScreen() {
-    stopBlitzTimer();
-    document.getElementById('victory-overlay').style.display = 'none';
+    stopRoundTimer();
+    stopSurpriseRushMusic();
     document.getElementById('config-overlay').style.display = 'none';
-    renderSplashScreen();
+    document.getElementById('victory-overlay').style.display = 'none';
+    document.getElementById('mode-completed-overlay').classList.remove('show');
+    renderSplashPhaseStrip();
+    updateSplashProgressBadges();
     document.getElementById('splash-screen').classList.remove('hidden');
+    sfx.pop();
   }
 
-  function enterModeFromSplash(chosenMode) {
+  function startFromSplash(chosenMode) {
+    if (chosenMode === 'custom') {
+      openCustomHandBuilder();
+      return;
+    }
+    const modeChanged = profile.mode !== chosenMode || isCustomHandMode;
+    isCustomHandMode = false;
     profile.mode = chosenMode;
-    profile.level = splashLevel;
+    if (modeChanged) {
+      profile.streak = 0;
+    }
     saveProgress();
     document.getElementById('splash-screen').classList.add('hidden');
-    sfx.pop();
+    sfx.select();
     startNewRound();
   }
 
-  document.querySelectorAll('#splash-mode-cards .mode-card').forEach(card => {
-    const activate = () => enterModeFromSplash(card.dataset.splashMode);
-    card.addEventListener('click', activate);
+  // Constructor de Mano Propia
+  function previewCustomHand() {
+    const nums = [1, 2, 3, 4].map(i => Math.max(1, Math.min(13, parseInt(document.getElementById('cust-n' + i).value, 10) || 1)));
+    const tgt = Math.max(1, Math.min(100, parseInt(document.getElementById('cust-target').value, 10) || 24));
+    const prevEq = document.getElementById('custom-preview-eq');
+    const prevSt = document.getElementById('custom-preview-status');
+    const applyBtn = document.getElementById('btn-apply-custom');
+    prevEq.textContent = `[${nums.join(', ')}] → ${tgt}`;
+
+    const plans = findBestPlans(
+      nums.map((v, idx) => ({ uid: idx, value: v, label: String(v), expr: String(v), origin: 'base' })),
+      tgt,
+      {},
+      1
+    );
+    if (plans.length > 0) {
+      prevSt.style.color = '#34d399';
+      prevSt.textContent = `✅ Tiene solución exacta (${plans[0][plans[0].length - 1].fullExpr} = ${tgt})`;
+      applyBtn.disabled = false;
+    } else {
+      prevSt.style.color = '#fb7185';
+      prevSt.textContent = `⚠️ Sin solución exacta con +, −, ×, ÷ para llegar a ${tgt}`;
+      applyBtn.disabled = true;
+    }
+  }
+
+  function openCustomHandBuilder() {
+    document.getElementById('cust-n1').value = customHandData.hand[0];
+    document.getElementById('cust-n2').value = customHandData.hand[1];
+    document.getElementById('cust-n3').value = customHandData.hand[2];
+    document.getElementById('cust-n4').value = customHandData.hand[3];
+    document.getElementById('cust-target').value = customHandData.target;
+    previewCustomHand();
+    document.getElementById('custom-modal').style.display = 'flex';
+  }
+
+  ['cust-n1', 'cust-n2', 'cust-n3', 'cust-n4', 'cust-target'].forEach(id => {
+    document.getElementById(id).addEventListener('input', previewCustomHand);
+  });
+
+  document.getElementById('btn-close-custom').addEventListener('click', () => {
+    document.getElementById('custom-modal').style.display = 'none';
+  });
+
+  document.getElementById('btn-apply-custom').addEventListener('click', () => {
+    const nums = [1, 2, 3, 4].map(i => Math.max(1, Math.min(13, parseInt(document.getElementById('cust-n' + i).value, 10) || 1)));
+    const tgt = Math.max(1, Math.min(100, parseInt(document.getElementById('cust-target').value, 10) || 24));
+    customHandData = { hand: nums, target: tgt };
+    isCustomHandMode = true;
+    profile.mode = 'classic';
+    document.getElementById('custom-modal').style.display = 'none';
+    document.getElementById('splash-screen').classList.add('hidden');
+    sfx.merge();
+    startNewRound();
+    showToast(`🛠️ Mano cargada: [${nums.join(', ')}] → Objetivo ${tgt}`);
+  });
+
+  document.querySelectorAll('[data-splash-mode]').forEach(card => {
+    card.addEventListener('click', () => startFromSplash(card.dataset.splashMode));
     card.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        activate();
+        startFromSplash(card.dataset.splashMode);
       }
     });
   });
 
-  document.getElementById('btn-home').addEventListener('click', () => {
-    sfx.pop();
-    openSplashScreen();
+  document.getElementById('btn-restart-academy').addEventListener('click', () => {
+    document.getElementById('mode-completed-overlay').classList.remove('show');
+    profile.mode = 'academy';
+    profile.academyIdx = 0;
+    saveProgress();
+    document.getElementById('splash-screen').classList.add('hidden');
+    startNewRound();
+    showToast("🔄 Academia Guiada reiniciada desde la Lección 1/8");
   });
 
-  let draftMode = profile.mode;
-  let draftLevel = profile.level;
+  document.getElementById('btn-back-lobby-completed').addEventListener('click', openSplashScreen);
 
   function openConfigModal() {
-    draftMode = profile.mode;
-    draftLevel = Math.min(5, profile.level);
-    renderConfigModal();
-    document.getElementById('config-overlay').style.display = 'flex';
-  }
-
-  function renderConfigModal() {
-    document.querySelectorAll('#config-overlay .option-btn').forEach(btn => {
-      btn.classList.toggle('selected', btn.dataset.mode === draftMode);
+    const overlay = document.getElementById('config-overlay');
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.classList.toggle('selected', !isCustomHandMode && btn.dataset.mode === profile.mode);
     });
 
-    const list = document.getElementById('tier-selector-list');
-    list.innerHTML = '';
-    PROGRESSIVE_TIERS.forEach(t => {
-      const btn = document.createElement('button');
-      btn.className = 'tier-btn' + (draftLevel === t.level ? ' selected' : '');
-      btn.innerHTML = `<span><strong>${t.label}</strong></span><span style="font-size:0.68rem; color:#94a3b8;">${t.desc}</span>`;
-      btn.addEventListener('click', () => {
-        draftLevel = t.level;
-        renderConfigModal();
+    const tierList = document.getElementById('tier-selector-list');
+    tierList.innerHTML = '';
+    if (profile.mode === 'academy') {
+      ACADEMY_LESSONS.forEach((les, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'tier-btn' + (profile.academyIdx === idx ? ' selected' : '');
+        btn.innerHTML = `<span><strong>${les.title}</strong></span><span style="font-size:0.7rem; color:#94a3b8;">[${les.hand.join(', ')}]</span>`;
+        btn.addEventListener('click', () => {
+          profile.academyIdx = idx;
+          saveProgress();
+          openConfigModal();
+        });
+        tierList.appendChild(btn);
       });
-      list.appendChild(btn);
-    });
+    } else {
+      PROGRESSIVE_TIERS.forEach(t => {
+        const btn = document.createElement('button');
+        btn.className = 'tier-btn' + (profile.level === t.level ? ' selected' : '');
+        btn.innerHTML = `<span><strong>${t.label}</strong></span><span style="font-size:0.7rem; color:#94a3b8;">${t.desc}</span>`;
+        btn.addEventListener('click', () => {
+          profile.level = t.level;
+          profile.xp = 0;
+          saveProgress();
+          openConfigModal();
+        });
+        tierList.appendChild(btn);
+      });
+    }
+
+    overlay.style.display = 'flex';
   }
 
-  document.querySelectorAll('#config-overlay .option-btn').forEach(btn => {
+  document.querySelectorAll('[data-mode]').forEach(btn => {
     btn.addEventListener('click', () => {
-      draftMode = btn.dataset.mode;
-      renderConfigModal();
+      isCustomHandMode = false;
+      profile.mode = btn.dataset.mode;
+      saveProgress();
+      openConfigModal();
     });
   });
 
   document.getElementById('btn-close-config').addEventListener('click', () => {
-    profile.mode = draftMode;
-    profile.level = draftLevel;
-    saveProgress();
     document.getElementById('config-overlay').style.display = 'none';
-    sfx.pop();
+    updateProfileHUD();
     startNewRound();
   });
 
   document.getElementById('btn-reset-save').addEventListener('click', () => {
-    profile = { xp: 0, level: 1, streak: 0, mode: "classic", solvedCount: 0, academyIdx: 0 };
-    usedSignatures.clear();
-    saveProgress();
+    resetProfileToZero();
     document.getElementById('config-overlay').style.display = 'none';
-    sfx.pop();
-    showToast("🗑️ Progreso reiniciado a Nivel 1", "neutral", 2200);
-    startNewRound();
   });
 
-  // Eventos específicos del Modo Expresión Directa
-  const formulaInputEl = document.getElementById('formula-input');
-  formulaInputEl.addEventListener('input', () => {
-    renderAll();
+  document.querySelectorAll('.op-btn').forEach(btn => {
+    btn.addEventListener('click', () => handleOperatorClick(btn.dataset.op));
   });
-  formulaInputEl.addEventListener('keydown', e => {
+
+  const fInputEl = document.getElementById('formula-input');
+  fInputEl.addEventListener('input', () => renderAll());
+  fInputEl.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      submitFormulaExpression();
+      if (roundCompleted) {
+        startNewRound();
+      } else {
+        submitFormulaExpression();
+      }
     }
   });
 
   document.getElementById('btn-check-formula').addEventListener('click', submitFormulaExpression);
-
-  document.querySelectorAll('#formula-keypad .fkey-btn[data-fkey]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      insertFormulaToken(btn.dataset.fkey);
-    });
+  document.querySelectorAll('[data-fkey]').forEach(btn => {
+    btn.addEventListener('click', () => insertFormulaToken(btn.dataset.fkey));
   });
-
   document.getElementById('btn-fkey-back').addEventListener('click', () => {
     if (roundCompleted || surrendered) return;
-    const fInput = document.getElementById('formula-input');
-    const start = fInput.selectionStart ?? fInput.value.length;
-    const end = fInput.selectionEnd ?? fInput.value.length;
-    if (start !== end) {
-      fInput.value = fInput.value.slice(0, start) + fInput.value.slice(end);
-      fInput.setSelectionRange(start, start);
-    } else if (start > 0) {
-      fInput.value = fInput.value.slice(0, start - 1) + fInput.value.slice(start);
-      fInput.setSelectionRange(start - 1, start - 1);
-    }
-    fInput.focus();
+    fInputEl.value = fInputEl.value.slice(0, -1);
+    fInputEl.focus();
     sfx.pop();
     renderAll();
   });
-
   document.getElementById('btn-fkey-clear').addEventListener('click', () => {
     if (roundCompleted || surrendered) return;
-    const fInput = document.getElementById('formula-input');
-    fInput.value = '';
-    fInput.focus();
+    fInputEl.value = '';
+    fInputEl.focus();
     sfx.pop();
     renderAll();
   });
 
-  document.getElementById('btn-config').addEventListener('click', openConfigModal);
-  document.getElementById('diff-chip').addEventListener('click', openConfigModal);
-  document.getElementById('mode-chip').addEventListener('click', openConfigModal);
-
-  document.querySelectorAll('.op-btn').forEach(btn => {
-    btn.addEventListener('click', () => onOpClick(btn.dataset.op));
-  });
-
+  document.getElementById('btn-home').addEventListener('click', openSplashScreen);
   document.getElementById('btn-undo').addEventListener('click', undoStep);
+  document.getElementById('btn-hint').addEventListener('click', requestHint);
   document.getElementById('btn-surrender').addEventListener('click', () => surrenderRound(false));
-  document.getElementById('btn-reset').addEventListener('click', () => { sfx.pop(); resetCurrentHand(false); });
+  document.getElementById('btn-config').addEventListener('click', openConfigModal);
+  document.getElementById('mode-badge-hud').addEventListener('click', openConfigModal);
+  document.getElementById('btn-reset').addEventListener('click', () => resetCurrentHand(false));
   document.getElementById('btn-next').addEventListener('click', () => {
-    sfx.pop();
-    if (profile.mode === 'academy') {
-      profile.academyIdx = (profile.academyIdx + 1) % ACADEMY_LESSONS.length;
+    if (!roundCompleted && !surrendered && history.length > 0 && !isUntimedLearningMode()) {
+      profile.streak = 0;
       saveProgress();
     }
     startNewRound();
   });
-  document.getElementById('btn-continue').addEventListener('click', () => { sfx.pop(); startNewRound(); });
-  document.getElementById('btn-hint').addEventListener('click', requestHint);
+  document.getElementById('btn-continue').addEventListener('click', () => {
+    if (isCustomHandMode) {
+      openCustomHandBuilder();
+      return;
+    }
+    if (profile.mode === 'academy' && !surrendered) {
+      profile.academyIdx++;
+      saveProgress();
+      updateProfileHUD();
+      if (profile.academyIdx >= ACADEMY_LESSONS.length) {
+        showAcademyCompletedModal();
+        return;
+      }
+    }
+    startNewRound();
+  });
 
   document.getElementById('btn-sound').addEventListener('click', () => {
     soundEnabled = !soundEnabled;
     document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+    if (!soundEnabled) {
+      stopSurpriseRushMusic();
+    } else if (isSurpriseChallenge && !roundCompleted && !surrendered) {
+      startSurpriseRushMusic();
+    }
   });
 
   document.getElementById('btn-notebook-toggle').addEventListener('click', () => {
@@ -3289,45 +3848,56 @@ html_code = """<!DOCTYPE html>
     const isMob = window.innerWidth <= 900;
     document.getElementById('btn-close-notebook').style.display = isMob ? 'flex' : 'none';
     if (!isMob) document.getElementById('notebook-panel').classList.remove('open');
+    renderAll();
   }
-  window.addEventListener('resize', () => { checkResponsive(); renderAll(); });
-  checkResponsive();
+  window.addEventListener('resize', checkResponsive);
 
   window.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      const levelUpOverlay = document.getElementById('levelup-overlay');
+      const modeCompOverlay = document.getElementById('mode-completed-overlay');
+      const vicOverlay = document.getElementById('victory-overlay');
+      if (levelUpOverlay && levelUpOverlay.classList.contains('show')) {
+        e.preventDefault();
+        levelUpOverlay.classList.remove('show');
+        return;
+      }
+      if (modeCompOverlay && modeCompOverlay.classList.contains('show')) {
+        e.preventDefault();
+        document.getElementById('btn-restart-academy').click();
+        return;
+      }
+      if ((roundCompleted || surrendered) && vicOverlay && vicOverlay.style.display === 'flex') {
+        e.preventDefault();
+        document.getElementById('btn-continue').click();
+        return;
+      }
+    }
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
     if (isSplashOpen()) return;
     if (document.getElementById('config-overlay').style.display === 'flex') return;
-
-    // Si estamos escribiendo en el campo de Expresión Directa, no interceptar letras/números
-    if (document.activeElement === formulaInputEl) {
-      return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undoStep(); }
+    else if (e.key === '+' || e.key === '-') { e.preventDefault(); handleOperatorClick(e.key); }
+    else if (e.key === '*' || e.key.toLowerCase() === 'x') { e.preventDefault(); handleOperatorClick('*'); }
+    else if (e.key === '/') { e.preventDefault(); handleOperatorClick('/'); }
+    else if (['1', '2', '3', '4'].includes(e.key)) {
+      const idx = parseInt(e.key, 10) - 1;
+      if (tiles[idx]) handleTileClick(tiles[idx].uid);
     }
-
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-      e.preventDefault();
-      undoStep();
-      return;
-    }
-    const k = e.key.toLowerCase();
-    if (k === '+' || k === '=') { e.preventDefault(); onOpClick('+'); }
-    else if (k === '-') { e.preventDefault(); onOpClick('-'); }
-    else if (k === '*' || k === 'x') { e.preventDefault(); onOpClick('*'); }
-    else if (k === '/') { e.preventDefault(); onOpClick('/'); }
-    else if (k === 'h') { e.preventDefault(); requestHint(); }
-    else if (k === 's') { e.preventDefault(); surrenderRound(false); }
-    else if (k === 'r') { e.preventDefault(); resetCurrentHand(false); }
-    else if (k === 'n') { e.preventDefault(); startNewRound(); }
-    else if (k === 'm') { e.preventDefault(); openConfigModal(); }
-    else if (['1', '2', '3', '4'].includes(k)) {
-      const idx = parseInt(k, 10) - 1;
-      if (tiles[idx]) onTileClick(tiles[idx].uid, idx);
-    }
+    else if (e.key.toLowerCase() === 'h') requestHint();
+    else if (e.key.toLowerCase() === 's') surrenderRound(false);
+    else if (e.key.toLowerCase() === 'm') openConfigModal();
+    else if (e.key.toLowerCase() === 'r') resetCurrentHand(false);
+    else if (e.key.toLowerCase() === 'n') startNewRound();
   });
 
-  renderSplashScreen();
+  renderSplashPhaseStrip();
+  updateProfileHUD();
+  checkResponsive();
 })();
 </script>
 </body>
 </html>
 """
 
-components.html(html_code, height=900, scrolling=False)
+components.html(html_code, height=820, scrolling=False)
