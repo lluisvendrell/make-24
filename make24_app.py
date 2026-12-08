@@ -549,16 +549,7 @@ html_code = """<!DOCTYPE html>
     color: #fecdd3;
   }
   .mode-badge-hud {
-    background: rgba(168, 85, 247, 0.16);
-    border: 1px solid rgba(192, 132, 252, 0.45);
-    color: #e9d5ff;
-    padding: 4px 8px;
-    border-radius: 8px;
-    font-size: 0.68rem;
-    font-weight: 800;
-    letter-spacing: 0.3px;
-    white-space: nowrap;
-    user-select: none;
+    display: none !important;
   }
 
   .toolbar { display: flex; align-items: center; gap: 6px; }
@@ -624,30 +615,58 @@ html_code = """<!DOCTYPE html>
 
   #fx-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 45; }
 
-  /* Cuenta atrás gigante en pantalla cuando quedan <= 10 segundos */
+  /* Cuenta atrás visual últimos 10 segundos (estilo EquilibraX) */
+  @keyframes countdownPulse {
+    0% { transform: translate(-50%, -50%) scale(0.72); opacity: 0.92; }
+    65% { transform: translate(-50%, -50%) scale(1.06); opacity: 0.42; }
+    100% { transform: translate(-50%, -50%) scale(1.18); opacity: 0; }
+  }
   .final-countdown-overlay {
     position: absolute;
-    top: 50%;
+    top: 44%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: clamp(5.5rem, 20dvh, 11rem);
-    font-weight: 900;
-    color: rgba(244, 63, 94, 0.22);
-    text-shadow: 0 0 38px rgba(244, 63, 94, 0.35);
     pointer-events: none;
-    user-select: none;
-    z-index: 6;
+    z-index: 19;
     display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .final-countdown-overlay.active {
+    display: flex;
+  }
+  .final-countdown-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(4.8rem, 15vw, 8.2rem);
+    font-weight: 900;
     line-height: 1;
+    color: rgba(251, 113, 133, 0.28);
+    text-shadow: 0 0 28px rgba(244, 63, 94, 0.35);
+    user-select: none;
   }
-  .final-countdown-overlay.visible {
-    display: block;
-    animation: countdownPulse 0.95s ease-out infinite;
+  .final-countdown-num.tick-anim {
+    animation: countdownPulse 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
-  @keyframes countdownPulse {
-    0% { transform: translate(-50%, -50%) scale(1.18); opacity: 0.42; }
-    100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.14; }
+  .final-countdown-sub {
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: rgba(253, 164, 175, 0.8);
+    background: rgba(136, 19, 55, 0.35);
+    border: 1px solid rgba(251, 113, 133, 0.38);
+    padding: 2px 10px;
+    border-radius: 999px;
+    margin-top: -6px;
+  }
+  .timer-pill.critical-pulse {
+    animation: timerPillShake 0.45s ease-in-out infinite alternate;
+    box-shadow: 0 0 16px rgba(244, 63, 94, 0.65);
+  }
+  @keyframes timerPillShake {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
   }
 
   .target-board-center {
@@ -1486,6 +1505,18 @@ html_code = """<!DOCTYPE html>
     font-weight: 700;
   }
 
+  .notebook-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 16, 0.58);
+    backdrop-filter: blur(2px);
+    z-index: 230;
+  }
+  .notebook-backdrop.open {
+    display: block;
+  }
+
   @media (max-width: 900px) {
     #splash-screen { justify-content: flex-start; padding: 16px 14px 28px 14px; }
     .mode-cards-layout { max-width: 370px; gap: 10px; }
@@ -1496,23 +1527,102 @@ html_code = """<!DOCTYPE html>
     .app-title { font-size: 1.85rem; line-height: 1.15; text-align: center; }
     .app-subtitle { font-size: 0.84rem; margin: 6px auto 14px auto; padding: 0 6px; }
 
-    .hud-top { flex-wrap: wrap; padding: 6px 10px; gap: 6px; }
-    .player-profile { width: 100%; justify-content: space-between; gap: 6px; }
-    .xp-box { flex: 1; min-width: 56px; }
+    .hud-top { flex-wrap: wrap; padding: 5px 8px; gap: 5px; }
+    .player-profile { width: 100%; justify-content: space-between; gap: 5px; flex-wrap: nowrap; }
+    .player-profile #btn-home { padding: 5px 8px; font-size: 0.82rem; flex-shrink: 0; }
+    .level-badge { padding: 3px 8px; border-radius: 9px; flex-shrink: 0; }
+    .level-rank-tag { font-size: 0.58rem; }
+    .xp-box { flex: 1; min-width: 52px; max-width: 115px; }
+    .xp-labels { font-size: 0.62rem; }
+    .timer-pill { width: 64px; min-width: 64px; max-width: 64px; padding: 4px 5px; font-size: 0.74rem; }
+    .streak-pill { padding: 4px 7px; font-size: 0.72rem; flex-shrink: 0; }
+    .learn-pill { padding: 4px 7px; font-size: 0.68rem; flex-shrink: 0; }
+    .surprise-banner-hud { padding: 3px 7px; font-size: 0.64rem; flex-shrink: 0; }
+    .btn-reset-profile { padding: 4px 6px; font-size: 0.64rem; flex-shrink: 0; }
     .level-tooltip-popup { white-space: normal; max-width: 240px; font-size: 0.7rem; }
-    .toolbar { width: 100%; justify-content: space-between; overflow-x: auto; padding-top: 2px; }
-    .toolbar button { flex: 1; padding: 6px 8px; font-size: 0.74rem; }
+
+    .toolbar { width: 100%; justify-content: space-between; gap: 5px; padding-top: 1px; }
+    .toolbar button { flex: 1; padding: 6px 6px; font-size: 0.82rem; min-width: 0; }
     .btn-text-hide { display: none; }
     #btn-notebook-toggle { display: flex; }
 
+    .stage {
+      padding: 6px 10px 10px 10px;
+      justify-content: flex-start;
+    }
+    .target-board-center {
+      position: relative;
+      top: 0;
+      left: 0;
+      transform: none;
+      margin: 2px auto 6px auto;
+      padding: 5px 12px;
+      gap: 8px;
+      max-width: 100%;
+    }
+    .target-label { font-size: 0.66rem; }
+    .target-value { font-size: 1.28rem; }
+    .hand-pill { font-size: 0.7rem; padding: 2px 7px; }
+
+    .status-pill {
+      position: relative;
+      top: 0;
+      left: 0;
+      transform: none;
+      margin: 0 auto 6px auto;
+      font-size: 0.68rem;
+      padding: 3px 10px;
+      max-width: 100%;
+    }
+    .floating-toast {
+      top: 76px;
+      font-size: 0.78rem;
+      padding: 6px 12px;
+    }
+
+    .play-cluster {
+      margin-top: auto;
+      margin-bottom: auto;
+      padding: 11px 10px;
+      gap: 9px;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 20px;
+    }
+    .academy-coach-card { padding: 8px 10px; gap: 4px; }
+    .academy-lesson-title { font-size: 0.78rem; }
+    .academy-coach-text { font-size: 0.72rem; line-height: 1.3; }
+    .academy-step-hint { font-size: 0.69rem; padding: 4px 8px; }
+    .expr-preview { padding: 4px 10px; font-size: 0.76rem; min-height: 26px; }
+    .tiles-row { gap: 10px 18px; min-height: 76px; }
+    .tiles-row.grid-6 { gap: 8px 12px; }
+    .ops-strip { gap: 6px; padding: 5px 8px; width: 100%; justify-content: space-between; }
+    .op-btn { flex: 1; width: auto; height: 40px; font-size: 1.2rem; }
+    .btn-undo-inline { padding: 0 10px; height: 40px; font-size: 0.74rem; flex-shrink: 0; }
+
     .notebook-panel {
-      position: fixed; top: 0; right: 0; bottom: 0; width: 270px; max-width: 82vw;
-      transform: translateX(100%); z-index: 120;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 295px;
+      max-width: 84vw;
+      transform: translateX(100%);
+      z-index: 245;
+      background: rgba(8, 13, 25, 0.98);
+      backdrop-filter: blur(10px);
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.75);
     }
     .notebook-panel.open { transform: translateX(0); }
-
-    .play-cluster { padding: 12px 10px; gap: 10px; }
-    .btn-undo-inline { padding: 0 10px; font-size: 0.74rem; }
+    .notebook-header {
+      padding: 14px 16px;
+      padding-top: max(14px, env(safe-area-inset-top));
+      font-size: 0.84rem;
+      background: rgba(13, 19, 34, 0.98);
+    }
+    .notebook-list {
+      padding: 12px 12px 24px 12px;
+    }
   }
 </style>
 </head>
@@ -1532,7 +1642,7 @@ html_code = """<!DOCTYPE html>
           <span class="new-pill">EMPIEZA AQUÍ</span>
           <div class="icon">🎓</div>
           <div>
-            <h3>Academia Guiada 24</h3>
+            <h3>Academia Guiada</h3>
             <p>8 lecciones paso a paso desde pares directos hasta fracciones</p>
             <div class="mode-progress-badge" id="splash-academy-progress">Lección 1/8</div>
           </div>
@@ -1541,7 +1651,7 @@ html_code = """<!DOCTYPE html>
         <div class="mode-card" data-splash-mode="classic" role="button" tabindex="0">
           <div class="icon">🚀</div>
           <div>
-            <h3>Campaña Clásica 24</h3>
+            <h3>Campaña Clásica</h3>
             <p>Objetivo 24 con progresión de niveles y reto sorpresa de 20s</p>
           </div>
         </div>
@@ -1550,7 +1660,7 @@ html_code = """<!DOCTYPE html>
           <span class="new-pill">TECLADO</span>
           <div class="icon">⌨️</div>
           <div>
-            <h3>Expresión Directa 24</h3>
+            <h3>Expresión Directa</h3>
             <p>Escribe la fórmula completa (ej. (6 + 6) × 2) y apaga cada ficha</p>
           </div>
         </div>
@@ -1691,7 +1801,10 @@ html_code = """<!DOCTYPE html>
   <div class="main-arena">
     <div class="stage" id="stage">
       <canvas id="fx-canvas"></canvas>
-      <div class="final-countdown-overlay" id="final-countdown-overlay">10</div>
+      <div class="final-countdown-overlay" id="final-countdown-overlay" aria-hidden="true">
+        <div class="final-countdown-num" id="final-countdown-num">10</div>
+        <div class="final-countdown-sub">¡Últimos segundos!</div>
+      </div>
 
       <div class="target-board-center">
         <span class="target-label">🎯 Objetivo</span>
@@ -1791,6 +1904,7 @@ html_code = """<!DOCTYPE html>
       </div>
     </div>
 
+    <div class="notebook-backdrop" id="notebook-backdrop"></div>
     <div class="notebook-panel" id="notebook-panel">
       <div class="notebook-header">
         <span>📒 Cuaderno</span>
@@ -2686,8 +2800,10 @@ html_code = """<!DOCTYPE html>
   }
 
   function hideFinalCountdown() {
-    const el = document.getElementById('final-countdown-overlay');
-    if (el) el.classList.remove('visible');
+    const ov = document.getElementById('final-countdown-overlay');
+    const pill = document.getElementById('timer-pill');
+    if (ov) ov.classList.remove('active');
+    if (pill) pill.classList.remove('critical-pulse');
     lastCountdownSecond = null;
   }
 
@@ -2702,7 +2818,8 @@ html_code = """<!DOCTYPE html>
   function updateTimerHUD() {
     const pill = document.getElementById('timer-pill');
     const val = document.getElementById('timer-val');
-    const countdownEl = document.getElementById('final-countdown-overlay');
+    const cdOverlay = document.getElementById('final-countdown-overlay');
+    const cdNum = document.getElementById('final-countdown-num');
     if (!pill || !val) return;
     if (isUntimedLearningMode()) {
       hideFinalCountdown();
@@ -2716,17 +2833,22 @@ html_code = """<!DOCTYPE html>
     const remaining = Math.max(0, totalLimit - elapsed);
 
     val.textContent = remaining + "s";
-    pill.classList.remove('warn', 'danger', 'surprise-mode');
+    pill.classList.remove('warn', 'danger', 'surprise-mode', 'critical-pulse');
 
-    // Cuenta atrás visual desde 10s cuando queda poco tiempo
+    // Cuenta atrás visual desde 10s estilo EquilibraX
     if (remaining <= 10 && remaining > 0 && !roundCompleted && !surrendered) {
-      if (countdownEl) {
-        countdownEl.textContent = String(remaining);
-        countdownEl.classList.add('visible');
-      }
-      if (lastCountdownSecond !== remaining) {
-        lastCountdownSecond = remaining;
-        sfx.tick();
+      pill.classList.add('critical-pulse');
+      if (cdOverlay && cdNum) {
+        cdOverlay.classList.add('active');
+        if (lastCountdownSecond !== remaining) {
+          lastCountdownSecond = remaining;
+          cdNum.textContent = String(remaining);
+          cdNum.classList.remove('tick-anim');
+          void cdNum.offsetWidth;
+          cdNum.classList.add('tick-anim');
+          const pitch = remaining <= 3 ? 987.77 : 740.0;
+          playTone(pitch, 'sine', 0.09, remaining <= 3 ? 0.12 : 0.075, 0);
+        }
       }
     } else {
       hideFinalCountdown();
@@ -3426,7 +3548,7 @@ html_code = """<!DOCTYPE html>
     document.getElementById('btn-continue').textContent = profile.mode === 'academy' ? 'Reintentar Lección ➔' : 'Siguiente Reto ➔';
 
     if (window.innerWidth <= 900) {
-      document.getElementById('notebook-panel').classList.add('open');
+      setNotebookOpen(true);
     }
     setTimeout(() => { document.getElementById('victory-overlay').style.display = 'flex'; }, 260);
   }
@@ -4204,17 +4326,36 @@ html_code = """<!DOCTYPE html>
     }
   });
 
-  document.getElementById('btn-notebook-toggle').addEventListener('click', () => {
-    document.getElementById('notebook-panel').classList.toggle('open');
+  function setNotebookOpen(openState) {
+    const panel = document.getElementById('notebook-panel');
+    const backdrop = document.getElementById('notebook-backdrop');
+    if (panel) panel.classList.toggle('open', openState);
+    if (backdrop) backdrop.classList.toggle('open', openState);
+  }
+
+  document.getElementById('btn-notebook-toggle').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = document.getElementById('notebook-panel').classList.contains('open');
+    setNotebookOpen(!isOpen);
   });
   document.getElementById('btn-close-notebook').addEventListener('click', () => {
-    document.getElementById('notebook-panel').classList.remove('open');
+    setNotebookOpen(false);
+  });
+  document.getElementById('notebook-backdrop').addEventListener('click', () => {
+    setNotebookOpen(false);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    const panel = document.getElementById('notebook-panel');
+    const toggleBtn = document.getElementById('btn-notebook-toggle');
+    if (!panel || !panel.classList.contains('open')) return;
+    if (panel.contains(e.target) || (toggleBtn && toggleBtn.contains(e.target))) return;
+    setNotebookOpen(false);
   });
 
   function checkResponsive() {
     const isMob = window.innerWidth <= 900;
     document.getElementById('btn-close-notebook').style.display = isMob ? 'flex' : 'none';
-    if (!isMob) document.getElementById('notebook-panel').classList.remove('open');
+    if (!isMob) setNotebookOpen(false);
     renderAll();
   }
   window.addEventListener('resize', checkResponsive);
