@@ -1711,7 +1711,7 @@ html_code = """<!DOCTYPE html>
   <div id="splash-screen" role="dialog" aria-modal="true" aria-labelledby="splash-title-el">
     <div class="app-logo-badge">24</div>
     <h1 class="app-title" id="splash-title-el">Make 24</h1>
-    <p class="app-subtitle">Combina las 4 fichas (1-9) con (+, −, ×, ÷) para alcanzar 24 o otro objetivo.</p>
+    <p class="app-subtitle">Usa las 4 fichas (del 1 al 9) y las operaciones (+, −, ×, ÷) para conseguir 24 oobjetivo</p>
 
 
     <section class="splash-profile-panel" aria-label="Mi perfil de jugador">
