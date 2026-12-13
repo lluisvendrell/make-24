@@ -413,7 +413,10 @@ html_code = """<!DOCTYPE html>
 
   .profile-card p { color:#cbd5e1; margin:0 0 16px; font-size:.9rem; }
   .profile-name-input { width:100%; box-sizing:border-box; border:1px solid #475569; border-radius:12px; padding:12px; background:#0f172a; color:white; font-size:1rem; margin:5px 0 16px; }
-  .avatar-options { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:8px 0 18px; }
+   .avatar-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:8px 0 18px; }
+  .avatar-choice { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:82px; padding:8px 4px; }
+  .avatar-animal-emoji { font-size:1.9rem; line-height:1.15; }
+  .avatar-animal-name { font-size:.76rem; font-weight:800; color:#cbd5e1; line-height:1.2; }
   .avatar-choice { border:1px solid #475569; background:#1e293b; border-radius:12px; min-height:48px; font-size:1.65rem; cursor:pointer; }
   .avatar-choice.selected { border:2px solid #38bdf8; background:#164e63; }
   .profile-actions { display:flex; gap:10px; justify-content:center; }
@@ -421,7 +424,7 @@ html_code = """<!DOCTYPE html>
   .profile-save { background:linear-gradient(90deg,#0891b2,#2563eb); color:white; border:0; }
   .profile-cancel { background:#334155; color:#e2e8f0; border:1px solid #64748b; }
   .profile-evolution { color:#fde68a; font-size:.78rem; font-weight:800; margin:0 0 12px; }
-  @media(max-width:600px) { .profile-game-intro{padding:10px 12px;margin:10px 0 13px}.profile-game-intro p{font-size:.76rem} .profile-avatar-btn{width:34px;height:34px;font-size:1.25rem}.avatar-options{grid-template-columns:repeat(4,1fr)}.profile-card{padding:20px 16px} }
+  @media(max-width:600px) { .profile-game-intro{padding:10px 12px;margin:10px 0 13px}.profile-game-intro p{font-size:.76rem} .profile-avatar-btn{width:34px;height:34px;font-size:1.25rem}.avatar-options{grid-template-columns:repeat(4,minmax(0,1fr))}.profile-card{padding:20px 16px} }
 
   /* Ficha de perfil ampliada, inspirada en la composición de EquilibraX */
   .pet-profile-modal{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(2,6,23,.9);backdrop-filter:blur(9px)}
@@ -1861,7 +1864,14 @@ html_code = """<!DOCTYPE html>
       <input id="profile-name-input" class="profile-name-input" maxlength="18" autocomplete="nickname" placeholder="Máximo 18 caracteres" />
       <div style="text-align:left;font-weight:800;font-size:.85rem;">Elige tu mascota</div>
       <div class="avatar-options" id="avatar-options">
-        <button type="button" class="avatar-choice selected" data-avatar="🦊">🦊</button><button type="button" class="avatar-choice" data-avatar="🐼">🐼</button><button type="button" class="avatar-choice" data-avatar="🐱">🐱</button><button type="button" class="avatar-choice" data-avatar="🐶">🐶</button><button type="button" class="avatar-choice" data-avatar="🐸">🐸</button><button type="button" class="avatar-choice" data-avatar="🐯">🐯</button><button type="button" class="avatar-choice" data-avatar="🐰">🐰</button><button type="button" class="avatar-choice" data-avatar="🐻">🐻</button><button type="button" class="avatar-choice" data-avatar="🐧">🐧</button><button type="button" class="avatar-choice" data-avatar="🦉">🦉</button><button type="button" class="avatar-choice" data-avatar="🐢">🐢</button><button type="button" class="avatar-choice" data-avatar="🦁">🦁</button>
+        <button type="button" class="avatar-choice selected" data-avatar="🦊"><span class="avatar-animal-emoji">🦊</span><span class="avatar-animal-name">Zorro</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🐼"><span class="avatar-animal-emoji">🐼</span><span class="avatar-animal-name">Panda</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🦉"><span class="avatar-animal-emoji">🦉</span><span class="avatar-animal-name">Búho</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🐱"><span class="avatar-animal-emoji">🐱</span><span class="avatar-animal-name">Gato</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🐸"><span class="avatar-animal-emoji">🐸</span><span class="avatar-animal-name">Rana</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🐯"><span class="avatar-animal-emoji">🐯</span><span class="avatar-animal-name">Tigre</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🐰"><span class="avatar-animal-emoji">🐰</span><span class="avatar-animal-name">Conejo</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🐵"><span class="avatar-animal-emoji">🐵</span><span class="avatar-animal-name">Mono</span></button>
       </div>
       <div class="profile-evolution" id="profile-evolution">🌱 Tu mascota crecerá contigo al subir de nivel.</div>
       <div class="profile-actions"><button type="button" class="profile-cancel" id="profile-cancel" style="display:none;">Cancelar</button><button type="button" class="profile-save" id="profile-save">¡Empezar!</button></div>
