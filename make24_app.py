@@ -215,6 +215,18 @@ html_code = """<!DOCTYPE html>
     line-height: 1.4;
   }
 
+
+  /* Apartado de perfil en la portada, inspirado en EquilibraX */
+  .splash-profile-panel { width:max-content; max-width:100%; display:flex; align-items:center; gap:12px; margin:0 auto 16px; padding:8px 12px; border:1px solid rgba(56,189,248,.38); border-radius:999px; background:rgba(15,23,42,.78); box-shadow:0 8px 24px rgba(0,0,0,.2); }
+  .splash-profile-avatar { position:relative; width:42px; height:42px; flex:0 0 42px; border-radius:50%; display:grid; place-items:center; font-size:1.65rem; background:radial-gradient(circle at 30% 25%,#334155,#0f172a); border:2px solid var(--pet-aura,#38bdf8); box-shadow:0 0 0 3px color-mix(in srgb,var(--pet-aura,#38bdf8) 18%,transparent),0 0 16px color-mix(in srgb,var(--pet-aura,#38bdf8) 35%,transparent); }
+  .splash-profile-avatar:before{content:"";position:absolute;inset:-5px;border:2px solid var(--pet-aura,#38bdf8);border-radius:50%;animation:petAuraPulse 2.2s ease-out infinite;pointer-events:none}
+  .splash-profile-avatar[data-crown="true"]:after { content:'👑'; position:absolute; left:50%; right:auto; top:-13px; transform:translateX(-50%); font-size:15px; filter:drop-shadow(0 2px 3px #000); }
+  .splash-profile-main { min-width:0; text-align:left; }
+  .splash-profile-greeting { color:#dbeafe; font-size:.9rem; font-weight:900; overflow-wrap:anywhere; }
+  .splash-profile-edit { border:1px solid rgba(245,158,11,.48); border-radius:999px; padding:8px 12px; color:#fde68a; background:rgba(120,53,15,.25); font-weight:900; cursor:pointer; white-space:nowrap; font-size:.78rem; }
+  .splash-profile-edit:hover { background:rgba(120,53,15,.42); }
+  @media(max-width:600px) { .splash-profile-panel{gap:9px;padding:7px 10px;margin-bottom:13px}.splash-profile-avatar{width:36px;height:36px;flex-basis:36px;font-size:1.4rem}.splash-profile-greeting{font-size:.78rem}.splash-profile-edit{padding:7px 9px;font-size:.7rem} }
+
   .mode-cards-layout {
     display: flex;
     flex-direction: column;
@@ -381,6 +393,72 @@ html_code = """<!DOCTYPE html>
     flex-shrink: 0;
     transition: background 0.5s ease, border-color 0.5s ease;
   }
+
+  .profile-avatar-btn { position:relative;width:42px;height:42px;border-radius:50%;border:2px solid var(--pet-aura,#38bdf8);background:radial-gradient(circle at 30% 25%,#334155,#111827);color:white;font-size:1.55rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--pet-aura,#38bdf8) 18%,transparent),0 0 15px color-mix(in srgb,var(--pet-aura,#38bdf8) 40%,transparent);transition:.2s;z-index:0; }
+  .profile-avatar-btn:before{content:"";position:absolute;inset:-5px;border:2px solid var(--pet-aura,#38bdf8);border-radius:50%;opacity:.65;animation:petAuraPulse 2.2s ease-out infinite;pointer-events:none}
+  .profile-avatar-btn:after{content:"";position:absolute;inset:-2px;border-radius:50%;box-shadow:0 0 0 1px color-mix(in srgb,var(--pet-aura,#38bdf8) 55%,transparent);pointer-events:none}
+  .profile-avatar-emoji{position:relative;z-index:1}
+  .profile-avatar-btn[data-crown="true"] .profile-avatar-emoji:after{content:"👑";position:absolute;left:50%;right:auto;top:-15px;transform:translateX(-50%);font-size:13px;filter:drop-shadow(0 2px 3px #000)}
+  .profile-avatar-btn:hover{transform:translateY(-1px) scale(1.05)}
+  .profile-player-name{font-size:.82rem;font-weight:950;color:#f8fafc;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:2px}
+  @keyframes petAuraPulse{0%{transform:scale(.88);opacity:.85}75%,100%{transform:scale(1.48);opacity:0}}
+  @media(max-width:600px){.profile-player-name{font-size:.72rem;max-width:64px}.profile-avatar-btn{width:38px;height:38px;flex-basis:38px}}
+  .profile-modal { position:fixed; inset:0; z-index:9999; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(2,6,23,.88); backdrop-filter:blur(8px); }
+  .profile-modal.show { display:flex; }
+  .profile-card { width:min(440px,100%); max-height:90dvh; overflow:auto; background:linear-gradient(145deg,#172554,#111827 70%); border:1px solid rgba(125,211,252,.45); border-radius:22px; padding:24px; color:#f8fafc; box-shadow:0 24px 80px rgba(0,0,0,.6); text-align:center; }
+  .profile-card h2 { margin:0 0 8px; font-size:1.45rem; }
+  .profile-game-intro{margin:12px 0 16px;padding:12px 15px;border:1px solid rgba(56,189,248,.28);border-radius:14px;background:rgba(15,23,42,.48);text-align:center}
+  .profile-game-intro-title{font-size:.9rem;font-weight:900;color:#eaf4ff;margin-bottom:4px}
+  .profile-game-intro p{margin:0;color:#aebed2;font-size:.79rem;line-height:1.45;text-align:center}
+
+  .profile-card p { color:#cbd5e1; margin:0 0 16px; font-size:.9rem; }
+  .profile-name-input { width:100%; box-sizing:border-box; border:1px solid #475569; border-radius:12px; padding:12px; background:#0f172a; color:white; font-size:1rem; margin:5px 0 16px; }
+  .avatar-options { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:8px 0 18px; }
+  .avatar-choice { border:1px solid #475569; background:#1e293b; border-radius:12px; min-height:48px; font-size:1.65rem; cursor:pointer; }
+  .avatar-choice.selected { border:2px solid #38bdf8; background:#164e63; }
+  .profile-actions { display:flex; gap:10px; justify-content:center; }
+  .profile-actions button { flex:1; padding:11px 14px; border-radius:12px; font-weight:800; cursor:pointer; }
+  .profile-save { background:linear-gradient(90deg,#0891b2,#2563eb); color:white; border:0; }
+  .profile-cancel { background:#334155; color:#e2e8f0; border:1px solid #64748b; }
+  .profile-evolution { color:#fde68a; font-size:.78rem; font-weight:800; margin:0 0 12px; }
+  @media(max-width:600px) { .profile-game-intro{padding:10px 12px;margin:10px 0 13px}.profile-game-intro p{font-size:.76rem} .profile-avatar-btn{width:34px;height:34px;font-size:1.25rem}.avatar-options{grid-template-columns:repeat(4,1fr)}.profile-card{padding:20px 16px} }
+
+  /* Ficha de perfil ampliada, inspirada en la composición de EquilibraX */
+  .pet-profile-modal{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(2,6,23,.9);backdrop-filter:blur(9px)}
+  .pet-profile-modal.show{display:flex}
+  .pet-profile-card{width:min(1180px,100%);max-height:93dvh;overflow:auto;background:linear-gradient(150deg,#172238 0%,#101827 62%,#09111f 100%);border:1px solid rgba(56,189,248,.48);border-radius:27px;padding:21px;color:#f8fafc;box-shadow:0 25px 85px rgba(0,0,0,.68)}
+  .pet-profile-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.pet-profile-head h2{margin:0;font-size:1.45rem;font-weight:900}.pet-profile-close{background:#263449;border:1px solid #52647d;padding:9px 13px;border-radius:12px}
+  .pet-profile-intro{margin:0 0 14px;color:#bdcbe0;font-size:.86rem;line-height:1.45}
+  .pet-profile-grid{display:grid;grid-template-columns:minmax(330px,.82fr) minmax(0,1.18fr);gap:18px;align-items:stretch}
+  .pet-profile-left,.pet-profile-right{background:rgba(7,14,29,.55);border:1px solid rgba(148,163,184,.22);border-radius:19px;padding:15px;min-width:0}
+  .pet-preview{min-height:150px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:20px;border-radius:17px;background:rgba(15,23,42,.78);border:1px solid rgba(148,163,184,.2);margin-bottom:11px;padding:12px}
+  .pet-avatar-aura-wrap{position:relative;flex:0 0 112px;width:112px;height:112px;display:grid;place-items:center;margin:2px;border-radius:50%;--pet-profile-aura:#38bdf8}
+  .pet-avatar-aura-wrap::before,.pet-avatar-aura-wrap::after{content:"";position:absolute;inset:5px;border-radius:50%;pointer-events:none}
+  .pet-avatar-aura-wrap::before{border:3px solid var(--pet-profile-aura);box-shadow:0 0 9px var(--pet-profile-aura),0 0 20px color-mix(in srgb,var(--pet-profile-aura) 65%,transparent),inset 0 0 12px color-mix(in srgb,var(--pet-profile-aura) 35%,transparent)}
+  .pet-avatar-aura-wrap::after{inset:-1px;border:1px solid color-mix(in srgb,var(--pet-profile-aura) 55%,transparent);box-shadow:0 0 24px color-mix(in srgb,var(--pet-profile-aura) 28%,transparent)}
+  .pet-preview-avatar{position:relative;z-index:1;font-size:4.45rem;line-height:1.2;filter:drop-shadow(0 5px 12px rgba(56,189,248,.2))}
+  .pet-preview-avatar[data-stage="2"]{filter:drop-shadow(0 0 13px rgba(167,139,250,.8))}.pet-preview-avatar[data-stage="3"]{filter:drop-shadow(0 0 17px rgba(251,191,36,.95))}
+  .pet-master-crown{position:absolute;z-index:3;top:-13px;left:50%;right:auto;font-size:1.9rem;line-height:1;filter:drop-shadow(0 2px 5px #000);display:none;transform:translateX(-50%);transform-origin:center bottom}.pet-avatar-aura-wrap.is-master .pet-master-crown{display:block}
+  .pet-preview-name{font-size:1.35rem;font-weight:950}.pet-preview-rank{color:#fcd34d;font-size:.8rem;font-weight:850;margin-top:3px}
+  .pet-profile-edit-btn,.pet-profile-reset-btn{width:100%;padding:11px 12px;border-radius:13px;font-weight:900;cursor:pointer}.pet-profile-edit-btn{background:linear-gradient(100deg,#2563eb,#7c3aed);border:1px solid #60a5fa;color:white;font-size:1rem}
+  .pet-evolution-box{margin-top:11px;padding:14px 15px;border:1px solid #eab308;border-radius:17px;background:linear-gradient(115deg,rgba(120,83,10,.32),rgba(88,58,8,.2));font-size:.82rem;line-height:1.4;color:#fef3c7;min-height:80px}
+  .pet-master-info{margin-top:9px;padding:13px 15px;border:1px solid rgba(100,116,139,.34);border-radius:16px;background:rgba(30,41,59,.55);font-size:.82rem;line-height:1.45;color:#94a3b8;text-align:left;min-height:64px}
+  .pet-master-info.is-unlocked{border-color:rgba(250,204,21,.85);background:linear-gradient(120deg,rgba(161,98,7,.38),rgba(120,53,15,.22));color:#fef3c7;box-shadow:0 0 18px rgba(250,204,21,.12)}
+  .pet-profile-reset-btn{background:rgba(127,29,29,.25);border:1px solid rgba(248,113,113,.58);color:#fecaca;margin-top:0;width:auto;min-width:220px;white-space:nowrap}
+  .pet-profile-right h3{margin:0 0 4px;font-size:1.13rem;font-weight:950}.pet-learning-intro{margin:0 0 13px;color:#aab8ca;font-size:.82rem}
+  .pet-level-progress{padding:12px 13px 11px;border-radius:15px;background:rgba(30,41,59,.82);margin-bottom:10px}
+  .pet-level-progress-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;font-size:.9rem}.pet-level-progress-top span:last-child{color:#cbd5e1;font-size:.82rem;white-space:nowrap}
+  .pet-level-progress .pet-course-bar{height:8px;margin-top:9px}
+  .pet-course-row{margin:9px 0;padding:10px 11px;border-radius:15px;background:rgba(30,41,59,.78)}
+  .pet-course-top,.pet-course-bottom{display:flex;justify-content:space-between;gap:8px;align-items:center}.pet-course-name{font-size:.87rem;font-weight:900;color:#f1f5f9}.pet-course-value{font-size:.8rem;font-weight:900;color:#cbd5e1;white-space:nowrap}
+  .pet-course-bar{height:7px;border-radius:99px;background:rgba(148,163,184,.2);overflow:hidden;margin-top:7px}.pet-course-bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#38bdf8,#34d399)}
+  .pet-course-note{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;color:#aab8ca;margin-top:5px}.pet-course-note strong{color:#7dd3fc;font-weight:800;text-align:right}
+  .pet-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}.pet-stat{padding:8px 6px;border-radius:11px;text-align:center;background:rgba(15,23,42,.62);border:1px solid rgba(148,163,184,.16)}.pet-stat strong{display:block;font-size:1rem;color:#f8fafc}.pet-stat span{display:block;font-size:.66rem;color:#aab8ca;margin-top:2px}
+  .pet-profile-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:13px;padding-top:12px;border-top:1px solid rgba(148,163,184,.2)}.pet-reset-hint{font-size:.72rem;color:#94a3b8;line-height:1.35}
+  .pet-reset-confirm{position:fixed;inset:0;z-index:10002;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.9)}.pet-reset-confirm.show{display:flex}.pet-reset-dialog{width:min(390px,100%);padding:20px;border-radius:18px;background:#111827;border:1px solid rgba(248,113,113,.55);box-shadow:0 20px 60px #0009}.pet-reset-dialog h3{margin:0 0 8px}.pet-reset-dialog p{font-size:.84rem;color:#cbd5e1;line-height:1.45}.pet-reset-dialog-actions{display:flex;gap:9px}.pet-reset-dialog-actions button{flex:1;padding:10px;border-radius:10px}.pet-reset-cancel{background:#334155;border:1px solid #64748b}.pet-reset-confirm-btn{background:#991b1b;border:1px solid #f87171;color:#fff}
+  @media(max-width:760px){.pet-profile-card{padding:14px}.pet-profile-grid{grid-template-columns:1fr}.pet-profile-footer{align-items:stretch;flex-direction:column}.pet-profile-reset-btn{width:100%;min-width:0}}
+  @media(max-width:430px){.pet-preview{gap:12px}.pet-avatar-aura-wrap{flex-basis:90px;width:90px;height:90px}.pet-preview-avatar{font-size:3.6rem}.pet-preview-name{font-size:1.1rem}.pet-course-note{flex-direction:column}.pet-course-note strong{text-align:left}}
+
 
   .player-profile { display: flex; align-items: center; gap: 8px; }
 
@@ -1635,6 +1713,15 @@ html_code = """<!DOCTYPE html>
     <h1 class="app-title" id="splash-title-el">Make 24</h1>
     <p class="app-subtitle">Combina las 4 fichas (1-9) con (+, −, ×, ÷) para alcanzar 24 o otro objetivo.</p>
 
+
+    <section class="splash-profile-panel" aria-label="Mi perfil de jugador">
+      <div class="splash-profile-avatar" id="splash-profile-avatar" data-stage="1">🦊</div>
+      <div class="splash-profile-main">
+        <div class="splash-profile-greeting" id="splash-profile-name">¡Qué bien tenerte aquí!</div>
+      </div>
+      <button type="button" class="splash-profile-edit" id="btn-splash-edit-profile">👤 Mi perfil</button>
+    </section>
+
     <div class="mode-cards-layout" id="splash-mode-cards">
       <!-- Fila superior (3 tarjetas — Progresión principal) -->
       <div class="mode-row mode-row-top">
@@ -1697,9 +1784,7 @@ html_code = """<!DOCTYPE html>
       </div>
     </div>
 
-    <div class="splash-phase-strip" id="splash-phase-strip">
-      <span class="splash-phase-label">Dificultad inicial:</span>
-    </div>
+    
   </div>
 
   <!-- Modal Anuncio de Subida de Nivel -->
@@ -1741,18 +1826,19 @@ html_code = """<!DOCTYPE html>
         <button id="btn-close-custom">✕</button>
       </div>
       <div style="font-size:0.78rem; color:#94a3b8;">
-        Introduce 4 números (del 1 al 13) y el objetivo a alcanzar:
+        Introduce 4 números del 1 al 9 y el objetivo que quieres alcanzar:
       </div>
       <div class="custom-grid-4">
-        <input type="number" id="cust-n1" class="custom-num-input" min="1" max="13" value="3" />
-        <input type="number" id="cust-n2" class="custom-num-input" min="1" max="13" value="3" />
-        <input type="number" id="cust-n3" class="custom-num-input" min="1" max="13" value="8" />
-        <input type="number" id="cust-n4" class="custom-num-input" min="1" max="13" value="8" />
+        <input type="number" id="cust-n1" class="custom-num-input" min="1" max="9" value="3" />
+        <input type="number" id="cust-n2" class="custom-num-input" min="1" max="9" value="3" />
+        <input type="number" id="cust-n3" class="custom-num-input" min="1" max="9" value="8" />
+        <input type="number" id="cust-n4" class="custom-num-input" min="1" max="9" value="8" />
       </div>
       <div style="display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:8px;">
         <span style="font-size:0.8rem; font-weight:800; color:#cbd5e1;">🎯 Objetivo:</span>
         <input type="number" id="cust-target" class="custom-num-input" style="width:96px; font-size:1.1rem; padding:6px;" min="1" max="100" value="24" />
       </div>
+      <button type="button" class="btn-secondary-modal" id="btn-random-custom" style="width:100%;margin:4px 0 10px;">🎲 Operación aleatoria</button>
       <div class="custom-preview-box">
         <div class="custom-preview-eq" id="custom-preview-eq">[3, 3, 8, 8] → 24</div>
         <div class="custom-preview-status" id="custom-preview-status" style="color:#34d399;">✅ Tiene solución exacta</div>
@@ -1761,10 +1847,58 @@ html_code = """<!DOCTYPE html>
     </div>
   </div>
 
+  <!-- PERFIL DE JUGADOR -->
+  <div class="profile-modal" id="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="profile-card">
+      <div style="font-size:2.4rem; margin-bottom:5px;" id="profile-preview-avatar">🦊</div>
+      <h2 id="profile-modal-title">¡Crea tu perfil!</h2>
+      <p id="profile-modal-copy">Elige un nombre y una mascota para acompañarte en tus retos.</p>
+      <div class="profile-game-intro">
+        <div class="profile-game-intro-title">🎯 ¡Tu aventura en Make 24!</div>
+        <p>Combina los cuatro números usando operaciones matemáticas para alcanzar el objetivo. Supera retos, descubre nuevas formas de resolverlos y haz evolucionar a tu mascota mientras aprendes.</p>
+      </div>
+      <label for="profile-name-input" style="display:block;text-align:left;font-weight:800;font-size:.85rem;">Tu nombre o apodo</label>
+      <input id="profile-name-input" class="profile-name-input" maxlength="18" autocomplete="nickname" placeholder="Máximo 18 caracteres" />
+      <div style="text-align:left;font-weight:800;font-size:.85rem;">Elige tu mascota</div>
+      <div class="avatar-options" id="avatar-options">
+        <button type="button" class="avatar-choice selected" data-avatar="🦊">🦊</button><button type="button" class="avatar-choice" data-avatar="🐼">🐼</button><button type="button" class="avatar-choice" data-avatar="🐱">🐱</button><button type="button" class="avatar-choice" data-avatar="🐶">🐶</button><button type="button" class="avatar-choice" data-avatar="🐸">🐸</button><button type="button" class="avatar-choice" data-avatar="🐯">🐯</button><button type="button" class="avatar-choice" data-avatar="🐰">🐰</button><button type="button" class="avatar-choice" data-avatar="🐻">🐻</button><button type="button" class="avatar-choice" data-avatar="🐧">🐧</button><button type="button" class="avatar-choice" data-avatar="🦉">🦉</button><button type="button" class="avatar-choice" data-avatar="🐢">🐢</button><button type="button" class="avatar-choice" data-avatar="🦁">🦁</button>
+      </div>
+      <div class="profile-evolution" id="profile-evolution">🌱 Tu mascota crecerá contigo al subir de nivel.</div>
+      <div class="profile-actions"><button type="button" class="profile-cancel" id="profile-cancel" style="display:none;">Cancelar</button><button type="button" class="profile-save" id="profile-save">¡Empezar!</button></div>
+    </div>
+  </div>
+
+  <!-- FICHA COMPLETA DE PERFIL, COMO EN EQUILIBRAX -->
+  <div class="pet-profile-modal" id="pet-profile-modal" role="dialog" aria-modal="true" aria-labelledby="pet-profile-title">
+    <div class="pet-profile-card">
+      <div class="pet-profile-head"><h2 id="pet-profile-title">👤 Mi perfil</h2><button class="pet-profile-close" id="btn-close-pet-profile" type="button">Cerrar ✕</button></div>
+      <p class="pet-profile-intro">Tu mascota evoluciona contigo: consigue las 5 auras y desbloquea la corona de maestro en el nivel 5.</p>
+      <div class="pet-profile-grid">
+        <section class="pet-profile-left">
+          <div class="pet-preview"><div class="pet-avatar-aura-wrap" id="pet-profile-aura-wrap"><span class="pet-preview-avatar" id="pet-profile-avatar">🦊</span><span class="pet-master-crown" id="pet-profile-crown" aria-label="Corona de maestro" title="Corona de maestro">👑</span></div><strong class="pet-preview-name" id="pet-profile-name">Jugador</strong></div>
+          <button type="button" class="pet-profile-edit-btn" id="btn-edit-from-pet-profile">✏️ Editar nombre y mascota</button>
+          <div class="pet-evolution-box" id="pet-evolution-detail">🌱 Tu mascota irá ganando aura al subir de nivel.</div>
+          <div class="pet-master-info" id="pet-master-info" role="status" aria-live="polite">👑 <strong>Corona de maestro</strong><br>Se desbloquea al alcanzar el <strong>nivel 5</strong>, junto con la quinta y última aura.</div>
+        </section>
+        <section class="pet-profile-right" aria-labelledby="pet-learning-title">
+          <h3 id="pet-learning-title">📚 Mi recorrido de aprendizaje</h3><p class="pet-learning-intro">Tu progreso, nivel y modos completados.</p>
+          <div class="pet-level-progress"><div class="pet-level-progress-top"><span id="pet-level-label">⭐ Nivel 1</span><span id="pet-level-xp">0 / 250 XP</span></div><div class="pet-course-bar"><span id="pet-level-xp-fill" style="width:0%"></span></div></div>
+          <div id="pet-curriculum-progress"></div>
+        </section>
+      </div>
+      <div class="pet-profile-footer"><span class="pet-reset-hint">Tu nombre y mascota se conservarán si reinicias el progreso.</span><button type="button" class="pet-profile-reset-btn" id="btn-open-profile-reset">↻ Reiniciar todos los puntos</button></div>
+    </div>
+  </div>
+  <div class="pet-reset-confirm" id="pet-reset-confirm" role="dialog" aria-modal="true" aria-labelledby="pet-reset-title">
+    <div class="pet-reset-dialog"><h3 id="pet-reset-title">⚠️ ¿Reiniciar tu progreso?</h3><p>Volverás al nivel 1 y perderás XP, racha, retos resueltos y avance de Academia y MAKE ???. Tu nombre y mascota se conservarán.</p><div class="pet-reset-dialog-actions"><button type="button" class="pet-reset-cancel" id="btn-cancel-profile-reset">Cancelar</button><button type="button" class="pet-reset-confirm-btn" id="btn-confirm-profile-reset">Sí, reiniciar</button></div></div>
+  </div>
+
   <!-- HUD SUPERIOR -->
   <div class="hud-top">
     <div class="player-profile">
       <button id="btn-home" title="Menú principal">🏠</button>
+      <button id="btn-player-profile" class="profile-avatar-btn" title="Abrir mi perfil" aria-label="Abrir mi perfil"><span class="profile-avatar-emoji">🦊</span></button>
+      <span class="profile-player-name" id="hud-player-name">Jugador</span>
       <div class="level-badge" id="level-badge" tabindex="0">
         <span style="font-size: 0.56rem; color: #c7d2fe;">NIVEL <span id="player-lvl" style="font-size: 0.96rem; color: #ffffff;">1</span></span>
         <span class="level-rank-tag" id="rank-name">🌱 Aprendiz</span>
@@ -1920,7 +2054,17 @@ html_code = """<!DOCTYPE html>
 <script>
 (function() {
   const EPS = 1e-6;
-  const POINTS_PER_LEVEL = 200;
+  // La progresión inicial es deliberadamente más pausada para que el alumnado
+  // tenga tiempo de practicar antes de subir de nivel.
+  function pointsForNextLevel(level) {
+    const n = Math.max(1, Number(level) || 1);
+    return Math.min(700, 250 + (n - 1) * 50);
+  }
+  function totalProgressXP() {
+    let total = Math.max(0, Number(profile.xp) || 0);
+    for (let lvl = 1; lvl < Math.max(1, Number(profile.level) || 1); lvl++) total += pointsForNextLevel(lvl);
+    return total;
+  }
   const HINT_COST = 10;
   const CIFRAS_SECONDS = 75;
   const CLASSIC_SECONDS = 60;
@@ -2053,7 +2197,10 @@ html_code = """<!DOCTYPE html>
     academyIdx: 0,
     cifrasRound: 1,
     cifrasLevel: 1,
-    cifrasBestScore: 0
+    cifrasBestScore: 0,
+    playerName: "",
+    avatar: "🦊",
+    profileCreated: false
   };
   let usedSignatures = new Set();
   let isCustomHandMode = false;
@@ -2086,6 +2233,10 @@ html_code = """<!DOCTYPE html>
         profile.cifrasRound = Math.max(1, Number(parsed.cifrasRound) || 1);
         profile.cifrasLevel = Math.max(1, Number(parsed.cifrasLevel) || 1);
         profile.cifrasBestScore = Math.max(0, Number(parsed.cifrasBestScore) || 0);
+        profile.playerName = typeof parsed.playerName === 'string' ? parsed.playerName.slice(0, 18) : '';
+        const validAvatars = ['🦊','🐼','🐱','🐶','🐸','🐯','🐰','🐻','🐧','🦉','🐢','🦁'];
+        profile.avatar = validAvatars.includes(parsed.avatar) ? parsed.avatar : '🦊';
+        profile.profileCreated = parsed.profileCreated === true && !!profile.playerName.trim();
         if (["classic", "academy", "formula", "cifras", "variable"].includes(parsed.mode)) {
           profile.mode = parsed.mode;
         }
@@ -2108,6 +2259,9 @@ html_code = """<!DOCTYPE html>
         cifrasRound: profile.cifrasRound,
         cifrasLevel: profile.cifrasLevel,
         cifrasBestScore: profile.cifrasBestScore,
+        playerName: profile.playerName,
+        avatar: profile.avatar,
+        profileCreated: profile.profileCreated,
         usedSignatures: Array.from(usedSignatures).slice(-120)
       }));
     } catch (_) {}
@@ -2990,12 +3144,28 @@ html_code = """<!DOCTYPE html>
     }
   }
 
+  function updateSplashProfilePanel() {
+    const avatar = document.getElementById('splash-profile-avatar');
+    const name = document.getElementById('splash-profile-name');
+    if (!avatar) return;
+    const level = Math.max(1, Number(profile.level) || 1);
+    const aura = PET_AURA_COLORS[Math.min(5, level)] || PET_AURA_COLORS[1];
+    avatar.textContent = profile.avatar || '🦊';
+    avatar.style.setProperty('--pet-aura', aura.color);
+    avatar.dataset.crown = level >= 5 ? 'true' : 'false';
+    if (name) name.textContent = profile.profileCreated && profile.playerName ? `¡Qué bien tenerte aquí, ${profile.playerName}!` : '¡Qué bien tenerte aquí!';
+  }
+
   function updateProfileHUD() {
     document.getElementById('player-lvl').textContent = profile.level;
-    document.getElementById('xp-text').textContent = `${profile.xp}/${POINTS_PER_LEVEL}`;
-    document.getElementById('xp-bar-fill').style.width = `${Math.min(100, (profile.xp / POINTS_PER_LEVEL) * 100)}%`;
+    const levelGoal = pointsForNextLevel(profile.level);
+    document.getElementById('xp-text').textContent = `${profile.xp}/${levelGoal}`;
+    document.getElementById('xp-bar-fill').style.width = `${Math.min(100, (profile.xp / levelGoal) * 100)}%`;
     document.getElementById('streak-val').textContent = profile.streak;
     document.getElementById('rank-name').textContent = RANKS[Math.min(RANKS.length - 1, profile.level - 1)];
+    updatePlayerProfileDisplay();
+    updateSplashProfilePanel();
+    if (document.getElementById("pet-profile-modal")?.classList.contains("show")) renderPetProfile();
 
     const untimed = isUntimedLearningMode();
     const timerPill = document.getElementById('timer-pill');
@@ -3048,6 +3218,119 @@ html_code = """<!DOCTYPE html>
     updateTimerHUD();
   }
 
+  const PLAYER_AVATARS = ['🦊','🐼','🐱','🐶','🐸','🐯','🐰','🐻','🐧','🦉','🐢','🦁'];
+  let selectedPlayerAvatar = profile.avatar || '🦊';
+  let profileEditMode = false;
+
+  function updatePlayerProfileDisplay() {
+    const btn = document.getElementById('btn-player-profile');
+    if (!btn) return;
+    const emoji = btn.querySelector('.profile-avatar-emoji');
+    if (emoji) emoji.textContent = profile.avatar || '🦊'; else btn.textContent = profile.avatar || '🦊';
+    const nameEl = document.getElementById('hud-player-name');
+    if (nameEl) nameEl.textContent = profile.playerName || 'Jugador';
+    const level = Math.max(1, Number(profile.level) || 1);
+    const aura = PET_AURA_COLORS[Math.min(5, level)] || PET_AURA_COLORS[1];
+    btn.dataset.stage = level >= 5 ? 3 : level >= 3 ? 2 : 1;
+    btn.style.setProperty('--pet-aura', aura.color);
+    btn.dataset.crown = level >= 5 ? 'true' : 'false';
+    btn.title = `${profile.playerName || 'Mi perfil'} · Nivel ${level} · Aura ${aura.name}${level >= 5 ? ' · Corona' : ''}`;
+    const evolution = document.getElementById('profile-evolution');
+    if (evolution) evolution.textContent = level >= 5 ? '👑 ¡Corona de maestro desbloqueada! quinta aura.' : `✨ Aura ${aura.name} · Nivel ${level}. La corona se desbloquea en el nivel 5.`;
+  }
+
+  const PET_AURA_COLORS = {
+    1:{name:'Semilla',color:'#38bdf8'},
+    2:{name:'Brisa',color:'#34d399'},
+    3:{name:'Bosque',color:'#4ade80'},
+    4:{name:'Fuego',color:'#fb923c'},
+    5:{name:'Leyenda',color:'#facc15'}
+  };
+  function getPetAura(){ return PET_AURA_COLORS[Math.min(5,Math.max(1,profile.level))] || PET_AURA_COLORS[1]; }
+  function renderPetCurriculumProgress(){
+    const host=document.getElementById('pet-curriculum-progress'); if(!host) return;
+    const cifraDone=Math.max(0,(profile.cifrasLevel-1)*CIFRAS_ROUNDS_PER_LEVEL+(profile.cifrasRound-1));
+    const rows=[
+      {name:'🎓 Academia Guiada',value:profile.academyIdx,total:ACADEMY_LESSONS.length,detail:profile.academyIdx>=ACADEMY_LESSONS.length?'Recorrido completado':'En curso: '+Math.min(profile.academyIdx+1,ACADEMY_LESSONS.length)+' de '+ACADEMY_LESSONS.length,extra:profile.academyIdx>=ACADEMY_LESSONS.length?'¡Completada!':'Siguiente lección'},
+      {name:'🚀 Campaña clásica',value:Math.max(0,profile.level-1),total:20,detail:`Nivel actual ${profile.level} · progresión continua`,extra:'Campaña infinita'},
+      {name:'🔢 MAKE ???',value:cifraDone,total:Math.max(CIFRAS_ROUNDS_PER_LEVEL*5,profile.cifrasLevel*CIFRAS_ROUNDS_PER_LEVEL),detail:`Nivel ${profile.cifrasLevel} · ronda ${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`,extra:'Retos de cifras'},
+      {name:'⌨️ Expresión directa',value:profile.mode==='formula'?1:0,total:1,detail:profile.mode==='formula'?'Modo practicado':'Disponible para practicar',extra:'Taller simbólico'},
+      {name:'🎲 Objetivo variable',value:profile.mode==='variable'?1:0,total:1,detail:profile.mode==='variable'?'Modo practicado':'Disponible para practicar',extra:'Objetivo variable'}
+    ];
+    host.innerHTML=rows.map(r=>{const pct=Math.max(0,Math.min(100,(r.value/Math.max(1,r.total))*100));const shown=r.total===1?(r.value?'Practicado':'—'):`${Math.min(r.value,r.total)}/${r.total}`;return `<div class="pet-course-row"><div class="pet-course-top"><span class="pet-course-name">${r.name}</span><span class="pet-course-value">${shown}</span></div><div class="pet-course-bar"><span style="width:${pct}%"></span></div><div class="pet-course-note"><span>${r.detail}</span><strong>${r.extra}</strong></div></div>`;}).join('');
+  }
+  function renderPetProfile(){
+    const avatar=document.getElementById('pet-profile-avatar'),name=document.getElementById('pet-profile-name'),rank=document.getElementById('pet-profile-rank');
+    const auraWrap=document.getElementById('pet-profile-aura-wrap');const crown=profile.level>=5;
+    const stage=crown?3:profile.level>=5?2:1;const aura=getPetAura();
+    if(avatar){avatar.textContent=profile.avatar||'🦊';avatar.dataset.stage=String(stage);avatar.style.textShadow=`0 0 18px ${aura.color}`;}
+    if(auraWrap){auraWrap.style.setProperty('--pet-profile-aura',crown?'#facc15':aura.color);auraWrap.classList.toggle('is-master',crown);}
+    if(name) name.textContent=profile.playerName||'Jugador';
+    if(rank) rank.textContent=`${RANKS[Math.min(RANKS.length-1,profile.level-1)]} · Nivel ${profile.level}`;
+    const levelLabel=document.getElementById('pet-level-label'),levelXp=document.getElementById('pet-level-xp'),levelFill=document.getElementById('pet-level-xp-fill');
+    const goal=pointsForNextLevel(profile.level),currentXp=Math.max(0,Number(profile.xp)||0);
+    if(levelLabel)levelLabel.textContent=`⭐ Nivel ${profile.level}`;
+    if(levelXp)levelXp.textContent=`${currentXp} / ${goal} XP`;
+    if(levelFill)levelFill.style.width=`${Math.min(100,(currentXp/Math.max(1,goal))*100)}%`;
+
+    const evo=document.getElementById('pet-evolution-detail');
+    if(evo){const auraDots=Object.entries(PET_AURA_COLORS).map(([lvl,c])=>`<span title="Nivel ${lvl}: ${c.name}" style="display:inline-block;width:12px;height:12px;border-radius:50%;margin:2px;background:${c.color};border:1px solid #ffffff88;${Number(lvl)===Math.min(5,profile.level)?'outline:2px solid white;outline-offset:2px;':''}"></span>`).join('');evo.innerHTML=`<strong>✨ Aura ${aura.name}</strong><br><span style="display:block;margin:5px 0">${auraDots}</span>${crown?'Has conseguido las 5 auras y la corona de maestro.':'Hay 5 auras, una por nivel. Al alcanzar el nivel 5 consigues también la corona de maestro.'}`;}
+    const masterInfo=document.getElementById('pet-master-info');
+    if(masterInfo){masterInfo.classList.toggle('is-unlocked',crown);masterInfo.innerHTML=crown?'👑 <strong>¡Corona de maestro conseguida!</strong><br>Has alcanzado el <strong>nivel 5</strong>. Has alcanzado el nivel 5: has conseguido la quinta aura y la corona de maestro.':'👑 <strong>Corona de maestro</strong><br>Se desbloquea al alcanzar el <strong>nivel 5</strong>. Ahora estás en el nivel <strong>'+profile.level+'</strong>. ¡Te quedan '+Math.max(0,5-profile.level)+' niveles para conseguirla!';}
+    const xp=document.getElementById('pet-stat-xp'),solved=document.getElementById('pet-stat-solved'),streak=document.getElementById('pet-stat-streak');
+    if(xp)xp.textContent=String(profile.xp);if(solved)solved.textContent=String(profile.solvedCount);if(streak)streak.textContent=String(profile.streak);
+    renderPetCurriculumProgress();updatePlayerProfileDisplay();updateSplashProfilePanel();
+  }
+  function openPetProfile(){renderPetProfile();document.getElementById('pet-profile-modal').classList.add('show');}
+  function closePetProfile(){document.getElementById('pet-profile-modal').classList.remove('show');}
+  document.getElementById('btn-player-profile').addEventListener('click',openPetProfile);
+  document.getElementById('btn-splash-edit-profile').addEventListener('click',openPetProfile);
+  document.getElementById('btn-close-pet-profile').addEventListener('click',closePetProfile);
+  document.getElementById('pet-profile-modal').addEventListener('click',e=>{if(e.target.id==='pet-profile-modal')closePetProfile();});
+  document.getElementById('btn-edit-from-pet-profile').addEventListener('click',()=>{closePetProfile();openPlayerProfile(true);});
+  document.getElementById('btn-open-profile-reset').addEventListener('click',()=>document.getElementById('pet-reset-confirm').classList.add('show'));
+  document.getElementById('btn-cancel-profile-reset').addEventListener('click',()=>document.getElementById('pet-reset-confirm').classList.remove('show'));
+  document.getElementById('btn-confirm-profile-reset').addEventListener('click',()=>{document.getElementById('pet-reset-confirm').classList.remove('show');closePetProfile();resetProfileToZero();});
+
+  function openPlayerProfile(edit = true) {
+    profileEditMode = edit;
+    selectedPlayerAvatar = profile.avatar || '🦊';
+    const input = document.getElementById('profile-name-input');
+    input.value = profile.playerName || '';
+    document.getElementById('profile-modal-title').textContent = profile.profileCreated ? 'Tu perfil' : '¡Crea tu perfil!';
+    document.getElementById('profile-modal-copy').textContent = profile.profileCreated ? 'Puedes cambiar tu nombre o mascota cuando quieras. Tu progreso no se modifica.' : 'Elige un nombre y una mascota para acompañarte en tus retos.';
+    document.getElementById('profile-save').textContent = profile.profileCreated ? 'Guardar cambios' : '¡Empezar!';
+    document.getElementById('profile-cancel').style.display = profile.profileCreated ? 'block' : 'none';
+    document.querySelectorAll('.avatar-choice').forEach(b => b.classList.toggle('selected', b.dataset.avatar === selectedPlayerAvatar));
+    document.getElementById('profile-preview-avatar').textContent = selectedPlayerAvatar;
+    updatePlayerProfileDisplay();
+    document.getElementById('profile-modal').classList.add('show');
+    setTimeout(() => input.focus(), 50);
+  }
+
+  document.querySelectorAll('.avatar-choice').forEach(btn => btn.addEventListener('click', () => {
+    selectedPlayerAvatar = btn.dataset.avatar;
+    document.querySelectorAll('.avatar-choice').forEach(b => b.classList.toggle('selected', b === btn));
+    document.getElementById('profile-preview-avatar').textContent = selectedPlayerAvatar;
+  }));
+  document.getElementById('profile-cancel').addEventListener('click', () => document.getElementById('profile-modal').classList.remove('show'));
+  document.getElementById('profile-modal').addEventListener('click', e => { if (e.target.id === 'profile-modal' && profile.profileCreated) e.currentTarget.classList.remove('show'); });
+  document.getElementById('profile-name-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('profile-save').click(); } });
+  document.getElementById('profile-save').addEventListener('click', () => {
+    const name = document.getElementById('profile-name-input').value.trim().slice(0,18);
+    if (!name) { document.getElementById('profile-name-input').focus(); showToast('Escribe un nombre o apodo para continuar.', 'warning', 2200); return; }
+    profile.playerName = name;
+    profile.avatar = PLAYER_AVATARS.includes(selectedPlayerAvatar) ? selectedPlayerAvatar : '🦊';
+    profile.profileCreated = true;
+    saveProgress();
+    updatePlayerProfileDisplay();
+    updateSplashProfilePanel();
+    renderPetProfile();
+    document.getElementById('profile-modal').classList.remove('show');
+    if (!profileEditMode) showToast(`¡Bienvenido/a, ${profile.playerName}! Tu aventura empieza ahora.`, 'success', 2600);
+    else showToast('Perfil actualizado. Tu progreso sigue intacto.', 'success', 2200);
+  });
+
   function showLevelUpAnnouncement(newLvl, skillText, customRibbon = "🏆 ¡ASCENSO DE NIVEL!", customTitle = null) {
     const overlay = document.getElementById('levelup-overlay');
     const numEl = document.getElementById('levelup-num');
@@ -3092,8 +3375,8 @@ html_code = """<!DOCTYPE html>
   function addXP(pts) {
     profile.xp += pts;
     let leveledUp = false;
-    while (profile.xp >= POINTS_PER_LEVEL) {
-      profile.xp -= POINTS_PER_LEVEL;
+    while (profile.xp >= pointsForNextLevel(profile.level)) {
+      profile.xp -= pointsForNextLevel(profile.level);
       profile.level++;
       leveledUp = true;
     }
@@ -3114,7 +3397,7 @@ html_code = """<!DOCTYPE html>
     }
     if (profile.level > 1) {
       profile.level--;
-      profile.xp = Math.max(0, POINTS_PER_LEVEL + profile.xp - pts);
+      profile.xp = Math.max(0, pointsForNextLevel(profile.level - 1) + profile.xp - pts);
       saveProgress();
       updateProfileHUD();
       return true;
@@ -3132,7 +3415,10 @@ html_code = """<!DOCTYPE html>
       academyIdx: 0,
       cifrasRound: 1,
       cifrasLevel: 1,
-      cifrasBestScore: 0
+      cifrasBestScore: 0,
+      playerName: profile.playerName,
+      avatar: profile.avatar,
+      profileCreated: profile.profileCreated
     };
     usedSignatures.clear();
     isSurpriseChallenge = false;
@@ -3146,7 +3432,7 @@ html_code = """<!DOCTYPE html>
     startNewRound();
     showToast("↺ Perfil reiniciado: empiezas desde Nivel 1 con 0 XP", 'neutral', 2400);
   }
-  document.getElementById('btn-reset-profile').addEventListener('click', resetProfileToZero);
+  document.getElementById('btn-reset-profile').addEventListener('click', () => document.getElementById('pet-reset-confirm').classList.add('show'));
 
   function startNewRound() {
     isSurpriseChallenge = false;
@@ -3285,7 +3571,7 @@ html_code = """<!DOCTYPE html>
     if (roundCompleted || surrendered || tiles.length <= 1) return;
 
     if (profile.mode === 'cifras') {
-      const totalPoints = (profile.level - 1) * POINTS_PER_LEVEL + profile.xp;
+      const totalPoints = totalProgressXP();
       if (!activeHint) {
         if (totalPoints < HINT_COST) {
           sfx.error();
@@ -3312,7 +3598,7 @@ html_code = """<!DOCTYPE html>
     const plans = findBestPlans(tiles, currentTarget, {}, 8);
 
     if (profile.mode === 'formula') {
-      const totalPoints = (profile.level - 1) * POINTS_PER_LEVEL + profile.xp;
+      const totalPoints = totalProgressXP();
       if (!activeHint) {
         if (totalPoints < HINT_COST) {
           sfx.error();
@@ -3347,7 +3633,7 @@ html_code = """<!DOCTYPE html>
       return;
     }
 
-    const totalPoints = (profile.level - 1) * POINTS_PER_LEVEL + profile.xp;
+    const totalPoints = totalProgressXP();
     if (totalPoints < HINT_COST) {
       sfx.error();
       showToast(`⚠️ Necesitas al menos ${HINT_COST} puntos para pedir una pista`, 'penalty', 2600);
@@ -4104,24 +4390,9 @@ html_code = """<!DOCTYPE html>
   }
 
   function renderSplashPhaseStrip() {
+    // La dificultad inicial ya no es seleccionable por el alumno.
     const strip = document.getElementById('splash-phase-strip');
-    strip.innerHTML = '<span class="splash-phase-label">Dificultad inicial:</span>';
-    PROGRESSIVE_TIERS.forEach(t => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'phase-pill-btn' + (profile.level === t.level ? ' active' : '');
-      btn.textContent = t.label.replace('Fase ', 'F');
-      btn.title = t.desc;
-      btn.addEventListener('click', () => {
-        profile.level = t.level;
-        profile.xp = 0;
-        saveProgress();
-        renderSplashPhaseStrip();
-        updateProfileHUD();
-        sfx.select();
-      });
-      strip.appendChild(btn);
-    });
+    if (strip) strip.remove();
   }
 
   function openSplashScreen() {
@@ -4153,28 +4424,47 @@ html_code = """<!DOCTYPE html>
   }
 
   function previewCustomHand() {
-    const nums = [1, 2, 3, 4].map(i => Math.max(1, Math.min(13, parseInt(document.getElementById('cust-n' + i).value, 10) || 1)));
-    const tgt = Math.max(1, Math.min(100, parseInt(document.getElementById('cust-target').value, 10) || 24));
-    const prevEq = document.getElementById('custom-preview-eq');
-    const prevSt = document.getElementById('custom-preview-status');
-    const applyBtn = document.getElementById('btn-apply-custom');
-    prevEq.textContent = `[${nums.join(', ')}] → ${tgt}`;
-
-    const plans = findBestPlans(
-      nums.map((v, idx) => ({ uid: idx, value: v, label: String(v), expr: String(v), origin: 'base' })),
-      tgt,
-      {},
-      1
-    );
-    if (plans.length > 0) {
-      prevSt.style.color = '#34d399';
-      prevSt.textContent = `✅ Tiene solución exacta (${plans[0][plans[0].length - 1].fullExpr} = ${tgt})`;
-      applyBtn.disabled = false;
-    } else {
-      prevSt.style.color = '#fb7185';
-      prevSt.textContent = `⚠️ Sin solución exacta con +, −, ×, ÷ para llegar a ${tgt}`;
-      applyBtn.disabled = true;
+    const nums = [1, 2, 3, 4].map(i => {
+      const el=document.getElementById('cust-n'+i);
+      const raw=parseInt(el.value,10);
+      const v=Math.max(1,Math.min(9,Number.isFinite(raw)?raw:1));
+      el.value=v; el.min=1; el.max=9;
+      return v;
+    });
+    const targetEl=document.getElementById('cust-target');
+    const tgt=Math.max(1,Math.min(100,parseInt(targetEl.value,10)||24));
+    targetEl.value=tgt;
+    const prevEq=document.getElementById('custom-preview-eq');
+    const prevSt=document.getElementById('custom-preview-status');
+    const applyBtn=document.getElementById('btn-apply-custom');
+    prevEq.textContent=`[${nums.join(', ')}] → ${tgt}`;
+    const plans=findBestPlans(nums.map((v,idx)=>({uid:idx,value:v,label:String(v),expr:String(v),origin:'base'})),tgt,{},1);
+    if(plans.length>0){
+      prevSt.style.color='#34d399';
+      prevSt.textContent='✅ Es posible';
+      applyBtn.disabled=false;
+    }else{
+      prevSt.style.color='#fb7185';
+      prevSt.textContent='⚠️ No es posible';
+      applyBtn.disabled=true;
     }
+  }
+
+  function generateRandomCustomHand(){
+    let chosen=null;
+    for(let attempt=0;attempt<500;attempt++){
+      const nums=Array.from({length:4},()=>Math.floor(Math.random()*9)+1);
+      const target=Math.floor(Math.random()*40)+1;
+      const plans=findBestPlans(nums.map((v,idx)=>({uid:idx,value:v,label:String(v),expr:String(v),origin:'base'})),target,{},1);
+      if(plans.length){chosen={nums,target};break;}
+    }
+    if(!chosen){
+      // Alternativa segura, siempre resoluble sin mostrar la operación.
+      chosen={nums:[2,3,4,6],target:24};
+    }
+    chosen.nums.forEach((v,i)=>document.getElementById('cust-n'+(i+1)).value=v);
+    document.getElementById('cust-target').value=chosen.target;
+    previewCustomHand();
   }
 
   function openCustomHandBuilder() {
@@ -4191,12 +4481,14 @@ html_code = """<!DOCTYPE html>
     document.getElementById(id).addEventListener('input', previewCustomHand);
   });
 
+  document.getElementById('btn-random-custom').addEventListener('click', generateRandomCustomHand);
+
   document.getElementById('btn-close-custom').addEventListener('click', () => {
     document.getElementById('custom-modal').style.display = 'none';
   });
 
   document.getElementById('btn-apply-custom').addEventListener('click', () => {
-    const nums = [1, 2, 3, 4].map(i => Math.max(1, Math.min(13, parseInt(document.getElementById('cust-n' + i).value, 10) || 1)));
+    const nums = [1, 2, 3, 4].map(i => Math.max(1, Math.min(9, parseInt(document.getElementById('cust-n' + i).value, 10) || 1)));
     const tgt = Math.max(1, Math.min(100, parseInt(document.getElementById('cust-target').value, 10) || 24));
     customHandData = { hand: nums, target: tgt };
     isCustomHandMode = true;
@@ -4205,7 +4497,7 @@ html_code = """<!DOCTYPE html>
     document.getElementById('splash-screen').classList.add('hidden');
     sfx.merge();
     startNewRound();
-    showToast(`🛠️ Mano cargada: [${nums.join(', ')}] → Objetivo ${tgt}`);
+    showToast('🛠️ Mano propia cargada. ¡A por el reto!');
   });
 
   document.querySelectorAll('[data-splash-mode]').forEach(card => {
@@ -4399,6 +4691,7 @@ html_code = """<!DOCTYPE html>
   renderSplashPhaseStrip();
   updateProfileHUD();
   checkResponsive();
+  if (!profile.profileCreated) openPlayerProfile(false);
 })();
 </script>
 </body>
