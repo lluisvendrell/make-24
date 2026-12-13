@@ -616,19 +616,6 @@ html_code = """<!DOCTYPE html>
     gap: 4px;
     white-space: nowrap;
   }
-  .btn-reset-profile {
-    background: rgba(15, 23, 42, 0.85);
-    border: 1px solid rgba(148, 163, 184, 0.28);
-    color: #94a3b8;
-    padding: 4px 8px;
-    border-radius: 8px;
-    font-size: 0.68rem;
-    font-weight: 700;
-  }
-  .btn-reset-profile:hover {
-    border-color: #fb7185;
-    color: #fecdd3;
-  }
   .mode-badge-hud {
     display: none !important;
   }
@@ -1620,7 +1607,6 @@ html_code = """<!DOCTYPE html>
     .streak-pill { padding: 4px 7px; font-size: 0.72rem; flex-shrink: 0; }
     .learn-pill { padding: 4px 7px; font-size: 0.68rem; flex-shrink: 0; }
     .surprise-banner-hud { padding: 3px 7px; font-size: 0.64rem; flex-shrink: 0; }
-    .btn-reset-profile { padding: 4px 6px; font-size: 0.64rem; flex-shrink: 0; }
     .level-tooltip-popup { white-space: normal; max-width: 240px; font-size: 0.7rem; }
 
     .toolbar { width: 100%; justify-content: space-between; gap: 5px; padding-top: 1px; }
@@ -1928,7 +1914,6 @@ html_code = """<!DOCTYPE html>
       <div class="surprise-banner-hud" id="surprise-banner-hud" title="¡Reto sorpresa de 20 segundos! Resuélvelo antes de que llegue a 0 para ganar 100 pts">⚡ SORPRESA · 100 PTS</div>
       <div class="learn-pill" id="learn-pill" title="Modo de aprendizaje guiado sin presión de reloj">🎓 Sin reloj</div>
       <div class="streak-pill" title="Racha de victorias">🔥<span id="streak-val">0</span></div>
-      <button id="btn-reset-profile" class="btn-reset-profile" title="Reiniciar perfil y empezar desde nivel 1 (0 XP)">↺ 0</button>
       <span id="mode-badge-hud" class="mode-badge-hud">🚀 CLÁSICO</span>
     </div>
 
@@ -2961,15 +2946,32 @@ html_code = """<!DOCTYPE html>
   let isAdvancingRound = false;
   let victoryOverlayTimer = null;
   let victoryOverlayShownRound = -1;
+  let victoryOverlayScheduledRound = -1;
 
   function showVictoryOverlayWhenReady(delay = 260) {
     const expectedRound = roundTransitionId;
-    // Si ya está visible o programado para esta ronda, no volver a abrirlo.
     const overlay = document.getElementById('victory-overlay');
-    if (!overlay || victoryOverlayShownRound === expectedRound || victoryOverlayTimer !== null) return;
+
+    // Una sola programación y una sola aparición de resultados por ronda.
+    if (
+      !overlay ||
+      victoryOverlayShownRound === expectedRound ||
+      victoryOverlayScheduledRound === expectedRound ||
+      overlay.style.display === 'flex'
+    ) return;
+
+    victoryOverlayScheduledRound = expectedRound;
     victoryOverlayTimer = setTimeout(() => {
       victoryOverlayTimer = null;
-      if (expectedRound !== roundTransitionId || !roundCompleted || victoryOverlayShownRound === expectedRound) return;
+      if (victoryOverlayScheduledRound === expectedRound) {
+        victoryOverlayScheduledRound = -1;
+      }
+      if (
+        expectedRound !== roundTransitionId ||
+        !roundCompleted ||
+        victoryOverlayShownRound === expectedRound
+      ) return;
+
       const title = document.getElementById('victory-title');
       const continueBtn = document.getElementById('btn-continue');
       if (pendingLevelUp) {
@@ -3472,7 +3474,6 @@ html_code = """<!DOCTYPE html>
     startNewRound();
     showToast("↺ Perfil reiniciado: empiezas desde Nivel 1 con 0 XP", 'neutral', 2400);
   }
-  document.getElementById('btn-reset-profile').addEventListener('click', () => document.getElementById('pet-reset-confirm').classList.add('show'));
 
   function startNewRound() {
     roundTransitionId++;
@@ -3481,6 +3482,7 @@ html_code = """<!DOCTYPE html>
       clearTimeout(victoryOverlayTimer);
       victoryOverlayTimer = null;
     }
+    victoryOverlayScheduledRound = -1;
     victoryOverlayShownRound = -1;
     stopRoundTimer();
     document.getElementById('victory-overlay').style.display = 'none';
@@ -4625,6 +4627,7 @@ html_code = """<!DOCTYPE html>
   });
   document.getElementById('btn-continue').addEventListener('click', () => {
     if (isAdvancingRound) return;
+    document.getElementById('victory-overlay').style.display = 'none';
     isAdvancingRound = true;
     setTimeout(() => { isAdvancingRound = false; }, 650);
     if (isCustomHandMode) {
