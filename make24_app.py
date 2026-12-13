@@ -2959,11 +2959,17 @@ html_code = """<!DOCTYPE html>
   let roundTransitionId = 0;
   let pendingLevelUp = null;
   let isAdvancingRound = false;
+  let victoryOverlayTimer = null;
+  let victoryOverlayShownRound = -1;
 
   function showVictoryOverlayWhenReady(delay = 260) {
     const expectedRound = roundTransitionId;
-    setTimeout(() => {
-      if (expectedRound !== roundTransitionId || !roundCompleted) return;
+    // Si ya está visible o programado para esta ronda, no volver a abrirlo.
+    const overlay = document.getElementById('victory-overlay');
+    if (!overlay || victoryOverlayShownRound === expectedRound || victoryOverlayTimer !== null) return;
+    victoryOverlayTimer = setTimeout(() => {
+      victoryOverlayTimer = null;
+      if (expectedRound !== roundTransitionId || !roundCompleted || victoryOverlayShownRound === expectedRound) return;
       const title = document.getElementById('victory-title');
       const continueBtn = document.getElementById('btn-continue');
       if (pendingLevelUp) {
@@ -2974,7 +2980,8 @@ html_code = """<!DOCTYPE html>
         continueBtn.textContent = `Nivel ${pendingLevelUp.level} · Siguiente reto ➔`;
         pendingLevelUp = null;
       }
-      document.getElementById('victory-overlay').style.display = 'flex';
+      victoryOverlayShownRound = expectedRound;
+      overlay.style.display = 'flex';
     }, delay);
   }
 
@@ -3470,6 +3477,11 @@ html_code = """<!DOCTYPE html>
   function startNewRound() {
     roundTransitionId++;
     isAdvancingRound = false;
+    if (victoryOverlayTimer !== null) {
+      clearTimeout(victoryOverlayTimer);
+      victoryOverlayTimer = null;
+    }
+    victoryOverlayShownRound = -1;
     stopRoundTimer();
     document.getElementById('victory-overlay').style.display = 'none';
     document.getElementById('levelup-overlay').classList.remove('show');
@@ -4457,7 +4469,7 @@ html_code = """<!DOCTYPE html>
     }
     saveProgress();
     document.getElementById('splash-screen').classList.add('hidden');
-    sfx.select();
+    // La entrada al modo no debe emitir un pitido de selección de interfaz.
     startNewRound();
   }
 
