@@ -2222,11 +2222,58 @@ html_code = r"""<!DOCTYPE html>
 
   const MEMORY_FALLBACK = { current: null };
 
+  function getParentWin() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.location && window.parent.location.origin === window.location.origin) {
+        return window.parent;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function readFromParentUrl() {
+    const pw = getParentWin();
+    if (!pw) return null;
+    try {
+      const params = new URLSearchParams(pw.location.search);
+      const b64 = params.get("m24p");
+      if (!b64) return null;
+      const bin = atob(b64.replace(/-/g, "+").replace(/_/g, "/"));
+      const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function writeToParentUrl(serialized) {
+    const pw = getParentWin();
+    if (!pw) return;
+    try {
+      const bytes = new TextEncoder().encode(serialized);
+      let bin = "";
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      const url = new URL(pw.location.href);
+      url.searchParams.set("m24p", b64);
+      pw.history.replaceState(null, "", url.toString());
+    } catch (_) {}
+  }
+
   function readPersistedRaw() {
+    const pw = getParentWin();
+    if (pw) {
+      try {
+        const pls = pw.localStorage.getItem(STORAGE_KEY);
+        if (pls) return pls;
+      } catch (_) {}
+    }
     try {
       const ls = window.localStorage.getItem(STORAGE_KEY);
       if (ls) return ls;
     } catch (_) {}
+    const fromUrl = readFromParentUrl();
+    if (fromUrl) return fromUrl;
     try {
       const ss = window.sessionStorage.getItem(STORAGE_KEY);
       if (ss) return ss;
@@ -2241,15 +2288,14 @@ html_code = r"""<!DOCTYPE html>
 
   function writePersistedRaw(serialized) {
     MEMORY_FALLBACK.current = serialized;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, serialized);
-    } catch (_) {}
-    try {
-      window.sessionStorage.setItem(STORAGE_KEY, serialized);
-    } catch (_) {}
-    try {
-      window.name = "MAKE24_SAVE:" + serialized;
-    } catch (_) {}
+    const pw = getParentWin();
+    if (pw) {
+      try { pw.localStorage.setItem(STORAGE_KEY, serialized); } catch (_) {}
+    }
+    try { window.localStorage.setItem(STORAGE_KEY, serialized); } catch (_) {}
+    try { window.sessionStorage.setItem(STORAGE_KEY, serialized); } catch (_) {}
+    try { window.name = "MAKE24_SAVE:" + serialized; } catch (_) {}
+    writeToParentUrl(serialized);
   }
 
   function loadProgress() {
@@ -2267,7 +2313,7 @@ html_code = r"""<!DOCTYPE html>
         profile.cifrasLevel = Math.max(1, Number(parsed.cifrasLevel) || 1);
         profile.cifrasBestScore = Math.max(0, Number(parsed.cifrasBestScore) || 0);
         profile.playerName = typeof parsed.playerName === 'string' ? parsed.playerName.slice(0, 18) : '';
-        const validAvatars = ['🦊','🐼','🐱','🐶','🐸','🐯','🐰','🐻','🐧','🦉','🐢','🦁'];
+        const validAvatars = ['🦊','🐼','🦉','🐱','🐸','🐯','🐰','🐵','🐶','🐻','🐧','🐢','🦁'];
         profile.avatar = validAvatars.includes(parsed.avatar) ? parsed.avatar : '🦊';
         profile.profileCreated = Boolean(parsed.profileCreated) && !!profile.playerName.trim();
         if (["classic", "academy", "formula", "cifras", "variable"].includes(parsed.mode)) {
@@ -3302,7 +3348,7 @@ html_code = r"""<!DOCTYPE html>
     updateTimerHUD();
   }
 
-  const PLAYER_AVATARS = ['🦊','🐼','🐱','🐶','🐸','🐯','🐰','🐻','🐧','🦉','🐢','🦁'];
+  const PLAYER_AVATARS = ['🦊','🐼','🦉','🐱','🐸','🐯','🐰','🐵','🐶','🐻','🐧','🐢','🦁'];
   let selectedPlayerAvatar = profile.avatar || '🦊';
   let profileEditMode = false;
 
@@ -4899,10 +4945,4 @@ html_code = r"""<!DOCTYPE html>
 </html>
 """
 
-import urllib.parse
-
-data_url = "data:text/html;charset=utf-8," + urllib.parse.quote(html_code)
-if hasattr(st, "iframe"):
-    st.iframe(data_url, height=820)
-else:
-    components.html(html_code, height=820, scrolling=False)
+components.html(html_code, height=820, scrolling=False)
