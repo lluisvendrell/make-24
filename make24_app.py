@@ -75,7 +75,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-html_code = """<!DOCTYPE html>
+html_code = r"""<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -1397,11 +1397,13 @@ html_code = """<!DOCTYPE html>
 
   .levelup-inline-note{margin:8px auto 0;padding:8px 12px;border:1px solid rgba(250,204,21,.55);border-radius:11px;background:rgba(120,83,10,.22);color:#fde68a;font-size:.84rem;font-weight:900;text-align:center;max-width:100%}
   .victory-overlay {
-    position: absolute; inset: 0; background: rgba(6, 9, 19, 0.76);
-    backdrop-filter: blur(4px);
+    position: absolute; inset: 0; background: rgba(6, 9, 19, 0.95);
+    backdrop-filter: blur(8px);
     display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
   }
   .victory-modal {
+    margin: auto;
+    flex-shrink: 0;
     background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
     border: 1.5px solid rgba(52, 211, 153, 0.5); border-radius: 22px;
     padding: 24px 28px; text-align: center; max-width: 420px; width: 100%;
@@ -2029,7 +2031,10 @@ html_code = """<!DOCTYPE html>
             <div><span id="vic-stat2-lbl">Recompensa:</span><br><strong id="vic-xp">+60 XP</strong></div>
             <div><span id="vic-stat3-lbl">Racha:</span><br><strong id="vic-streak">1</strong></div>
           </div>
-          <button class="btn-continue" id="btn-continue">Siguiente Reto ➔</button>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn-continue" id="btn-continue">Siguiente Reto ➔</button>
+            <button class="btn-secondary-modal" id="btn-retry-hand" style="display:none;">🔄 Reintentar esta misma mano</button>
+          </div>
         </div>
       </div>
     </div>
@@ -2942,6 +2947,7 @@ html_code = """<!DOCTYPE html>
   let timerInterval = null;
   let lastCountdownSecond = null;
   let roundTransitionId = 0;
+  let timeoutHandledForRound = -1;
   let pendingLevelUp = null;
   let isAdvancingRound = false;
   let victoryOverlayTimer = null;
@@ -2973,15 +2979,16 @@ html_code = """<!DOCTYPE html>
       ) return;
 
       const title = document.getElementById('victory-title');
-      const continueBtn = document.getElementById('btn-continue');
+      // Evita acumular avisos y deja el botón con una única acción clara.
+      document.querySelectorAll('.levelup-inline-note').forEach(el => el.remove());
       if (pendingLevelUp) {
         const note = document.createElement('div');
         note.className = 'levelup-inline-note';
-        note.textContent = `🏆 ¡Has subido al nivel ${pendingLevelUp.level}! ${pendingLevelUp.rank}`;
+        note.textContent = `🎉 ¡Nivel ${pendingLevelUp.level} alcanzado!`;
         title.insertAdjacentElement('afterend', note);
-        continueBtn.textContent = `Nivel ${pendingLevelUp.level} · Siguiente reto ➔`;
         pendingLevelUp = null;
       }
+      setNotebookOpen(false);
       victoryOverlayShownRound = expectedRound;
       overlay.style.display = 'flex';
     }, delay);
@@ -3052,7 +3059,8 @@ html_code = """<!DOCTYPE html>
     if (isSurpriseChallenge) {
       pill.classList.add('surprise-mode');
       if (remaining <= 10) pill.classList.add('danger');
-      if (remaining === 0 && !roundCompleted && !surrendered) {
+      if (remaining === 0 && !roundCompleted && !surrendered && timeoutHandledForRound !== roundTransitionId) {
+        timeoutHandledForRound = roundTransitionId;
         stopRoundTimer();
         stopSurpriseRushMusic();
         surrenderRound(true);
@@ -3060,14 +3068,16 @@ html_code = """<!DOCTYPE html>
     } else if (profile.mode === 'cifras') {
       if (remaining <= 10) pill.classList.add('danger');
       else if (remaining <= 25) pill.classList.add('warn');
-      if (remaining === 0 && !roundCompleted && !surrendered) {
+      if (remaining === 0 && !roundCompleted && !surrendered && timeoutHandledForRound !== roundTransitionId) {
+        timeoutHandledForRound = roundTransitionId;
         stopRoundTimer();
         finishCifrasRound(true);
       }
     } else {
       if (remaining <= 10) pill.classList.add('danger');
       else if (remaining <= 25) pill.classList.add('warn');
-      if (remaining === 0 && !roundCompleted && !surrendered) {
+      if (remaining === 0 && !roundCompleted && !surrendered && timeoutHandledForRound !== roundTransitionId) {
+        timeoutHandledForRound = roundTransitionId;
         stopRoundTimer();
         surrenderRound(true);
       }
@@ -3395,6 +3405,9 @@ html_code = """<!DOCTYPE html>
 
   document.getElementById('btn-close-levelup').addEventListener('click', () => {
     document.getElementById('levelup-overlay').classList.remove('show');
+    if (profile.mode === 'cifras' && roundCompleted) {
+      startNewRound();
+    }
   });
 
   function showAcademyCompletedModal() {
@@ -3477,7 +3490,11 @@ html_code = """<!DOCTYPE html>
 
   function startNewRound() {
     roundTransitionId++;
-    isAdvancingRound = false;
+    timeoutHandledForRound = -1;
+    pendingLevelUp = null;
+    roundCompleted = true;
+    surrendered = true;
+    roundStartTime = Date.now();
     if (victoryOverlayTimer !== null) {
       clearTimeout(victoryOverlayTimer);
       victoryOverlayTimer = null;
@@ -3487,6 +3504,7 @@ html_code = """<!DOCTYPE html>
     stopRoundTimer();
     document.getElementById('victory-overlay').style.display = 'none';
     document.getElementById('levelup-overlay').classList.remove('show');
+    document.getElementById('mode-completed-overlay').classList.remove('show');
     isSurpriseChallenge = false;
     stopSurpriseRushMusic();
 
@@ -3507,6 +3525,9 @@ html_code = """<!DOCTYPE html>
 
     if (profile.mode === 'academy') {
       if (profile.academyIdx >= ACADEMY_LESSONS.length) {
+        roundCompleted = true;
+        surrendered = false;
+        isDeadEnd = false;
         updateProfileHUD();
         showAcademyCompletedModal();
         return;
@@ -3532,9 +3553,9 @@ html_code = """<!DOCTYPE html>
 
     if (profile.mode === 'classic') {
       const lvl = profile.level;
-      levelGamesPlayed[lvl] = (levelGamesPlayed[lvl] || 0) + 1;
+      const completedInLevel = levelGamesPlayed[lvl] || 0;
       const targetGame = getSurpriseTargetForLevel(lvl);
-      if (!surpriseTriggeredInLevel[lvl] && levelGamesPlayed[lvl] >= targetGame) {
+      if (!surpriseTriggeredInLevel[lvl] && completedInLevel >= targetGame) {
         isSurpriseChallenge = true;
         surpriseTriggeredInLevel[lvl] = true;
         sfx.merge();
@@ -3577,6 +3598,8 @@ html_code = """<!DOCTYPE html>
     fInput.className = 'formula-input';
 
     document.getElementById('victory-overlay').style.display = 'none';
+    const retryResetBtn = document.getElementById('btn-retry-hand');
+    if (retryResetBtn) retryResetBtn.style.display = 'none';
     document.querySelectorAll('.levelup-inline-note').forEach(el => el.remove());
     document.getElementById('btn-undo').disabled = true;
 
@@ -3830,9 +3853,29 @@ html_code = """<!DOCTYPE html>
     document.getElementById('vic-streak').textContent = `${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`;
 
     const isLastRound = profile.cifrasRound >= CIFRAS_ROUNDS_PER_LEVEL;
-    document.getElementById('btn-continue').textContent = isLastRound
-      ? `Subir a Nivel ${profile.cifrasLevel + 1} 🏆`
-      : `Siguiente Ronda (${profile.cifrasRound + 1}/${CIFRAS_ROUNDS_PER_LEVEL}) ➔`;
+    if (isLastRound) {
+      profile.cifrasLevel++;
+      profile.cifrasRound = 1;
+      saveProgress();
+      updateProfileHUD();
+      renderAll();
+      setTimeout(() => {
+        showLevelUpAnnouncement(
+          profile.cifrasLevel,
+          `${CIFRAS_ROUNDS_PER_LEVEL} nuevos retos disponibles.`,
+          "🎉 ¡NUEVO NIVEL!",
+          `NIVEL ${profile.cifrasLevel}`
+        );
+        const levelRank = document.getElementById('levelup-rank');
+        if (levelRank) levelRank.textContent = 'MAKE ???';
+      }, 240);
+      return;
+    }
+
+    document.getElementById('btn-continue').textContent =
+      `Siguiente Ronda (${profile.cifrasRound + 1}/${CIFRAS_ROUNDS_PER_LEVEL}) ➔`;
+    const retryCifrasBtn = document.getElementById('btn-retry-hand');
+    if (retryCifrasBtn) retryCifrasBtn.style.display = isExact ? 'none' : 'flex';
 
     renderAll();
     showVictoryOverlayWhenReady(240);
@@ -3883,11 +3926,14 @@ html_code = """<!DOCTYPE html>
     document.getElementById('vic-xp').textContent = '0 pts';
     document.getElementById('vic-stat3-lbl').textContent = 'Racha:';
     document.getElementById('vic-streak').textContent = '0';
-    document.getElementById('btn-continue').textContent = profile.mode === 'academy' ? 'Reintentar Lección ➔' : 'Siguiente Reto ➔';
+    const isLastAcademyLesson = profile.mode === 'academy' && profile.academyIdx >= ACADEMY_LESSONS.length - 1;
+    document.getElementById('btn-continue').textContent = profile.mode === 'academy'
+      ? (isLastAcademyLesson ? 'Finalizar Academia ➔' : 'Siguiente Lección ➔')
+      : 'Siguiente Reto ➔';
+    const retrySurrBtn = document.getElementById('btn-retry-hand');
+    if (retrySurrBtn) retrySurrBtn.style.display = 'flex';
 
-    if (window.innerWidth <= 900) {
-      setNotebookOpen(true);
-    }
+    setNotebookOpen(false);
     showVictoryOverlayWhenReady(260);
   }
 
@@ -4110,6 +4156,9 @@ html_code = """<!DOCTYPE html>
           isDeadEnd = false;
           profile.streak++;
           profile.solvedCount++;
+          if (profile.mode === 'classic') {
+            levelGamesPlayed[profile.level] = (levelGamesPlayed[profile.level] || 0) + 1;
+          }
 
           const untimed = isUntimedLearningMode();
           const exactElapsedMs = Date.now() - roundStartTime;
@@ -4163,9 +4212,19 @@ html_code = """<!DOCTYPE html>
           document.getElementById('vic-streak').textContent = String(profile.streak);
 
           const isLastAcademy = profile.mode === 'academy' && profile.academyIdx === ACADEMY_LESSONS.length - 1;
-          document.getElementById('btn-continue').textContent = isLastAcademy
-            ? 'Completar Academia 🏆'
-            : (profile.mode === 'academy' ? 'Siguiente Lección ➔' : 'Siguiente Reto ➔');
+          if (isLastAcademy) {
+            profile.academyIdx++;
+            saveProgress();
+            updateProfileHUD();
+            renderAll();
+            setTimeout(() => {
+              showAcademyCompletedModal();
+            }, 350);
+            return;
+          }
+
+          document.getElementById('btn-continue').textContent =
+            (profile.mode === 'academy' ? 'Siguiente Lección ➔' : 'Siguiente Reto ➔');
 
           showVictoryOverlayWhenReady(350);
         } else {
@@ -4448,6 +4507,14 @@ html_code = """<!DOCTYPE html>
   }
 
   function openSplashScreen() {
+    roundTransitionId++;
+    timeoutHandledForRound = -1;
+    if (victoryOverlayTimer !== null) {
+      clearTimeout(victoryOverlayTimer);
+      victoryOverlayTimer = null;
+    }
+    victoryOverlayScheduledRound = -1;
+    victoryOverlayShownRound = -1;
     stopRoundTimer();
     stopSurpriseRushMusic();
     document.getElementById('victory-overlay').style.display = 'none';
@@ -4619,17 +4686,46 @@ html_code = """<!DOCTYPE html>
     if (roundCompleted || surrendered || isAdvancingRound) return;
     isAdvancingRound = true;
     setTimeout(() => { isAdvancingRound = false; }, 650);
-    if (history.length > 0 && !isUntimedLearningMode()) {
+    if (profile.mode === 'academy') {
+      profile.academyIdx++;
+      saveProgress();
+      updateProfileHUD();
+      if (profile.academyIdx >= ACADEMY_LESSONS.length) {
+        roundCompleted = true;
+        showAcademyCompletedModal();
+        return;
+      }
+    } else if (history.length > 0 && !isUntimedLearningMode()) {
       profile.streak = 0;
       saveProgress();
     }
     startNewRound();
   });
+  document.getElementById('btn-retry-hand').addEventListener('click', () => {
+    roundTransitionId++;
+    timeoutHandledForRound = -1;
+    if (victoryOverlayTimer !== null) {
+      clearTimeout(victoryOverlayTimer);
+      victoryOverlayTimer = null;
+    }
+    victoryOverlayScheduledRound = -1;
+    victoryOverlayShownRound = -1;
+    isSurpriseChallenge = false;
+    stopSurpriseRushMusic();
+    resetCurrentHand(true);
+    showToast('🔄 Misma mano reiniciada. ¡Inténtalo de nuevo!', 'neutral', 2200);
+  });
+
   document.getElementById('btn-continue').addEventListener('click', () => {
-    if (isAdvancingRound) return;
-    document.getElementById('victory-overlay').style.display = 'none';
+    if (isAdvancingRound || (!roundCompleted && !surrendered)) return;
     isAdvancingRound = true;
-    setTimeout(() => { isAdvancingRound = false; }, 650);
+    document.getElementById('btn-continue').disabled = true;
+    document.getElementById('victory-overlay').style.display = 'none';
+    setTimeout(() => {
+      isAdvancingRound = false;
+      const continueBtn = document.getElementById('btn-continue');
+      if (continueBtn) continueBtn.disabled = false;
+    }, 900);
     if (isCustomHandMode) {
       openCustomHandBuilder();
       return;
@@ -4642,10 +4738,12 @@ html_code = """<!DOCTYPE html>
         document.getElementById('victory-overlay').style.display = 'none';
         showLevelUpAnnouncement(
           profile.cifrasLevel,
-          `MAKE ??? · Nivel ${profile.cifrasLevel} (Ronda 1/${CIFRAS_ROUNDS_PER_LEVEL})`,
-          "🔢 ¡NIVEL SUPERADO EN MAKE ???!",
+          `${CIFRAS_ROUNDS_PER_LEVEL} nuevos retos disponibles.`,
+          "🎉 ¡NUEVO NIVEL!",
           `NIVEL ${profile.cifrasLevel}`
         );
+        const levelRank = document.getElementById('levelup-rank');
+        if (levelRank) levelRank.textContent = 'MAKE ???';
         startNewRound();
         return;
       } else {
@@ -4655,7 +4753,7 @@ html_code = """<!DOCTYPE html>
         return;
       }
     }
-    if (profile.mode === 'academy' && !surrendered) {
+    if (profile.mode === 'academy') {
       profile.academyIdx++;
       saveProgress();
       updateProfileHUD();
@@ -4712,6 +4810,7 @@ html_code = """<!DOCTYPE html>
   window.addEventListener('resize', checkResponsive);
 
   window.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.repeat) { e.preventDefault(); return; }
     if (e.key === 'Enter') {
       const levelUpOverlay = document.getElementById('levelup-overlay');
       const modeCompOverlay = document.getElementById('mode-completed-overlay');
@@ -4728,6 +4827,10 @@ html_code = """<!DOCTYPE html>
       }
       if ((roundCompleted || surrendered) && vicOverlay && vicOverlay.style.display === 'flex') {
         e.preventDefault();
+        e.stopPropagation();
+        if (document.activeElement && typeof document.activeElement.blur === 'function') {
+          document.activeElement.blur();
+        }
         document.getElementById('btn-continue').click();
         return;
       }
@@ -4743,8 +4846,14 @@ html_code = """<!DOCTYPE html>
       if (tiles[idx]) handleTileClick(tiles[idx].uid);
     }
     else if (e.key.toLowerCase() === 'h') requestHint();
-    else if (e.key.toLowerCase() === 's') surrenderRound(false);
-    else if (e.key.toLowerCase() === 'n') startNewRound();
+    else if (e.key.toLowerCase() === 's') {
+      if (!roundCompleted && !surrendered && !isAdvancingRound) surrenderRound(false);
+    }
+    else if (e.key.toLowerCase() === 'n') {
+      if (!roundCompleted && !surrendered && !isAdvancingRound) {
+        document.getElementById('btn-next').click();
+      }
+    }
   });
 
   renderSplashPhaseStrip();
@@ -4757,4 +4866,10 @@ html_code = """<!DOCTYPE html>
 </html>
 """
 
-components.html(html_code, height=820, scrolling=False)
+import urllib.parse
+
+data_url = "data:text/html;charset=utf-8," + urllib.parse.quote(html_code)
+if hasattr(st, "iframe"):
+    st.iframe(data_url, height=820)
+else:
+    components.html(html_code, height=820, scrolling=False)
