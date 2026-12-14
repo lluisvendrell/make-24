@@ -2220,9 +2220,41 @@ html_code = r"""<!DOCTYPE html>
     return surpriseTargetGameByLevel[lvl];
   }
 
+  const MEMORY_FALLBACK = { current: null };
+
+  function readPersistedRaw() {
+    try {
+      const ls = window.localStorage.getItem(STORAGE_KEY);
+      if (ls) return ls;
+    } catch (_) {}
+    try {
+      const ss = window.sessionStorage.getItem(STORAGE_KEY);
+      if (ss) return ss;
+    } catch (_) {}
+    try {
+      if (window.name && window.name.startsWith("MAKE24_SAVE:")) {
+        return window.name.slice("MAKE24_SAVE:".length);
+      }
+    } catch (_) {}
+    return MEMORY_FALLBACK.current;
+  }
+
+  function writePersistedRaw(serialized) {
+    MEMORY_FALLBACK.current = serialized;
+    try {
+      window.localStorage.setItem(STORAGE_KEY, serialized);
+    } catch (_) {}
+    try {
+      window.sessionStorage.setItem(STORAGE_KEY, serialized);
+    } catch (_) {}
+    try {
+      window.name = "MAKE24_SAVE:" + serialized;
+    } catch (_) {}
+  }
+
   function loadProgress() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = readPersistedRaw();
       if (!raw) return;
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object") {
@@ -2237,7 +2269,7 @@ html_code = r"""<!DOCTYPE html>
         profile.playerName = typeof parsed.playerName === 'string' ? parsed.playerName.slice(0, 18) : '';
         const validAvatars = ['🦊','🐼','🐱','🐶','🐸','🐯','🐰','🐻','🐧','🦉','🐢','🦁'];
         profile.avatar = validAvatars.includes(parsed.avatar) ? parsed.avatar : '🦊';
-        profile.profileCreated = parsed.profileCreated === true && !!profile.playerName.trim();
+        profile.profileCreated = Boolean(parsed.profileCreated) && !!profile.playerName.trim();
         if (["classic", "academy", "formula", "cifras", "variable"].includes(parsed.mode)) {
           profile.mode = parsed.mode;
         }
@@ -2250,7 +2282,7 @@ html_code = r"""<!DOCTYPE html>
 
   function saveProgress() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      const serialized = JSON.stringify({
         xp: profile.xp,
         level: profile.level,
         streak: profile.streak,
@@ -2264,7 +2296,8 @@ html_code = r"""<!DOCTYPE html>
         avatar: profile.avatar,
         profileCreated: profile.profileCreated,
         usedSignatures: Array.from(usedSignatures).slice(-120)
-      }));
+      });
+      writePersistedRaw(serialized);
     } catch (_) {}
   }
 
