@@ -1198,6 +1198,39 @@ html_code = r"""<!DOCTYPE html>
   }
   .formula-box.visible { display: flex; }
 
+  .variable-input-switch {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 5px;
+    border: 1px solid rgba(168,85,247,.55);
+    border-radius: 15px;
+    background: rgba(15,23,42,.92);
+    width: fit-content;
+    max-width: 100%;
+  }
+  .variable-input-switch.visible { display: flex; }
+  .variable-input-tab {
+    min-height: 38px;
+    padding: 7px 13px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: #aab8ca;
+    font-size: .82rem;
+    font-weight: 900;
+  }
+  .variable-input-tab.active {
+    color: #fff;
+    border-color: #c084fc;
+    background: linear-gradient(135deg,#9333ea,#a855f7);
+    box-shadow: 0 4px 14px rgba(168,85,247,.32);
+  }
+  @media(max-width:520px) {
+    .variable-input-tab { padding: 7px 10px; font-size: .75rem; }
+  }
+
   .formula-input-row {
     display: flex;
     align-items: center;
@@ -1721,7 +1754,7 @@ html_code = r"""<!DOCTYPE html>
           <span class="new-pill">EMPIEZA AQUÍ</span>
           <div class="icon">🎓</div>
           <div>
-            <h3>Academia Guiada</h3>
+            <h3>Academia Guiada 24</h3>
             <p>8 lecciones paso a paso desde pares directos hasta fracciones</p>
             <div class="mode-progress-badge" id="splash-academy-progress">Lección 1/8</div>
           </div>
@@ -1730,7 +1763,7 @@ html_code = r"""<!DOCTYPE html>
         <div class="mode-card" data-splash-mode="classic" role="button" tabindex="0">
           <div class="icon">🚀</div>
           <div>
-            <h3>Campaña Clásica</h3>
+            <h3>Campaña Clásica 24</h3>
             <p>Objetivo 24 con progresión de niveles y reto sorpresa de 20s</p>
           </div>
         </div>
@@ -1739,8 +1772,8 @@ html_code = r"""<!DOCTYPE html>
           <span class="new-pill">TECLADO</span>
           <div class="icon">⌨️</div>
           <div>
-            <h3>Expresión Directa</h3>
-            <p>Escribe la fórmula completa (ej. (6 + 6) × 2) y apaga cada ficha</p>
+            <h3>Expresión Directa 24</h3>
+            <p>Escribe la fórmula completa a mano<br>(ej. (4×2)×(2+1))</p>
           </div>
         </div>
       </div>
@@ -1748,11 +1781,11 @@ html_code = r"""<!DOCTYPE html>
       <!-- Fila inferior (3 tarjetas — Objetivo Variable, Mano Propia y MAKE ??? último) -->
       <div class="mode-row mode-row-bottom">
         <div class="mode-card mode-variable" data-splash-mode="variable" role="button" tabindex="0">
-          <span class="new-pill">NUEVO</span>
+          <span class="new-pill">MODO DUAL</span>
           <div class="icon">🎲</div>
           <div>
             <h3>Objetivo Variable</h3>
-            <p>Cada ronda cambia la meta numérica<br>(12, 16, 18, 20, 24, 30 o 36)</p>
+            <p>(12, 16, 18, 20, 24, 30 o 36)<br>Cada ronda cambia la meta numérica</p>
           </div>
         </div>
 
@@ -1769,7 +1802,7 @@ html_code = r"""<!DOCTYPE html>
           <div class="icon">🔢</div>
           <div>
             <h3>MAKE ???</h3>
-            <p>Objetivo 1-999 con 6 fichas (1-99). Usa las 6 y acércate al máximo</p>
+            <p>Meta 1-999 con 6 fichas (1-99)<br>¡Usa todas y acércate al máximo!</p>
             <div class="mode-progress-badge cifras-badge" id="splash-cifras-progress">Ronda 1 · Nivel 1</div>
           </div>
         </div>
@@ -1966,6 +1999,11 @@ html_code = r"""<!DOCTYPE html>
           <div class="academy-step-hint" id="academy-step-hint">
             👉 Paso sugerido: toca 6, luego × y luego 4
           </div>
+        </div>
+
+        <div class="variable-input-switch" id="variable-input-switch" role="group" aria-label="Forma de introducir operaciones">
+          <button type="button" class="variable-input-tab active" id="btn-variable-tiles" data-variable-input="tiles" aria-pressed="true">🧩 Clicar fichas</button>
+          <button type="button" class="variable-input-tab" id="btn-variable-direct" data-variable-input="direct" aria-pressed="false">⌨️ Expresión directa</button>
         </div>
 
         <div class="expr-preview" id="expr-preview">
@@ -2205,6 +2243,8 @@ html_code = r"""<!DOCTYPE html>
   };
   let usedSignatures = new Set();
   let isCustomHandMode = false;
+  let variableInputMode = 'tiles'; // 'tiles' o 'direct' dentro de Objetivo Variable
+  const isDirectEntryMode = () => profile.mode === 'formula' || (profile.mode === 'variable' && variableInputMode === 'direct');
   let customHandData = { hand: [3, 3, 8, 8], target: 24 };
 
   // Reto sorpresa relámpago en campaña clásica (20s)
@@ -3381,10 +3421,10 @@ html_code = r"""<!DOCTYPE html>
     const host=document.getElementById('pet-curriculum-progress'); if(!host) return;
     const cifraDone=Math.max(0,(profile.cifrasLevel-1)*CIFRAS_ROUNDS_PER_LEVEL+(profile.cifrasRound-1));
     const rows=[
-      {name:'🎓 Academia Guiada',value:profile.academyIdx,total:ACADEMY_LESSONS.length,detail:profile.academyIdx>=ACADEMY_LESSONS.length?'Recorrido completado':'En curso: '+Math.min(profile.academyIdx+1,ACADEMY_LESSONS.length)+' de '+ACADEMY_LESSONS.length,extra:profile.academyIdx>=ACADEMY_LESSONS.length?'¡Completada!':'Siguiente lección'},
-      {name:'🚀 Campaña clásica',value:Math.max(0,profile.level-1),total:20,detail:`Nivel actual ${profile.level} · progresión continua`,extra:'Campaña infinita'},
+      {name:'🎓 Academia Guiada 24',value:profile.academyIdx,total:ACADEMY_LESSONS.length,detail:profile.academyIdx>=ACADEMY_LESSONS.length?'Recorrido completado':'En curso: '+Math.min(profile.academyIdx+1,ACADEMY_LESSONS.length)+' de '+ACADEMY_LESSONS.length,extra:profile.academyIdx>=ACADEMY_LESSONS.length?'¡Completada!':'Siguiente lección'},
+      {name:'🚀 Campaña clásica 24',value:Math.max(0,profile.level-1),total:20,detail:`Nivel actual ${profile.level} · progresión continua`,extra:'Campaña infinita'},
       {name:'🔢 MAKE ???',value:cifraDone,total:Math.max(CIFRAS_ROUNDS_PER_LEVEL*5,profile.cifrasLevel*CIFRAS_ROUNDS_PER_LEVEL),detail:`Nivel ${profile.cifrasLevel} · ronda ${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`,extra:'Retos de cifras'},
-      {name:'⌨️ Expresión directa',value:profile.mode==='formula'?1:0,total:1,detail:profile.mode==='formula'?'Modo practicado':'Disponible para practicar',extra:'Taller simbólico'},
+      {name:'⌨️ Expresión directa 24',value:profile.mode==='formula'?1:0,total:1,detail:profile.mode==='formula'?'Modo practicado':'Disponible para practicar',extra:'Taller simbólico'},
       {name:'🎲 Objetivo variable',value:profile.mode==='variable'?1:0,total:1,detail:profile.mode==='variable'?'Modo practicado':'Disponible para practicar',extra:'Objetivo variable'}
     ];
     host.innerHTML=rows.map(r=>{const pct=Math.max(0,Math.min(100,(r.value/Math.max(1,r.total))*100));const shown=r.total===1?(r.value?'Practicado':'—'):`${Math.min(r.value,r.total)}/${r.total}`;return `<div class="pet-course-row"><div class="pet-course-top"><span class="pet-course-name">${r.name}</span><span class="pet-course-value">${shown}</span></div><div class="pet-course-bar"><span style="width:${pct}%"></span></div><div class="pet-course-note"><span>${r.detail}</span><strong>${r.extra}</strong></div></div>`;}).join('');
@@ -3682,7 +3722,7 @@ html_code = r"""<!DOCTYPE html>
     document.querySelectorAll('.levelup-inline-note').forEach(el => el.remove());
     document.getElementById('btn-undo').disabled = true;
 
-    if (profile.mode === 'formula') {
+    if (isDirectEntryMode()) {
       setStatus(`Escribe la expresión con las 4 fichas para obtener ${currentTarget}`);
     } else if (profile.mode === 'cifras') {
       setStatus(`Usa las 6 fichas para acercarte lo máximo posible a ${currentTarget}`);
@@ -3693,14 +3733,14 @@ html_code = r"""<!DOCTYPE html>
     updateProfileHUD();
     renderAll();
 
-    if (profile.mode === 'formula' && !isSplashOpen()) {
+    if (isDirectEntryMode() && !isSplashOpen()) {
       setTimeout(() => fInput.focus(), 60);
     }
     if (isFreshRound && !isSplashOpen()) startRoundTimer();
   }
 
   function evaluateDeadEndState() {
-    if (roundCompleted || surrendered || tiles.length <= 1 || profile.mode === 'formula' || profile.mode === 'cifras') {
+    if (roundCompleted || surrendered || tiles.length <= 1 || isDirectEntryMode() || profile.mode === 'cifras') {
       isDeadEnd = false;
       return;
     }
@@ -3708,7 +3748,7 @@ html_code = r"""<!DOCTYPE html>
   }
 
   function undoStep() {
-    if (history.length === 0 || roundCompleted || surrendered || profile.mode === 'formula') return;
+    if (history.length === 0 || roundCompleted || surrendered || isDirectEntryMode()) return;
     clearHint();
     const last = history.pop();
     tiles = last.snapshot.map(t => ({ ...t }));
@@ -3752,7 +3792,7 @@ html_code = r"""<!DOCTYPE html>
 
     const plans = findBestPlans(tiles, currentTarget, {}, 8);
 
-    if (profile.mode === 'formula') {
+    if (isDirectEntryMode()) {
       const totalPoints = totalProgressXP();
       if (!activeHint) {
         if (totalPoints < HINT_COST) {
@@ -4017,7 +4057,7 @@ html_code = r"""<!DOCTYPE html>
   }
 
   function submitFormulaExpression() {
-    if (profile.mode !== 'formula' || roundCompleted || surrendered) return;
+    if (!isDirectEntryMode() || roundCompleted || surrendered) return;
     const fInput = document.getElementById('formula-input');
     const analysis = analyzeFormulaText(fInput.value, initialHand);
 
@@ -4108,7 +4148,7 @@ html_code = r"""<!DOCTYPE html>
   }
 
   function insertFormulaToken(tok) {
-    if (profile.mode !== 'formula' || roundCompleted || surrendered) return;
+    if (!isDirectEntryMode() || roundCompleted || surrendered) return;
     const fInput = document.getElementById('formula-input');
     const start = fInput.selectionStart ?? fInput.value.length;
     const end = fInput.selectionEnd ?? fInput.value.length;
@@ -4326,7 +4366,7 @@ html_code = r"""<!DOCTYPE html>
   }
 
   function handleTileClick(uid) {
-    if (roundCompleted || surrendered || profile.mode === 'formula') return;
+    if (roundCompleted || surrendered || isDirectEntryMode()) return;
     if (firstUid === uid) {
       firstUid = null;
       selectedOp = null;
@@ -4350,7 +4390,7 @@ html_code = r"""<!DOCTYPE html>
   }
 
   function handleOperatorClick(op) {
-    if (roundCompleted || surrendered || firstUid === null || profile.mode === 'formula') return;
+    if (roundCompleted || surrendered || firstUid === null || isDirectEntryMode()) return;
     selectedOp = (selectedOp === op) ? null : op;
     const t = tiles.find(x => x.uid === firstUid);
     const opSym = { '+': '+', '-': '−', '*': '×', '/': '÷' }[op];
@@ -4389,7 +4429,7 @@ html_code = r"""<!DOCTYPE html>
     const slotOp = document.getElementById('slot-op');
     const slotB = document.getElementById('slot-b');
 
-    if (profile.mode === 'formula') {
+    if (isDirectEntryMode()) {
       slotA.className = 'expr-slot filled-num';
       slotA.textContent = `Fichas: ${initialHand.join(' · ')}`;
       slotOp.style.color = '#fbbf24';
@@ -4428,13 +4468,19 @@ html_code = r"""<!DOCTYPE html>
   }
 
   function renderAll() {
-    const isFormula = profile.mode === 'formula';
+    const isFormula = isDirectEntryMode();
+    const isVariable = profile.mode === 'variable';
     const isCifras = profile.mode === 'cifras';
     const fInput = document.getElementById('formula-input');
     const formulaAnalysis = isFormula ? analyzeFormulaText(fInput.value, initialHand) : null;
 
     document.getElementById('formula-box').classList.toggle('visible', isFormula);
     document.getElementById('ops-strip').style.display = isFormula ? 'none' : 'flex';
+    document.getElementById('variable-input-switch').classList.toggle('visible', isVariable);
+    document.getElementById('btn-variable-tiles').classList.toggle('active', variableInputMode === 'tiles');
+    document.getElementById('btn-variable-direct').classList.toggle('active', variableInputMode === 'direct');
+    document.getElementById('btn-variable-tiles').setAttribute('aria-pressed', String(variableInputMode === 'tiles'));
+    document.getElementById('btn-variable-direct').setAttribute('aria-pressed', String(variableInputMode === 'direct'));
 
     const surrenderBtn = document.getElementById('btn-surrender');
     const cifrasSubmitBtn = document.getElementById('btn-cifras-submit');
@@ -4610,6 +4656,7 @@ html_code = r"""<!DOCTYPE html>
       return;
     }
     const modeChanged = profile.mode !== chosenMode || isCustomHandMode;
+    if (chosenMode === 'variable' && profile.mode !== 'variable') variableInputMode = 'tiles';
     isCustomHandMode = false;
     profile.mode = chosenMode;
     if (modeChanged) {
@@ -4696,6 +4743,29 @@ html_code = r"""<!DOCTYPE html>
     sfx.merge();
     startNewRound();
     showToast('🛠️ Mano propia cargada. ¡A por el reto!');
+  });
+
+  function setVariableInputMode(nextMode) {
+    if (profile.mode !== 'variable' || !['tiles', 'direct'].includes(nextMode)) return;
+    if (variableInputMode === nextMode) return;
+    variableInputMode = nextMode;
+    firstUid = null;
+    selectedOp = null;
+    activeHint = null;
+    clearHint();
+    if (nextMode === 'direct') {
+      setStatus(`Escribe la expresión con las 4 fichas para obtener ${currentTarget}`);
+    } else {
+      setStatus('1º Toca una ficha · Atajos: + − * / y teclas 1-4');
+    }
+    renderAll();
+    if (nextMode === 'direct') {
+      const input = document.getElementById('formula-input');
+      setTimeout(() => input.focus(), 40);
+    }
+  }
+  document.querySelectorAll('[data-variable-input]').forEach(btn => {
+    btn.addEventListener('click', () => setVariableInputMode(btn.dataset.variableInput));
   });
 
   document.querySelectorAll('[data-splash-mode]').forEach(card => {
