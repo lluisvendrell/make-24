@@ -1078,6 +1078,16 @@ html_code = r"""<!DOCTYPE html>
     transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, outline 0.14s ease, opacity 0.16s ease;
   }
 
+  button.num-tile { padding: 0; }
+  button.tile-merged:hover:not(:disabled) { color: #1e1b04; }
+  button:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+  .victory-modal { max-height: 100%; overflow-y: auto; }
+  .victory-strategy { display: none; text-align: left; font-size: 0.86rem; line-height: 1.45; color: #e0f2fe; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.4); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .review-list { max-height: 50dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .review-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #334155; border-radius: 12px; }
+  .review-info { flex: 1; font-family: 'JetBrains Mono', monospace; font-weight: 800; }
+  .review-info small { display: block; color: #94a3b8; font-weight: 600; }
+
   .num-tile::after {
     content: "";
     position: absolute;
@@ -1736,7 +1746,7 @@ html_code = r"""<!DOCTYPE html>
   <div id="splash-screen" role="dialog" aria-modal="true" aria-labelledby="splash-title-el">
     <div class="app-logo-badge">24</div>
     <h1 class="app-title" id="splash-title-el">Make 24</h1>
-    <p class="app-subtitle">Combina todas las fichas númericas con las operaciones (+, −, ×, ÷) para conseguir 24 o otro objetivo</p>
+    <p class="app-subtitle">Combina todas las fichas numéricas con las operaciones (+, −, ×, ÷) para conseguir 24 o otro objetivo</p>
 
 
     <section class="splash-profile-panel" aria-label="Mi perfil de jugador">
@@ -1746,6 +1756,8 @@ html_code = r"""<!DOCTYPE html>
       </div>
       <button type="button" class="splash-profile-edit" id="btn-splash-edit-profile">👤 Mi perfil</button>
     </section>
+
+    <button type="button" id="btn-open-review" style="margin-bottom:14px;">📌 Para repasar (0)</button>
 
     <div class="mode-cards-layout" id="splash-mode-cards">
       <!-- Fila superior (3 tarjetas — Progresión principal) -->
@@ -1790,10 +1802,11 @@ html_code = r"""<!DOCTYPE html>
         </div>
 
         <div class="mode-card" data-splash-mode="custom" role="button" tabindex="0">
+          <span class="new-pill">SIN PUNTOS</span>
           <div class="icon">🛠️</div>
           <div>
             <h3>Crear Mano Propia</h3>
-            <p>Elige 4 números y una meta personalizada verificada al instante</p>
+            <p>Elige 4 números y una meta verificada al instante</p>
           </div>
         </div>
 
@@ -1840,6 +1853,17 @@ html_code = r"""<!DOCTYPE html>
         <button class="btn-continue" id="btn-restart-academy">🔄 Reiniciar Academia desde la lección 1</button>
         <button class="btn-secondary-modal" id="btn-back-lobby-completed">🏠 Volver al menú principal</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Para repasar -->
+  <div class="custom-modal" id="review-modal" role="dialog" aria-modal="true" aria-label="Para repasar">
+    <div class="custom-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:1.15rem;">📌 Para repasar</h3>
+        <button type="button" id="btn-close-review">✕</button>
+      </div>
+      <div class="review-list" id="review-list"></div>
     </div>
   </div>
 
@@ -1978,7 +2002,7 @@ html_code = r"""<!DOCTYPE html>
         <span class="hand-pill" id="academy-progress-pill" style="display:none; color:#6ee7b7; border-color:rgba(52,211,153,0.45); background:rgba(16,185,129,0.14);">Lección 1/8</span>
       </div>
 
-      <div class="status-pill" id="status-pill">1º Toca una ficha · Atajos: + − * / y 1-4</div>
+      <div class="status-pill" id="status-pill">1º Elige una ficha · Teclado: su número y + − * /</div>
       <div class="floating-toast" id="floating-toast">Mensaje</div>
 
       <div class="play-cluster" id="play-cluster">
@@ -2063,6 +2087,7 @@ html_code = r"""<!DOCTYPE html>
           <div class="stars-row" id="victory-icon">⭐⭐⭐</div>
           <div class="victory-title" id="victory-title">¡Objetivo Alcanzado!</div>
           <div class="victory-sol" id="victory-sol">(6 × 4) × 1 × 1 = 24</div>
+          <div class="victory-strategy" id="victory-strategy"></div>
           <div class="victory-expr" id="victory-expr">Mano inicial: 6 · 4 · 1 · 1</div>
           <div class="victory-stats">
             <div><span id="vic-stat1-lbl">Tiempo:</span><br><strong id="vic-steps">12s</strong></div>
@@ -2130,10 +2155,11 @@ html_code = r"""<!DOCTYPE html>
     },
     {
       title: "3. Restar para ajustar",
-      tip: "5 × 5 da 25, muy cerca de 24. Resta 1 para llegar exacto a 24.",
+      tip: "5 × 5 da 25, muy cerca de 24. Construye un 1 con 2 − 1 y réstalo.",
       target: 24,
       hand: [5, 5, 2, 1],
-      steps: ["5 × 5 = 25", "25 − 1 = 24", "24 ÷ 1 = 24"]
+      steps: ["2 − 1 = 1", "5 × 5 = 25", "25 − 1 = 24"],
+      formula: "5 × 5 − (2 − 1)"
     },
     {
       title: "4. Dos bloques independientes",
@@ -2153,8 +2179,9 @@ html_code = r"""<!DOCTYPE html>
       title: "6. Globos negativos (−)",
       tip: "Las fichas rojas son globos negativos. Restar un globo negativo suma: 20 − (−4) = 24.",
       target: 24,
-      hand: [5, 4, 2, 2],
-      steps: ["4 − 6 = -2", "5 × 4 = 20", "20 − (-4) = 24"]
+      hand: [5, 4, 2, 6],
+      steps: ["2 − 6 = -4", "5 × 4 = 20", "20 − (-4) = 24"],
+      formula: "5 × 4 − (2 − 6)"
     },
     {
       title: "7. Fracción intermedia",
@@ -2221,7 +2248,7 @@ html_code = r"""<!DOCTYPE html>
       desc: "Fracciones intermedias clásicas (3,3,8,8 · 1,3,4,6)",
       curated: [
         [1, 3, 4, 6], [3, 3, 8, 8], [1, 5, 5, 5],
-        [2, 5, 5, 10], [4, 4, 7, 7], [2, 7, 7, 10]
+        [1, 4, 5, 6], [4, 4, 7, 7], [1, 6, 6, 8]
       ],
       requireIntSteps: false, maxIntermediate: 200, avoidNegative: false, allowDivision: true
     }
@@ -2239,7 +2266,8 @@ html_code = r"""<!DOCTYPE html>
     cifrasBestScore: 0,
     playerName: "",
     avatar: "🦊",
-    profileCreated: false
+    profileCreated: false,
+    review: []
   };
   let usedSignatures = new Set();
   let isCustomHandMode = false;
@@ -2359,6 +2387,10 @@ html_code = r"""<!DOCTYPE html>
         if (["classic", "academy", "formula", "cifras", "variable"].includes(parsed.mode)) {
           profile.mode = parsed.mode;
         }
+        if (Array.isArray(parsed.review)) {
+          profile.review = parsed.review.filter(x => x && Array.isArray(x.hand) && x.hand.length === 4 &&
+            x.hand.every(n => Number.isInteger(n) && n >= 1 && n <= 9) && Number.isFinite(x.target)).slice(0, 20);
+        }
         if (Array.isArray(parsed.usedSignatures)) {
           usedSignatures = new Set(parsed.usedSignatures.slice(-120));
         }
@@ -2381,6 +2413,7 @@ html_code = r"""<!DOCTYPE html>
         playerName: profile.playerName,
         avatar: profile.avatar,
         profileCreated: profile.profileCreated,
+        review: profile.review,
         usedSignatures: Array.from(usedSignatures).slice(-120)
       });
       writePersistedRaw(serialized);
@@ -3056,6 +3089,10 @@ html_code = r"""<!DOCTYPE html>
   let history = [];
   let roundCompleted = false;
   let surrendered = false;
+  let isPracticeRetry = false; // repetir una mano no vuelve a puntuar
+  let pendingAdvance = null;   // 'academy' o 'cifras': reto terminado sin avanzar
+  let modeBeforeCustom = null; // para no perder la racha al volver de Mano Propia
+  let revealedLesson = -1;     // lección cuya solución se ha mostrado: no puntúa
   let isDeadEnd = false;
   let lastSpawnedUid = null;
   let activeHint = null;
@@ -3136,7 +3173,28 @@ html_code = r"""<!DOCTYPE html>
     hideFinalCountdown();
   }
 
+  let pausedAt = null;
+  const isProfileOpen = () => ['pet-profile-modal', 'profile-modal']
+    .some(id => document.getElementById(id).classList.contains('show'));
+
+  function syncTimerPause() {
+    if (isProfileOpen()) {
+      if (pausedAt === null) {
+        pausedAt = Date.now();
+        stopSurpriseRushMusic();
+      }
+    } else if (pausedAt !== null) {
+      roundStartTime += Date.now() - pausedAt;
+      pausedAt = null;
+      if (isSurpriseChallenge && timerInterval) startSurpriseRushMusic();
+    }
+  }
+  const pauseObserver = new MutationObserver(syncTimerPause);
+  ['pet-profile-modal', 'profile-modal'].forEach(id =>
+    pauseObserver.observe(document.getElementById(id), { attributes: true, attributeFilter: ['class'] }));
+
   function updateTimerHUD() {
+    if (pausedAt !== null) return;
     const pill = document.getElementById('timer-pill');
     const val = document.getElementById('timer-val');
     const cdOverlay = document.getElementById('final-countdown-overlay');
@@ -3205,6 +3263,7 @@ html_code = r"""<!DOCTYPE html>
 
   function startRoundTimer() {
     stopRoundTimer();
+    pausedAt = null;
     roundStartTime = Date.now();
     if (isUntimedLearningMode()) {
       stopSurpriseRushMusic();
@@ -3266,7 +3325,11 @@ html_code = r"""<!DOCTYPE html>
 
     const plans = findBestPlans(tiles, currentTarget, {}, 1);
     const stepHintEl = document.getElementById('academy-step-hint');
-    if (plans.length > 0 && plans[0].length > 0 && !roundCompleted) {
+    const plain = t => t.replace(/[()\s]/g, '');
+    const onPath = history.every((h, i) => lesson.steps[i] && plain(h.desc) === plain(lesson.steps[i]));
+    if (!roundCompleted && onPath && lesson.steps[history.length]) {
+      stepHintEl.textContent = `👉 Paso sugerido: ${lesson.steps[history.length]}`;
+    } else if (plans.length > 0 && plans[0].length > 0 && !roundCompleted) {
       const next = plans[0][0];
       stepHintEl.textContent = `👉 Paso sugerido: toca ${next.labelA}, luego ${next.sym} y luego ${next.labelB} (= ${next.resLabel})`;
     } else if (roundCompleted) {
@@ -3385,6 +3448,7 @@ html_code = r"""<!DOCTYPE html>
     document.getElementById('target-value-el').textContent = String(currentTarget);
     document.getElementById('target-hand-pill').textContent = initialHand.join(' · ');
     updateSplashProgressBadges();
+    updateReviewButton();
     updateTimerHUD();
   }
 
@@ -3446,7 +3510,7 @@ html_code = r"""<!DOCTYPE html>
     const evo=document.getElementById('pet-evolution-detail');
     if(evo){const auraDots=Object.entries(PET_AURA_COLORS).map(([lvl,c])=>`<span title="Nivel ${lvl}: ${c.name}" style="display:inline-block;width:12px;height:12px;border-radius:50%;margin:2px;background:${c.color};border:1px solid #ffffff88;${Number(lvl)===Math.min(5,profile.level)?'outline:2px solid white;outline-offset:2px;':''}"></span>`).join('');evo.innerHTML=`<strong>✨ Aura ${aura.name}</strong><br><span style="display:block;margin:5px 0">${auraDots}</span>${crown?'Has conseguido las 5 auras y la corona de maestro.':'Hay 5 auras, una por nivel. Al alcanzar el nivel 5 consigues también la corona de maestro.'}`;}
     const masterInfo=document.getElementById('pet-master-info');
-    if(masterInfo){masterInfo.classList.toggle('is-unlocked',crown);masterInfo.innerHTML=crown?'👑 <strong>¡Corona de maestro conseguida!</strong><br>Has alcanzado el <strong>nivel 5</strong>. Has alcanzado el nivel 5: has conseguido la quinta aura y la corona de maestro.':'👑 <strong>Corona de maestro</strong><br>Se desbloquea al alcanzar el <strong>nivel 5</strong>. Ahora estás en el nivel <strong>'+profile.level+'</strong>. ¡Te quedan '+Math.max(0,5-profile.level)+' niveles para conseguirla!';}
+    if(masterInfo){masterInfo.classList.toggle('is-unlocked',crown);masterInfo.innerHTML=crown?'👑 <strong>¡Corona de maestro conseguida!</strong><br>Has alcanzado el <strong>nivel 5</strong>: has conseguido la quinta aura y la corona de maestro.':'👑 <strong>Corona de maestro</strong><br>Se desbloquea al alcanzar el <strong>nivel 5</strong>. Ahora estás en el nivel <strong>'+profile.level+'</strong>. ¡Te quedan '+Math.max(0,5-profile.level)+' niveles para conseguirla!';}
     const xp=document.getElementById('pet-stat-xp'),solved=document.getElementById('pet-stat-solved'),streak=document.getElementById('pet-stat-streak');
     if(xp)xp.textContent=String(profile.xp);if(solved)solved.textContent=String(profile.solvedCount);if(streak)streak.textContent=String(profile.streak);
     renderPetCurriculumProgress();updatePlayerProfileDisplay();updateSplashProfilePanel();
@@ -3571,7 +3635,7 @@ html_code = r"""<!DOCTYPE html>
     }
     if (profile.level > 1) {
       profile.level--;
-      profile.xp = Math.max(0, pointsForNextLevel(profile.level - 1) + profile.xp - pts);
+      profile.xp = Math.max(0, pointsForNextLevel(profile.level) + profile.xp - pts);
       saveProgress();
       updateProfileHUD();
       return true;
@@ -3592,9 +3656,11 @@ html_code = r"""<!DOCTYPE html>
       cifrasBestScore: 0,
       playerName: profile.playerName,
       avatar: profile.avatar,
-      profileCreated: profile.profileCreated
+      profileCreated: profile.profileCreated,
+      review: []
     };
     usedSignatures.clear();
+    revealedLesson = -1;
     isSurpriseChallenge = false;
     stopSurpriseRushMusic();
     document.body.classList.remove('surprise-theme');
@@ -3609,6 +3675,8 @@ html_code = r"""<!DOCTYPE html>
 
   function startNewRound() {
     roundTransitionId++;
+    isPracticeRetry = false;
+    pendingAdvance = null;
     timeoutHandledForRound = -1;
     pendingLevelUp = null;
     roundCompleted = true;
@@ -3628,6 +3696,7 @@ html_code = r"""<!DOCTYPE html>
     stopSurpriseRushMusic();
 
     if (isCustomHandMode) {
+      isPracticeRetry = true; // Mano Propia es solo práctica: no puntúa
       currentTarget = customHandData.target;
       initialHand = [...customHandData.hand];
       const plans = findBestPlans(
@@ -3652,10 +3721,11 @@ html_code = r"""<!DOCTYPE html>
         return;
       }
       const lesson = ACADEMY_LESSONS[profile.academyIdx] || ACADEMY_LESSONS[0];
+      isPracticeRetry = revealedLesson === profile.academyIdx;
       currentTarget = lesson.target;
       initialHand = [...lesson.hand];
       solutionSteps = [...lesson.steps];
-      canonicalFormula = lesson.steps[lesson.steps.length - 1].split('=')[0].trim();
+      canonicalFormula = lesson.formula || lesson.steps[lesson.steps.length - 1].split('=')[0].trim();
       resetCurrentHand(true);
       return;
     }
@@ -3717,6 +3787,7 @@ html_code = r"""<!DOCTYPE html>
     fInput.className = 'formula-input';
 
     document.getElementById('victory-overlay').style.display = 'none';
+    document.getElementById('victory-strategy').style.display = 'none';
     const retryResetBtn = document.getElementById('btn-retry-hand');
     if (retryResetBtn) retryResetBtn.style.display = 'none';
     document.querySelectorAll('.levelup-inline-note').forEach(el => el.remove());
@@ -3727,7 +3798,7 @@ html_code = r"""<!DOCTYPE html>
     } else if (profile.mode === 'cifras') {
       setStatus(`Usa las 6 fichas para acercarte lo máximo posible a ${currentTarget}`);
     } else {
-      setStatus("1º Toca una ficha · Atajos: + − * / y teclas 1-4");
+      setStatus("1º Elige una ficha · Teclado: su número y + − * /");
     }
 
     updateProfileHUD();
@@ -3764,16 +3835,17 @@ html_code = r"""<!DOCTYPE html>
 
   function requestHint() {
     if (roundCompleted || surrendered || tiles.length <= 1) return;
+    const hintCost = isCustomHandMode ? 0 : HINT_COST; // gratis en Mano Propia
 
     if (profile.mode === 'cifras') {
       const totalPoints = totalProgressXP();
       if (!activeHint) {
-        if (totalPoints < HINT_COST) {
+        if (totalPoints < hintCost) {
           sfx.error();
           showToast(`⚠️ Necesitas al menos ${HINT_COST} puntos para pedir una pista`, 'penalty', 2600);
           return;
         }
-        spendXP(HINT_COST);
+        spendXP(hintCost);
         showToast("💡 Pista activada", 'penalty', 2000);
       }
       const bestPlan = findClosestCifrasPlan(tiles, currentTarget);
@@ -3795,12 +3867,12 @@ html_code = r"""<!DOCTYPE html>
     if (isDirectEntryMode()) {
       const totalPoints = totalProgressXP();
       if (!activeHint) {
-        if (totalPoints < HINT_COST) {
+        if (totalPoints < hintCost) {
           sfx.error();
           showToast(`⚠️ Necesitas al menos ${HINT_COST} puntos para pedir una pista`, 'penalty', 2600);
           return;
         }
-        spendXP(HINT_COST);
+        spendXP(hintCost);
         showToast("💡 Pista activada", 'penalty', 2000);
       }
       const hb = document.getElementById('hint-banner');
@@ -3829,13 +3901,13 @@ html_code = r"""<!DOCTYPE html>
     }
 
     const totalPoints = totalProgressXP();
-    if (totalPoints < HINT_COST) {
+    if (totalPoints < hintCost) {
       sfx.error();
       showToast(`⚠️ Necesitas al menos ${HINT_COST} puntos para pedir una pista`, 'penalty', 2600);
       return;
     }
 
-    spendXP(HINT_COST);
+    spendXP(hintCost);
     showToast("💡 Pista activada", 'penalty', 2000);
 
     const hb = document.getElementById('hint-banner');
@@ -3898,7 +3970,9 @@ html_code = r"""<!DOCTYPE html>
       currentTarget
     );
 
-    if (earned > 0) {
+    if (isPracticeRetry) {
+      earned = 0;
+    } else if (earned > 0) {
       profile.streak++;
       profile.solvedCount++;
       addXP(earned);
@@ -3967,37 +4041,81 @@ html_code = r"""<!DOCTYPE html>
     document.getElementById('vic-stat1-lbl').textContent = 'Distancia:';
     document.getElementById('vic-steps').textContent = usedAllSix ? String(diff) : 'Incompleto';
     document.getElementById('vic-stat2-lbl').textContent = 'Puntuación:';
-    document.getElementById('vic-xp').textContent = isExact ? `+${earned} pts (+50)` : `+${earned} pts`;
+    document.getElementById('vic-xp').textContent = isPracticeRetry ? '0 pts (práctica)' : (isExact ? `+${earned} pts (+50)` : `+${earned} pts`);
     document.getElementById('vic-stat3-lbl').textContent = 'Ronda:';
     document.getElementById('vic-streak').textContent = `${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`;
 
-    const isLastRound = profile.cifrasRound >= CIFRAS_ROUNDS_PER_LEVEL;
-    if (isLastRound) {
-      profile.cifrasLevel++;
-      profile.cifrasRound = 1;
-      saveProgress();
-      updateProfileHUD();
-      renderAll();
-      setTimeout(() => {
-        showLevelUpAnnouncement(
-          profile.cifrasLevel,
-          `${CIFRAS_ROUNDS_PER_LEVEL} nuevos retos disponibles.`,
-          "🎉 ¡NUEVO NIVEL!",
-          `NIVEL ${profile.cifrasLevel}`
-        );
-        const levelRank = document.getElementById('levelup-rank');
-        if (levelRank) levelRank.textContent = 'MAKE ???';
-      }, 240);
-      return;
-    }
-
-    document.getElementById('btn-continue').textContent =
-      `Siguiente Ronda (${profile.cifrasRound + 1}/${CIFRAS_ROUNDS_PER_LEVEL}) ➔`;
+    pendingAdvance = 'cifras';
+    document.getElementById('btn-continue').textContent = profile.cifrasRound >= CIFRAS_ROUNDS_PER_LEVEL
+      ? 'Completar nivel ➔'
+      : `Siguiente Ronda (${profile.cifrasRound + 1}/${CIFRAS_ROUNDS_PER_LEVEL}) ➔`;
     const retryCifrasBtn = document.getElementById('btn-retry-hand');
     if (retryCifrasBtn) retryCifrasBtn.style.display = isExact ? 'none' : 'flex';
 
     renderAll();
     showVictoryOverlayWhenReady(240);
+  }
+
+  function updateReviewButton() {
+    document.getElementById('btn-open-review').textContent = `📌 Para repasar (${profile.review.length})`;
+  }
+
+  function addToReview(byTimeout) {
+    const key = x => `${[...x.hand].sort().join(',')}>${x.target}`;
+    const item = { hand: initialHand.map(Number), target: currentTarget, reason: byTimeout ? 'Se agotó el tiempo' : 'Pidió la solución' };
+    profile.review = [item, ...profile.review.filter(x => key(x) !== key(item))].slice(0, 20);
+  }
+
+  function renderReview() {
+    const list = document.getElementById('review-list');
+    list.innerHTML = '';
+    if (!profile.review.length) list.textContent = 'Todavía no hay manos para repasar.';
+    profile.review.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'review-row';
+      row.innerHTML = `<div class="review-info">${item.hand.join(' · ')} → ${item.target}<small></small></div><button type="button" class="btn-primary">Practicar</button><button type="button">Quitar</button>`;
+      row.querySelector('small').textContent = item.reason || '';
+      const [play, remove] = row.querySelectorAll('button');
+      play.addEventListener('click', () => {
+        document.getElementById('review-modal').style.display = 'none';
+        loadCustomHand([...item.hand], item.target);
+      });
+      remove.addEventListener('click', () => {
+        profile.review.splice(idx, 1);
+        saveProgress();
+        updateReviewButton();
+        renderReview();
+      });
+      list.appendChild(row);
+    });
+  }
+
+  // Explica la idea de la solución a partir de sus pasos ("a op b = r")
+  function describeStrategy(steps, target) {
+    const parsed = steps.map(t => t.replace(/[()]/g, '').match(/^(\S+) ([+−×÷]) (\S+) = (\S+)$/)).filter(Boolean)
+      .map(m => ({ a: m[1], op: m[2], b: m[3], res: m[4] }));
+    const goal = String(target);
+    let k = parsed.length - 1;
+    while (k >= 0 && !(parsed[k].res === goal && parsed[k].a !== goal && parsed[k].b !== goal)) k--;
+    if (k < 0) return '';
+    const { a, op, b } = parsed[k];
+    let text = {
+      '×': `Busca dos factores de ${goal}: ${a} y ${b}.`,
+      '+': `Busca dos sumandos que den ${goal}: ${a} y ${b}.`,
+      '−': `Pásate de ${goal} y resta: ${a} − ${b}.`,
+      '÷': `Busca una división que dé ${goal}: ${a} ÷ ${b}.`
+    }[op];
+    const earlier = parsed.slice(0, k);
+    [a, b].forEach(v => {
+      const i = earlier.findIndex(p => p.res === v);
+      if (i >= 0) {
+        const p = earlier.splice(i, 1)[0];
+        text += ` El ${v} sale de ${p.a} ${p.op} ${p.b}.`;
+      }
+    });
+    if (op === '÷' && b.includes('/')) text += ' Dividir entre una fracción menor que 1 hace crecer el número.';
+    if (k < parsed.length - 1) text += ' Después usa las fichas que sobran sin cambiar el resultado.';
+    return text;
   }
 
   function surrenderRound(byTimeout = false) {
@@ -4013,7 +4131,10 @@ html_code = r"""<!DOCTYPE html>
     surrendered = true;
     roundCompleted = true;
     isDeadEnd = false;
-    profile.streak = 0;
+    if (!isCustomHandMode) {
+      profile.streak = 0;
+      addToReview(byTimeout);
+    }
     saveProgress();
     firstUid = null;
     selectedOp = null;
@@ -4038,6 +4159,10 @@ html_code = r"""<!DOCTYPE html>
     // el reto. Los pasos detallados ya están disponibles en el cuaderno lateral.
     const finalExpression = canonicalFormula || initialHand.join(' + ');
     solEl.textContent = `${finalExpression} = ${currentTarget}`;
+    const strategyEl = document.getElementById('victory-strategy');
+    const strategy = describeStrategy(solutionSteps, currentTarget);
+    strategyEl.textContent = strategy ? `🧠 Estrategia: ${strategy}` : '';
+    strategyEl.style.display = strategy ? 'block' : 'none';
     document.getElementById('victory-expr').textContent = `Mano inicial: ${initialHand.join(' · ')} → Objetivo ${currentTarget}`;
     document.getElementById('vic-stat1-lbl').textContent = 'Pasos:';
     document.getElementById('vic-steps').textContent = String(solutionSteps.length);
@@ -4045,13 +4170,13 @@ html_code = r"""<!DOCTYPE html>
     document.getElementById('vic-xp').textContent = '0 pts';
     document.getElementById('vic-stat3-lbl').textContent = 'Racha:';
     document.getElementById('vic-streak').textContent = '0';
-    const isLastAcademyLesson = profile.mode === 'academy' && profile.academyIdx >= ACADEMY_LESSONS.length - 1;
     document.getElementById('btn-continue').textContent = profile.mode === 'academy'
-      ? (isLastAcademyLesson ? 'Finalizar Academia ➔' : 'Siguiente Lección ➔')
+      ? 'Repetir lección ➔'
       : 'Siguiente Reto ➔';
     const retrySurrBtn = document.getElementById('btn-retry-hand');
-    if (retrySurrBtn) retrySurrBtn.style.display = 'flex';
+    if (retrySurrBtn) retrySurrBtn.style.display = profile.mode === 'academy' ? 'none' : 'flex';
 
+    if (profile.mode === 'academy') revealedLesson = profile.academyIdx;
     setNotebookOpen(false);
     showVictoryOverlayWhenReady(260);
   }
@@ -4099,8 +4224,11 @@ html_code = r"""<!DOCTYPE html>
 
     roundCompleted = true;
     isDeadEnd = false;
-    profile.streak++;
-    profile.solvedCount++;
+    if (!isPracticeRetry) {
+      profile.streak++;
+      profile.solvedCount++;
+    }
+    if (profile.mode === 'academy') pendingAdvance = 'academy';
 
     const prettyExpr = analysis.cleaned
       .replace(/\*/g, '×')
@@ -4114,7 +4242,7 @@ html_code = r"""<!DOCTYPE html>
       formula: `Fichas: ${initialHand.join(' · ')}`
     }];
 
-    const earned = 60;
+    const earned = isPracticeRetry ? 0 : 60;
     addXP(earned);
     sfx.win();
     setStatus(`🎉 ¡Exacto! ${formulaDesc}`);
@@ -4138,7 +4266,7 @@ html_code = r"""<!DOCTYPE html>
     document.getElementById('vic-stat1-lbl').textContent = 'Ritmo:';
     document.getElementById('vic-steps').textContent = 'Sin reloj';
     document.getElementById('vic-stat2-lbl').textContent = 'Aprendizaje:';
-    document.getElementById('vic-xp').textContent = `+${earned} XP`;
+    document.getElementById('vic-xp').textContent = isPracticeRetry ? '0 XP (práctica)' : `+${earned} XP`;
     document.getElementById('vic-stat3-lbl').textContent = 'Racha:';
     document.getElementById('vic-streak').textContent = String(profile.streak);
     document.getElementById('btn-continue').textContent = 'Siguiente Reto ➔';
@@ -4273,9 +4401,11 @@ html_code = r"""<!DOCTYPE html>
           stopSurpriseRushMusic();
           roundCompleted = true;
           isDeadEnd = false;
-          profile.streak++;
-          profile.solvedCount++;
-          if (profile.mode === 'classic') {
+          if (!isPracticeRetry) {
+            profile.streak++;
+            profile.solvedCount++;
+          }
+          if (profile.mode === 'classic' && !isPracticeRetry) {
             levelGamesPlayed[profile.level] = (levelGamesPlayed[profile.level] || 0) + 1;
           }
 
@@ -4284,9 +4414,9 @@ html_code = r"""<!DOCTYPE html>
           const elapsedSec = getElapsedSeconds();
           const wonSurprise = isSurpriseChallenge && exactElapsedMs <= (SURPRISE_SECONDS * 1000 + 500);
           const baseScore = Math.max(10, 60 - elapsedSec);
-          const earned = wonSurprise
-            ? 100
-            : (untimed ? 60 : baseScore);
+          const earned = isPracticeRetry
+            ? 0
+            : (wonSurprise ? 100 : (untimed ? 60 : baseScore));
 
           addXP(earned);
           sfx.win();
@@ -4320,7 +4450,7 @@ html_code = r"""<!DOCTYPE html>
             document.getElementById('vic-stat1-lbl').textContent = 'Ritmo:';
             document.getElementById('vic-steps').textContent = 'Sin reloj';
             document.getElementById('vic-stat2-lbl').textContent = 'Aprendizaje:';
-            document.getElementById('vic-xp').textContent = `+${earned} XP`;
+            document.getElementById('vic-xp').textContent = isPracticeRetry ? '0 XP (práctica)' : `+${earned} XP`;
           } else {
             document.getElementById('vic-stat1-lbl').textContent = 'Tiempo:';
             document.getElementById('vic-steps').textContent = `${elapsedSec}s`;
@@ -4342,6 +4472,7 @@ html_code = r"""<!DOCTYPE html>
             return;
           }
 
+          if (profile.mode === 'academy') pendingAdvance = 'academy';
           document.getElementById('btn-continue').textContent =
             (profile.mode === 'academy' ? 'Siguiente Lección ➔' : 'Siguiente Reto ➔');
 
@@ -4467,6 +4598,24 @@ html_code = r"""<!DOCTYPE html>
     }
   }
 
+  // Fichas 1-9: su propio número. Resultados (24, 1/3, -4...): una letra.
+  function getTileKeys() {
+    const letters = 'abcdefg';
+    let next = 0;
+    return tiles.map(t => /^[1-9]$/.test(t.label) ? t.label : letters[next++]);
+  }
+
+  function pressTileKey(key) {
+    const keys = getTileKeys();
+    const found = tiles.filter((_, i) => keys[i] === key);
+    if (!found.length) return false;
+    const pick = firstUid !== null && selectedOp !== null
+      ? (found.find(t => t.uid !== firstUid) || found[0])
+      : found[(found.findIndex(t => t.uid === firstUid) + 1) % found.length];
+    handleTileClick(pick.uid);
+    return true;
+  }
+
   function renderAll() {
     const isFormula = isDirectEntryMode();
     const isVariable = profile.mode === 'variable';
@@ -4484,6 +4633,7 @@ html_code = r"""<!DOCTYPE html>
 
     const surrenderBtn = document.getElementById('btn-surrender');
     const cifrasSubmitBtn = document.getElementById('btn-cifras-submit');
+    document.getElementById('btn-next').style.display = profile.mode === 'academy' ? 'none' : 'inline-flex';
     surrenderBtn.style.display = isCifras ? 'none' : 'inline-flex';
     cifrasSubmitBtn.style.display = isCifras ? 'inline-flex' : 'none';
     cifrasSubmitBtn.disabled = roundCompleted || surrendered;
@@ -4492,6 +4642,8 @@ html_code = r"""<!DOCTYPE html>
     renderCifrasStatusBar();
 
     const row = document.getElementById('tiles-row');
+    const focusedUid = row.contains(document.activeElement) ? document.activeElement.dataset.uid : null;
+    const tileKeys = getTileKeys();
     row.innerHTML = '';
     row.classList.remove('grid-6', 'single-center');
     if (tiles.length === 1) {
@@ -4513,7 +4665,8 @@ html_code = r"""<!DOCTYPE html>
         wrap.classList.add('used-off');
       }
 
-      const btn = document.createElement('div');
+      const btn = document.createElement('button');
+      btn.type = 'button';
       let cls = 'num-tile ';
       if (isWinSingle) cls += 'tile-win24 ';
       else if (tile.value < 0) cls += 'tile-neg ';
@@ -4539,6 +4692,7 @@ html_code = r"""<!DOCTYPE html>
       btn.style.height = dims.h + 'px';
       btn.style.fontSize = dims.font + 'px';
       btn.textContent = tile.label;
+      if (!isFormula) btn.setAttribute('aria-label', `Ficha ${tile.label}, tecla ${tileKeys[idx].toUpperCase()}`);
 
       if (isFormula) {
         btn.title = isUsedInFormula ? 'Ficha ya usada en tu expresión' : `Pulsa para insertar ${tile.label}`;
@@ -4552,19 +4706,21 @@ html_code = r"""<!DOCTYPE html>
       const tag = document.createElement('div');
       tag.className = 'tile-tag' + (isHintTile ? ' hint-tag' : (isUsedInFormula ? ' used-tag' : (tile.origin === 'merged' ? ' expr-tag' : '')));
       if (isFormula) {
-        tag.textContent = isUsedInFormula ? '✓ usada' : `ficha #${idx + 1}`;
+        tag.textContent = isUsedInFormula ? '✓ usada' : '';
       } else if (isHintTile) {
         tag.textContent = tile.uid === activeHint.uidA ? '1º pista' : '2º pista';
       } else {
-        tag.textContent = tile.origin === 'merged' ? tile.expr : `ficha #${idx + 1}`;
+        const letter = /^[a-g]$/.test(tileKeys[idx]) && tiles.length > 1 ? `${tileKeys[idx].toUpperCase()} · ` : '';
+        tag.textContent = tile.origin === 'merged' ? letter + tile.expr : letter.replace(' · ', '');
       }
 
       wrap.appendChild(btn);
-      wrap.appendChild(tag);
+      if (tag.textContent) wrap.appendChild(tag);
       row.appendChild(wrap);
     });
 
     lastSpawnedUid = null;
+    if (focusedUid) (row.querySelector(`[data-uid="${focusedUid}"]`) || row.querySelector('button'))?.focus();
 
     if (isFormula && formulaAnalysis) {
       const tilesStatusEl = document.getElementById('formula-tiles-status');
@@ -4632,6 +4788,18 @@ html_code = r"""<!DOCTYPE html>
   }
 
   function openSplashScreen() {
+    // Salir al menú no permite repetir (y volver a puntuar) un reto terminado.
+    if (pendingAdvance === 'academy') {
+      profile.academyIdx = Math.min(ACADEMY_LESSONS.length, profile.academyIdx + 1);
+    } else if (pendingAdvance === 'cifras') {
+      if (profile.cifrasRound >= CIFRAS_ROUNDS_PER_LEVEL) {
+        profile.cifrasLevel++;
+        profile.cifrasRound = 1;
+      } else {
+        profile.cifrasRound++;
+      }
+    }
+    if (pendingAdvance) { pendingAdvance = null; saveProgress(); }
     roundTransitionId++;
     timeoutHandledForRound = -1;
     if (victoryOverlayTimer !== null) {
@@ -4655,7 +4823,7 @@ html_code = r"""<!DOCTYPE html>
       openCustomHandBuilder();
       return;
     }
-    const modeChanged = profile.mode !== chosenMode || isCustomHandMode;
+    const modeChanged = (isCustomHandMode ? modeBeforeCustom : profile.mode) !== chosenMode;
     if (chosenMode === 'variable' && profile.mode !== 'variable') variableInputMode = 'tiles';
     isCustomHandMode = false;
     profile.mode = chosenMode;
@@ -4735,7 +4903,12 @@ html_code = r"""<!DOCTYPE html>
   document.getElementById('btn-apply-custom').addEventListener('click', () => {
     const nums = [1, 2, 3, 4].map(i => Math.max(1, Math.min(9, parseInt(document.getElementById('cust-n' + i).value, 10) || 1)));
     const tgt = Math.max(1, Math.min(100, parseInt(document.getElementById('cust-target').value, 10) || 24));
+    loadCustomHand(nums, tgt);
+  });
+
+  function loadCustomHand(nums, tgt) {
     customHandData = { hand: nums, target: tgt };
+    if (!isCustomHandMode) modeBeforeCustom = profile.mode;
     isCustomHandMode = true;
     profile.mode = 'classic';
     document.getElementById('custom-modal').style.display = 'none';
@@ -4743,6 +4916,14 @@ html_code = r"""<!DOCTYPE html>
     sfx.merge();
     startNewRound();
     showToast('🛠️ Mano propia cargada. ¡A por el reto!');
+  }
+
+  document.getElementById('btn-open-review').addEventListener('click', () => {
+    renderReview();
+    document.getElementById('review-modal').style.display = 'flex';
+  });
+  document.getElementById('btn-close-review').addEventListener('click', () => {
+    document.getElementById('review-modal').style.display = 'none';
   });
 
   function setVariableInputMode(nextMode) {
@@ -4756,7 +4937,7 @@ html_code = r"""<!DOCTYPE html>
     if (nextMode === 'direct') {
       setStatus(`Escribe la expresión con las 4 fichas para obtener ${currentTarget}`);
     } else {
-      setStatus('1º Toca una ficha · Atajos: + − * / y teclas 1-4');
+      setStatus('1º Elige una ficha · Teclado: su número y + − * /');
     }
     renderAll();
     if (nextMode === 'direct') {
@@ -4836,15 +5017,9 @@ html_code = r"""<!DOCTYPE html>
     isAdvancingRound = true;
     setTimeout(() => { isAdvancingRound = false; }, 650);
     if (profile.mode === 'academy') {
-      profile.academyIdx++;
-      saveProgress();
-      updateProfileHUD();
-      if (profile.academyIdx >= ACADEMY_LESSONS.length) {
-        roundCompleted = true;
-        showAcademyCompletedModal();
-        return;
-      }
-    } else if (history.length > 0 && !isUntimedLearningMode()) {
+      return; // en la Academia no se pueden saltar lecciones
+    }
+    if (history.length > 0 && !isUntimedLearningMode()) {
       profile.streak = 0;
       saveProgress();
     }
@@ -4861,8 +5036,9 @@ html_code = r"""<!DOCTYPE html>
     victoryOverlayShownRound = -1;
     isSurpriseChallenge = false;
     stopSurpriseRushMusic();
+    isPracticeRetry = true;
     resetCurrentHand(true);
-    showToast('🔄 Misma mano reiniciada. ¡Inténtalo de nuevo!', 'neutral', 2200);
+    showToast('🔄 Misma mano para practicar (ya no puntúa)', 'neutral', 2200);
   });
 
   document.getElementById('btn-continue').addEventListener('click', () => {
@@ -4885,6 +5061,8 @@ html_code = r"""<!DOCTYPE html>
         profile.cifrasRound = 1;
         saveProgress();
         document.getElementById('victory-overlay').style.display = 'none';
+        pendingAdvance = null;
+        updateProfileHUD();
         showLevelUpAnnouncement(
           profile.cifrasLevel,
           `${CIFRAS_ROUNDS_PER_LEVEL} nuevos retos disponibles.`,
@@ -4893,7 +5071,6 @@ html_code = r"""<!DOCTYPE html>
         );
         const levelRank = document.getElementById('levelup-rank');
         if (levelRank) levelRank.textContent = 'MAKE ???';
-        startNewRound();
         return;
       } else {
         profile.cifrasRound++;
@@ -4902,7 +5079,7 @@ html_code = r"""<!DOCTYPE html>
         return;
       }
     }
-    if (profile.mode === 'academy') {
+    if (profile.mode === 'academy' && !surrendered) {
       profile.academyIdx++;
       saveProgress();
       updateProfileHUD();
@@ -4959,6 +5136,7 @@ html_code = r"""<!DOCTYPE html>
   window.addEventListener('resize', checkResponsive);
 
   window.addEventListener('keydown', e => {
+    if (isProfileOpen()) return; // con el perfil abierto no se juega
     if (e.key === 'Enter' && e.repeat) { e.preventDefault(); return; }
     if (e.key === 'Enter') {
       const levelUpOverlay = document.getElementById('levelup-overlay');
@@ -4966,7 +5144,7 @@ html_code = r"""<!DOCTYPE html>
       const vicOverlay = document.getElementById('victory-overlay');
       if (levelUpOverlay && levelUpOverlay.classList.contains('show')) {
         e.preventDefault();
-        levelUpOverlay.classList.remove('show');
+        document.getElementById('btn-close-levelup').click();
         return;
       }
       if (modeCompOverlay && modeCompOverlay.classList.contains('show')) {
@@ -4975,6 +5153,8 @@ html_code = r"""<!DOCTYPE html>
         return;
       }
       if ((roundCompleted || surrendered) && vicOverlay && vicOverlay.style.display === 'flex') {
+        // Si con Tab se ha elegido un botón del resultado, Enter pulsa ese botón
+        if (vicOverlay.contains(document.activeElement)) return;
         e.preventDefault();
         e.stopPropagation();
         if (document.activeElement && typeof document.activeElement.blur === 'function') {
@@ -4990,9 +5170,9 @@ html_code = r"""<!DOCTYPE html>
     else if (e.key === '+' || e.key === '-') { e.preventDefault(); handleOperatorClick(e.key); }
     else if (e.key === '*' || e.key.toLowerCase() === 'x') { e.preventDefault(); handleOperatorClick('*'); }
     else if (e.key === '/') { e.preventDefault(); handleOperatorClick('/'); }
-    else if (['1', '2', '3', '4', '5', '6'].includes(e.key)) {
-      const idx = parseInt(e.key, 10) - 1;
-      if (tiles[idx]) handleTileClick(tiles[idx].uid);
+    else if (e.key === 'Backspace') { e.preventDefault(); undoStep(); }
+    else if (!e.ctrlKey && !e.metaKey && !e.altKey && /^[1-9a-g]$/i.test(e.key)) {
+      if (pressTileKey(e.key.toLowerCase())) e.preventDefault();
     }
     else if (e.key.toLowerCase() === 'h') requestHint();
     else if (e.key.toLowerCase() === 's') {
