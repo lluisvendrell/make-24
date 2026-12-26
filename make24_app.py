@@ -296,6 +296,13 @@ html_code = r"""<!DOCTYPE html>
     box-shadow: 0 14px 30px rgba(245, 158, 11, 0.3);
   }
 
+  .mode-card.mode-main {
+    border: 2px solid #7dd3fc;
+    background: linear-gradient(160deg, #1d4ed8 0%, #0369a1 100%);
+    box-shadow: 0 0 26px rgba(56, 189, 248, 0.45);
+  }
+  .mode-card.mode-main p { color: #e0f2fe; }
+
   .new-pill {
     position: absolute;
     top: 10px;
@@ -307,6 +314,10 @@ html_code = r"""<!DOCTYPE html>
     padding: 2px 7px;
     border-radius: 999px;
     letter-spacing: 0.5px;
+  }
+  .mode-card.mode-main .new-pill {
+    background: #facc15;
+    color: #1e1b04;
   }
   .mode-card.mode-academy .new-pill {
     background: linear-gradient(135deg, #0284c7, #38bdf8);
@@ -1083,7 +1094,8 @@ html_code = r"""<!DOCTYPE html>
   button:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
   .victory-modal { max-height: 100%; overflow-y: auto; }
   .victory-strategy { display: none; text-align: left; font-size: 0.86rem; line-height: 1.45; color: #e0f2fe; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.4); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
-  .review-list { max-height: 50dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .custom-card { max-height: 92dvh; overflow-y: auto; }
+  .review-list { max-height: 30dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
   .review-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #334155; border-radius: 12px; }
   .review-info { flex: 1; font-family: 'JetBrains Mono', monospace; font-weight: 800; }
   .review-info small { display: block; color: #94a3b8; font-weight: 600; }
@@ -1757,8 +1769,6 @@ html_code = r"""<!DOCTYPE html>
       <button type="button" class="splash-profile-edit" id="btn-splash-edit-profile">👤 Mi perfil</button>
     </section>
 
-    <button type="button" id="btn-open-review" style="margin-bottom:14px;">📌 Para repasar (0)</button>
-
     <div class="mode-cards-layout" id="splash-mode-cards">
       <!-- Fila superior (3 tarjetas — Progresión principal) -->
       <div class="mode-row mode-row-top">
@@ -1772,7 +1782,8 @@ html_code = r"""<!DOCTYPE html>
           </div>
         </div>
 
-        <div class="mode-card" data-splash-mode="classic" role="button" tabindex="0">
+        <div class="mode-card mode-main" data-splash-mode="classic" role="button" tabindex="0">
+          <span class="new-pill">MODO PRINCIPAL</span>
           <div class="icon">🚀</div>
           <div>
             <h3>Campaña Clásica 24</h3>
@@ -1807,6 +1818,7 @@ html_code = r"""<!DOCTYPE html>
           <div>
             <h3>Crear Mano Propia</h3>
             <p>Elige 4 números y una meta verificada al instante</p>
+            <div class="mode-progress-badge" id="splash-review-count" style="display:none;"></div>
           </div>
         </div>
 
@@ -1856,17 +1868,6 @@ html_code = r"""<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- Modal Para repasar -->
-  <div class="custom-modal" id="review-modal" role="dialog" aria-modal="true" aria-label="Para repasar">
-    <div class="custom-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0; font-size:1.15rem;">📌 Para repasar</h3>
-        <button type="button" id="btn-close-review">✕</button>
-      </div>
-      <div class="review-list" id="review-list"></div>
-    </div>
-  </div>
-
   <!-- Modal Constructor de Mano Propia -->
   <div class="custom-modal" id="custom-modal">
     <div class="custom-card">
@@ -1893,6 +1894,8 @@ html_code = r"""<!DOCTYPE html>
         <div class="custom-preview-status" id="custom-preview-status" style="color:#34d399;">✅ Tiene solución exacta</div>
       </div>
       <button class="btn-continue" id="btn-apply-custom">🚀 Cargar en la Mesa</button>
+      <h4 style="margin:16px 0 0;">📌 Para repasar</h4>
+      <div class="review-list" id="review-list"></div>
     </div>
   </div>
 
@@ -3873,6 +3876,7 @@ html_code = r"""<!DOCTYPE html>
           return;
         }
         spendXP(hintCost);
+    if (!isCustomHandMode) { addToReview('Usó una pista'); saveProgress(); updateReviewButton(); }
         showToast("💡 Pista activada", 'penalty', 2000);
       }
       const hb = document.getElementById('hint-banner');
@@ -3908,6 +3912,7 @@ html_code = r"""<!DOCTYPE html>
     }
 
     spendXP(hintCost);
+    if (!isCustomHandMode) { addToReview('Usó una pista'); saveProgress(); updateReviewButton(); }
     showToast("💡 Pista activada", 'penalty', 2000);
 
     const hb = document.getElementById('hint-banner');
@@ -4057,12 +4062,14 @@ html_code = r"""<!DOCTYPE html>
   }
 
   function updateReviewButton() {
-    document.getElementById('btn-open-review').textContent = `📌 Para repasar (${profile.review.length})`;
+    const badge = document.getElementById('splash-review-count');
+    badge.textContent = `📌 ${profile.review.length} para repasar`;
+    badge.style.display = profile.review.length ? 'inline-block' : 'none';
   }
 
-  function addToReview(byTimeout) {
+  function addToReview(reason) {
     const key = x => `${[...x.hand].sort().join(',')}>${x.target}`;
-    const item = { hand: initialHand.map(Number), target: currentTarget, reason: byTimeout ? 'Se agotó el tiempo' : 'Pidió la solución' };
+    const item = { hand: initialHand.map(Number), target: currentTarget, reason };
     profile.review = [item, ...profile.review.filter(x => key(x) !== key(item))].slice(0, 20);
   }
 
@@ -4077,7 +4084,7 @@ html_code = r"""<!DOCTYPE html>
       row.querySelector('small').textContent = item.reason || '';
       const [play, remove] = row.querySelectorAll('button');
       play.addEventListener('click', () => {
-        document.getElementById('review-modal').style.display = 'none';
+        document.getElementById('custom-modal').style.display = 'none';
         loadCustomHand([...item.hand], item.target);
       });
       remove.addEventListener('click', () => {
@@ -4133,7 +4140,7 @@ html_code = r"""<!DOCTYPE html>
     isDeadEnd = false;
     if (!isCustomHandMode) {
       profile.streak = 0;
-      addToReview(byTimeout);
+      addToReview(byTimeout ? 'Se agotó el tiempo' : 'Pidió la solución');
     }
     saveProgress();
     firstUid = null;
@@ -4887,6 +4894,7 @@ html_code = r"""<!DOCTYPE html>
     document.getElementById('cust-n4').value = customHandData.hand[3];
     document.getElementById('cust-target').value = customHandData.target;
     previewCustomHand();
+    renderReview();
     document.getElementById('custom-modal').style.display = 'flex';
   }
 
@@ -4917,14 +4925,6 @@ html_code = r"""<!DOCTYPE html>
     startNewRound();
     showToast('🛠️ Mano propia cargada. ¡A por el reto!');
   }
-
-  document.getElementById('btn-open-review').addEventListener('click', () => {
-    renderReview();
-    document.getElementById('review-modal').style.display = 'flex';
-  });
-  document.getElementById('btn-close-review').addEventListener('click', () => {
-    document.getElementById('review-modal').style.display = 'none';
-  });
 
   function setVariableInputMode(nextMode) {
     if (profile.mode !== 'variable' || !['tiles', 'direct'].includes(nextMode)) return;
