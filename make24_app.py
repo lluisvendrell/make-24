@@ -1,5 +1,4 @@
 import streamlit as st
-import streamlit.components.v1 as components
 
 st.set_page_config(
     page_title="MAKE 24 — Laboratorio Numérico",
@@ -86,6 +85,10 @@ html_code = r"""<!DOCTYPE html>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800;900&display=swap');
 
+  /* =========================================================
+     ESTILO COMÚN — idéntico en Make 24 y EquilibraX.
+     Si cambias algo aquí, copia este bloque en la otra app.
+     ========================================================= */
   :root {
     --bg-deep: #060913;
     --bg-panel: rgba(13, 19, 34, 0.94);
@@ -100,32 +103,11 @@ html_code = r"""<!DOCTYPE html>
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
   }
-
   * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
     font-family: 'Outfit', system-ui, -apple-system, sans-serif;
   }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100dvh;
-    max-height: 100dvh;
-    background-color: #060913;
-    background: radial-gradient(circle at 50% 18%, #131e38 0%, #060913 78%);
-    color: var(--text-main);
-    overflow: hidden;
-    overscroll-behavior: none;
-    display: flex;
-    flex-direction: column;
-    transition: background 0.55s ease;
-  }
-
-  /* Tema especial y vibrante para Partida Sorpresa */
   body.surprise-theme {
     background: radial-gradient(circle at 50% 22%, #581c1c 0%, #3b0d2a 46%, #140510 92%);
   }
@@ -134,15 +116,6 @@ html_code = r"""<!DOCTYPE html>
       linear-gradient(to right, rgba(251, 191, 36, 0.085) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(244, 63, 94, 0.085) 1px, transparent 1px);
   }
-  body.surprise-theme .hud-top {
-    background: rgba(34, 9, 20, 0.94);
-    border-color: rgba(251, 191, 36, 0.36);
-  }
-  body.surprise-theme .target-board-center {
-    border-color: rgba(251, 191, 36, 0.72);
-    box-shadow: 0 10px 32px rgba(225, 29, 72, 0.35), 0 0 22px rgba(251, 191, 36, 0.25);
-  }
-
   .bg-grid {
     position: absolute;
     inset: 0;
@@ -154,10 +127,6 @@ html_code = r"""<!DOCTYPE html>
     z-index: 0;
     transition: background-image 0.5s ease;
   }
-
-  /* =========================================================
-     PORTADA INICIAL DE MODOS (#splash-screen)
-     ========================================================= */
   #splash-screen {
     position: fixed;
     inset: 0;
@@ -177,25 +146,6 @@ html_code = r"""<!DOCTYPE html>
     pointer-events: none;
     transform: scale(1.03);
   }
-
-  .app-logo-badge {
-    width: 78px;
-    height: 78px;
-    border-radius: 22px;
-    background: linear-gradient(145deg, #fbbf24 0%, #d97706 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 2.25rem;
-    font-weight: 900;
-    color: #1e1b04;
-    border: 2px solid #fef08a;
-    box-shadow: 0 18px 40px rgba(245, 158, 11, 0.35), inset 0 2px 4px rgba(255,255,255,0.5);
-    margin-bottom: 12px;
-    flex-shrink: 0;
-  }
-
   .app-title {
     font-size: 2.3rem;
     font-weight: 900;
@@ -205,7 +155,6 @@ html_code = r"""<!DOCTYPE html>
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
   }
-
   .app-subtitle {
     color: var(--text-muted);
     font-size: 0.94rem;
@@ -214,182 +163,6 @@ html_code = r"""<!DOCTYPE html>
     max-width: 540px;
     line-height: 1.4;
   }
-
-
-  /* Apartado de perfil en la portada, inspirado en EquilibraX */
-  .splash-profile-panel { width:max-content; max-width:100%; display:flex; align-items:center; gap:12px; margin:0 auto 16px; padding:8px 12px; border:1px solid rgba(56,189,248,.38); border-radius:999px; background:rgba(15,23,42,.78); box-shadow:0 8px 24px rgba(0,0,0,.2); }
-  .splash-profile-avatar { position:relative; width:42px; height:42px; flex:0 0 42px; border-radius:50%; display:grid; place-items:center; font-size:1.65rem; background:radial-gradient(circle at 30% 25%,#334155,#0f172a); border:2px solid var(--pet-aura,#38bdf8); box-shadow:0 0 0 3px color-mix(in srgb,var(--pet-aura,#38bdf8) 18%,transparent),0 0 16px color-mix(in srgb,var(--pet-aura,#38bdf8) 35%,transparent); }
-  .splash-profile-avatar:before{content:"";position:absolute;inset:-5px;border:2px solid var(--pet-aura,#38bdf8);border-radius:50%;animation:petAuraPulse 2.2s ease-out infinite;pointer-events:none}
-  .splash-profile-avatar[data-crown="true"]:after { content:'👑'; position:absolute; left:50%; right:auto; top:-13px; transform:translateX(-50%); font-size:15px; filter:drop-shadow(0 2px 3px #000); }
-  .splash-profile-main { min-width:0; text-align:left; }
-  .splash-profile-greeting { color:#dbeafe; font-size:.9rem; font-weight:900; overflow-wrap:anywhere; }
-  .splash-profile-edit { border:1px solid rgba(245,158,11,.48); border-radius:999px; padding:8px 12px; color:#fde68a; background:rgba(120,53,15,.25); font-weight:900; cursor:pointer; white-space:nowrap; font-size:.78rem; }
-  .splash-profile-edit:hover { background:rgba(120,53,15,.42); }
-  @media(max-width:600px) { .splash-profile-panel{gap:9px;padding:7px 10px;margin-bottom:13px}.splash-profile-avatar{width:36px;height:36px;flex-basis:36px;font-size:1.4rem}.splash-profile-greeting{font-size:.78rem}.splash-profile-edit{padding:7px 9px;font-size:.7rem} }
-
-  .mode-cards-layout {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-    width: 100%;
-    max-width: 940px;
-  }
-  .mode-row {
-    display: grid;
-    gap: 14px;
-    width: 100%;
-    justify-content: center;
-  }
-  .mode-row-top {
-    grid-template-columns: repeat(3, minmax(210px, 260px));
-  }
-  .mode-row-bottom {
-    grid-template-columns: repeat(3, minmax(210px, 260px));
-  }
-
-  .mode-card {
-    position: relative;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 18px;
-    padding: 18px 14px;
-    text-align: center;
-    cursor: pointer;
-    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-  }
-  .mode-card:hover, .mode-card:active {
-    transform: translateY(-3px);
-    border-color: var(--accent-cyan);
-    box-shadow: 0 14px 30px rgba(56, 189, 248, 0.22);
-  }
-  .mode-card.mode-academy {
-    border-color: rgba(16, 185, 129, 0.48);
-    background: linear-gradient(160deg, rgba(6, 78, 59, 0.45) 0%, rgba(23, 33, 56, 0.88) 100%);
-  }
-  .mode-card.mode-academy:hover {
-    border-color: #34d399;
-    box-shadow: 0 14px 30px rgba(16, 185, 129, 0.28);
-  }
-  .mode-card.mode-cifras {
-    border-color: rgba(244, 63, 94, 0.52);
-    background: linear-gradient(160deg, rgba(136, 19, 55, 0.48) 0%, rgba(23, 33, 56, 0.88) 100%);
-  }
-  .mode-card.mode-cifras:hover {
-    border-color: #fb7185;
-    box-shadow: 0 14px 30px rgba(244, 63, 94, 0.32);
-  }
-  .mode-card.mode-variable {
-    border-color: rgba(168, 85, 247, 0.45);
-    background: linear-gradient(160deg, rgba(46, 16, 101, 0.55) 0%, rgba(23, 33, 56, 0.85) 100%);
-  }
-  .mode-card.mode-variable:hover {
-    border-color: #c084fc;
-    box-shadow: 0 14px 30px rgba(168, 85, 247, 0.3);
-  }
-  .mode-card.mode-formula {
-    border-color: rgba(245, 158, 11, 0.52);
-    background: linear-gradient(160deg, rgba(120, 53, 15, 0.45) 0%, rgba(23, 33, 56, 0.88) 100%);
-  }
-  .mode-card.mode-formula:hover {
-    border-color: #fbbf24;
-    box-shadow: 0 14px 30px rgba(245, 158, 11, 0.3);
-  }
-
-  .mode-card.mode-main {
-    border: 2px solid #7dd3fc;
-    background: linear-gradient(160deg, #1d4ed8 0%, #0369a1 100%);
-    box-shadow: 0 0 26px rgba(56, 189, 248, 0.45);
-  }
-  .mode-card.mode-main p { color: #e0f2fe; }
-
-  .new-pill {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: linear-gradient(135deg, #2563eb, #38bdf8);
-    color: #fff;
-    font-size: 0.62rem;
-    font-weight: 900;
-    padding: 2px 7px;
-    border-radius: 999px;
-    letter-spacing: 0.5px;
-  }
-  .mode-card.mode-main .new-pill {
-    background: #facc15;
-    color: #1e1b04;
-  }
-  .mode-card.mode-academy .new-pill {
-    background: linear-gradient(135deg, #0284c7, #38bdf8);
-  }
-  .mode-card.mode-cifras .new-pill {
-    background: linear-gradient(135deg, #e11d48, #f43f5e);
-  }
-  .mode-card.mode-variable .new-pill {
-    background: linear-gradient(135deg, #9333ea, #c084fc);
-  }
-  .mode-card.mode-formula .new-pill {
-    background: linear-gradient(135deg, #059669, #10b981);
-  }
-
-  .mode-progress-badge {
-    display: inline-block;
-    margin-top: 8px;
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.7rem;
-    font-weight: 800;
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid rgba(56, 189, 248, 0.42);
-    color: #7dd3fc;
-  }
-  .mode-progress-badge.completed {
-    background: rgba(16, 185, 129, 0.18);
-    border-color: rgba(52, 211, 153, 0.55);
-    color: #6ee7b7;
-  }
-  .mode-progress-badge.cifras-badge {
-    background: rgba(244, 63, 94, 0.16);
-    border-color: rgba(251, 113, 133, 0.45);
-    color: #fda4af;
-  }
-
-  .mode-card .icon { font-size: 2rem; margin-bottom: 8px; }
-  .mode-card h3 { margin: 0 0 5px 0; font-size: 1.02rem; font-weight: 800; color: #fff; }
-  .mode-card p { margin: 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.38; }
-
-  .splash-phase-strip {
-    margin-top: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    max-width: 820px;
-  }
-  .splash-phase-label {
-    font-size: 0.76rem;
-    font-weight: 800;
-    color: var(--text-muted);
-    margin-right: 4px;
-  }
-  .phase-pill-btn {
-    padding: 6px 12px;
-    border-radius: 10px;
-    font-size: 0.74rem;
-    font-weight: 800;
-    background: rgba(23, 33, 56, 0.85);
-    border: 1px solid var(--border-subtle);
-    color: #cbd5e1;
-  }
-  .phase-pill-btn.active {
-    border-color: var(--accent-cyan);
-    background: rgba(37, 99, 235, 0.32);
-    color: #ffffff;
-  }
-
-  /* Barra Superior HUD */
   .hud-top {
     position: relative;
     z-index: 40;
@@ -404,78 +177,7 @@ html_code = r"""<!DOCTYPE html>
     flex-shrink: 0;
     transition: background 0.5s ease, border-color 0.5s ease;
   }
-
-  .profile-avatar-btn { position:relative;width:42px;height:42px;border-radius:50%;border:2px solid var(--pet-aura,#38bdf8);background:radial-gradient(circle at 30% 25%,#334155,#111827);color:white;font-size:1.55rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--pet-aura,#38bdf8) 18%,transparent),0 0 15px color-mix(in srgb,var(--pet-aura,#38bdf8) 40%,transparent);transition:.2s;z-index:0; }
-  .profile-avatar-btn:before{content:"";position:absolute;inset:-5px;border:2px solid var(--pet-aura,#38bdf8);border-radius:50%;opacity:.65;animation:petAuraPulse 2.2s ease-out infinite;pointer-events:none}
-  .profile-avatar-btn:after{content:"";position:absolute;inset:-2px;border-radius:50%;box-shadow:0 0 0 1px color-mix(in srgb,var(--pet-aura,#38bdf8) 55%,transparent);pointer-events:none}
-  .profile-avatar-emoji{position:relative;z-index:1}
-  .profile-avatar-btn[data-crown="true"] .profile-avatar-emoji:after{content:"👑";position:absolute;left:50%;right:auto;top:-15px;transform:translateX(-50%);font-size:13px;filter:drop-shadow(0 2px 3px #000)}
-  .profile-avatar-btn:hover{transform:translateY(-1px) scale(1.05)}
-  .profile-player-name{font-size:.82rem;font-weight:950;color:#f8fafc;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:2px}
-  @keyframes petAuraPulse{0%{transform:scale(.88);opacity:.85}75%,100%{transform:scale(1.48);opacity:0}}
-  @media(max-width:600px){.profile-player-name{font-size:.72rem;max-width:64px}.profile-avatar-btn{width:38px;height:38px;flex-basis:38px}}
-  .profile-modal { position:fixed; inset:0; z-index:9999; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(2,6,23,.88); backdrop-filter:blur(8px); }
-  .profile-modal.show { display:flex; }
-  .profile-card { width:min(440px,100%); max-height:90dvh; overflow:auto; background:linear-gradient(145deg,#172554,#111827 70%); border:1px solid rgba(125,211,252,.45); border-radius:22px; padding:24px; color:#f8fafc; box-shadow:0 24px 80px rgba(0,0,0,.6); text-align:center; }
-  .profile-card h2 { margin:0 0 8px; font-size:1.45rem; }
-  .profile-game-intro{margin:12px 0 16px;padding:12px 15px;border:1px solid rgba(56,189,248,.28);border-radius:14px;background:rgba(15,23,42,.48);text-align:center}
-  .profile-game-intro-title{font-size:.9rem;font-weight:900;color:#eaf4ff;margin-bottom:4px}
-  .profile-game-intro p{margin:0;color:#aebed2;font-size:.79rem;line-height:1.45;text-align:center}
-
-  .profile-card p { color:#cbd5e1; margin:0 0 16px; font-size:.9rem; }
-  .profile-name-input { width:100%; box-sizing:border-box; border:1px solid #475569; border-radius:12px; padding:12px; background:#0f172a; color:white; font-size:1rem; margin:5px 0 16px; }
-   .avatar-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:8px 0 18px; }
-  .avatar-choice { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:82px; padding:8px 4px; }
-  .avatar-animal-emoji { font-size:1.9rem; line-height:1.15; }
-  .avatar-animal-name { font-size:.76rem; font-weight:800; color:#cbd5e1; line-height:1.2; }
-  .avatar-choice { border:1px solid #475569; background:#1e293b; border-radius:12px; min-height:48px; font-size:1.65rem; cursor:pointer; }
-  .avatar-choice.selected { border:2px solid #38bdf8; background:#164e63; }
-  .profile-actions { display:flex; gap:10px; justify-content:center; }
-  .profile-actions button { flex:1; padding:11px 14px; border-radius:12px; font-weight:800; cursor:pointer; }
-  .profile-save { background:linear-gradient(90deg,#0891b2,#2563eb); color:white; border:0; }
-  .profile-cancel { background:#334155; color:#e2e8f0; border:1px solid #64748b; }
-  .profile-evolution { color:#fde68a; font-size:.78rem; font-weight:800; margin:0 0 12px; }
-  @media(max-width:600px) { .profile-game-intro{padding:10px 12px;margin:10px 0 13px}.profile-game-intro p{font-size:.76rem} .profile-avatar-btn{width:34px;height:34px;font-size:1.25rem}.avatar-options{grid-template-columns:repeat(4,minmax(0,1fr))}.profile-card{padding:20px 16px} }
-
-  /* Ficha de perfil ampliada, inspirada en la composición de EquilibraX */
-  .pet-profile-modal{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(2,6,23,.9);backdrop-filter:blur(9px)}
-  .pet-profile-modal.show{display:flex}
-  .pet-profile-card{width:min(1180px,100%);max-height:93dvh;overflow:auto;background:linear-gradient(150deg,#172238 0%,#101827 62%,#09111f 100%);border:1px solid rgba(56,189,248,.48);border-radius:27px;padding:21px;color:#f8fafc;box-shadow:0 25px 85px rgba(0,0,0,.68)}
-  .pet-profile-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}.pet-profile-head h2{margin:0;font-size:1.45rem;font-weight:900}.pet-profile-close{background:#263449;border:1px solid #52647d;padding:9px 13px;border-radius:12px}
-  .pet-profile-intro{margin:0 0 14px;color:#bdcbe0;font-size:.86rem;line-height:1.45}
-  .pet-profile-grid{display:grid;grid-template-columns:minmax(330px,.82fr) minmax(0,1.18fr);gap:18px;align-items:stretch}
-  .pet-profile-left,.pet-profile-right{background:rgba(7,14,29,.55);border:1px solid rgba(148,163,184,.22);border-radius:19px;padding:15px;min-width:0}
-  .pet-preview{min-height:150px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:20px;border-radius:17px;background:rgba(15,23,42,.78);border:1px solid rgba(148,163,184,.2);margin-bottom:11px;padding:12px}
-  .pet-avatar-aura-wrap{position:relative;flex:0 0 112px;width:112px;height:112px;display:grid;place-items:center;margin:2px;border-radius:50%;--pet-profile-aura:#38bdf8}
-  .pet-avatar-aura-wrap::before,.pet-avatar-aura-wrap::after{content:"";position:absolute;inset:5px;border-radius:50%;pointer-events:none}
-  .pet-avatar-aura-wrap::before{border:3px solid var(--pet-profile-aura);box-shadow:0 0 9px var(--pet-profile-aura),0 0 20px color-mix(in srgb,var(--pet-profile-aura) 65%,transparent),inset 0 0 12px color-mix(in srgb,var(--pet-profile-aura) 35%,transparent)}
-  .pet-avatar-aura-wrap::after{inset:-1px;border:1px solid color-mix(in srgb,var(--pet-profile-aura) 55%,transparent);box-shadow:0 0 24px color-mix(in srgb,var(--pet-profile-aura) 28%,transparent)}
-  .pet-preview-avatar{position:relative;z-index:1;font-size:4.45rem;line-height:1.2;filter:drop-shadow(0 5px 12px rgba(56,189,248,.2))}
-  .pet-preview-avatar[data-stage="2"]{filter:drop-shadow(0 0 13px rgba(167,139,250,.8))}.pet-preview-avatar[data-stage="3"]{filter:drop-shadow(0 0 17px rgba(251,191,36,.95))}
-  .pet-master-crown{position:absolute;z-index:3;top:-13px;left:50%;right:auto;font-size:1.9rem;line-height:1;filter:drop-shadow(0 2px 5px #000);display:none;transform:translateX(-50%);transform-origin:center bottom}.pet-avatar-aura-wrap.is-master .pet-master-crown{display:block}
-  .pet-preview-name{font-size:1.35rem;font-weight:950}.pet-preview-rank{color:#fcd34d;font-size:.8rem;font-weight:850;margin-top:3px}
-  .pet-profile-edit-btn,.pet-profile-reset-btn{width:100%;padding:11px 12px;border-radius:13px;font-weight:900;cursor:pointer}.pet-profile-edit-btn{background:linear-gradient(100deg,#2563eb,#7c3aed);border:1px solid #60a5fa;color:white;font-size:1rem}
-  .pet-evolution-box{margin-top:11px;padding:14px 15px;border:1px solid #eab308;border-radius:17px;background:linear-gradient(115deg,rgba(120,83,10,.32),rgba(88,58,8,.2));font-size:.82rem;line-height:1.4;color:#fef3c7;min-height:80px}
-  .pet-master-info{margin-top:9px;padding:13px 15px;border:1px solid rgba(100,116,139,.34);border-radius:16px;background:rgba(30,41,59,.55);font-size:.82rem;line-height:1.45;color:#94a3b8;text-align:left;min-height:64px}
-  .pet-master-info.is-unlocked{border-color:rgba(250,204,21,.85);background:linear-gradient(120deg,rgba(161,98,7,.38),rgba(120,53,15,.22));color:#fef3c7;box-shadow:0 0 18px rgba(250,204,21,.12)}
-  .pet-profile-reset-btn{background:rgba(127,29,29,.25);border:1px solid rgba(248,113,113,.58);color:#fecaca;margin-top:0;width:auto;min-width:220px;white-space:nowrap}
-  .pet-profile-right h3{margin:0 0 4px;font-size:1.13rem;font-weight:950}.pet-learning-intro{margin:0 0 13px;color:#aab8ca;font-size:.82rem}
-  .pet-level-progress{padding:12px 13px 11px;border-radius:15px;background:rgba(30,41,59,.82);margin-bottom:10px}
-  .pet-level-progress-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;font-size:.9rem}.pet-level-progress-top span:last-child{color:#cbd5e1;font-size:.82rem;white-space:nowrap}
-  .pet-level-progress .pet-course-bar{height:8px;margin-top:9px}
-  .pet-course-row{margin:9px 0;padding:10px 11px;border-radius:15px;background:rgba(30,41,59,.78)}
-  .pet-course-top,.pet-course-bottom{display:flex;justify-content:space-between;gap:8px;align-items:center}.pet-course-name{font-size:.87rem;font-weight:900;color:#f1f5f9}.pet-course-value{font-size:.8rem;font-weight:900;color:#cbd5e1;white-space:nowrap}
-  .pet-course-bar{height:7px;border-radius:99px;background:rgba(148,163,184,.2);overflow:hidden;margin-top:7px}.pet-course-bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#38bdf8,#34d399)}
-  .pet-course-note{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;color:#aab8ca;margin-top:5px}.pet-course-note strong{color:#7dd3fc;font-weight:800;text-align:right}
-  .pet-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}.pet-stat{padding:8px 6px;border-radius:11px;text-align:center;background:rgba(15,23,42,.62);border:1px solid rgba(148,163,184,.16)}.pet-stat strong{display:block;font-size:1rem;color:#f8fafc}.pet-stat span{display:block;font-size:.66rem;color:#aab8ca;margin-top:2px}
-  .pet-profile-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:13px;padding-top:12px;border-top:1px solid rgba(148,163,184,.2)}.pet-reset-hint{font-size:.72rem;color:#94a3b8;line-height:1.35}
-  .pet-reset-confirm{position:fixed;inset:0;z-index:10002;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,.9)}.pet-reset-confirm.show{display:flex}.pet-reset-dialog{width:min(390px,100%);padding:20px;border-radius:18px;background:#111827;border:1px solid rgba(248,113,113,.55);box-shadow:0 20px 60px #0009}.pet-reset-dialog h3{margin:0 0 8px}.pet-reset-dialog p{font-size:.84rem;color:#cbd5e1;line-height:1.45}.pet-reset-dialog-actions{display:flex;gap:9px}.pet-reset-dialog-actions button{flex:1;padding:10px;border-radius:10px}.pet-reset-cancel{background:#334155;border:1px solid #64748b}.pet-reset-confirm-btn{background:#991b1b;border:1px solid #f87171;color:#fff}
-  @media(max-width:760px){.pet-profile-card{padding:14px}.pet-profile-grid{grid-template-columns:1fr}.pet-profile-footer{align-items:stretch;flex-direction:column}.pet-profile-reset-btn{width:100%;min-width:0}}
-  @media(max-width:430px){.pet-preview{gap:12px}.pet-avatar-aura-wrap{flex-basis:90px;width:90px;height:90px}.pet-preview-avatar{font-size:3.6rem}.pet-preview-name{font-size:1.1rem}.pet-course-note{flex-direction:column}.pet-course-note strong{text-align:left}}
-
-
   .player-profile { display: flex; align-items: center; gap: 8px; }
-
   .level-badge {
     position: relative;
     background: linear-gradient(135deg, #1d4ed8, #6d28d9);
@@ -537,12 +239,10 @@ html_code = r"""<!DOCTYPE html>
     letter-spacing: 0.3px;
     margin-top: 1px;
   }
-
   .xp-box { display: flex; flex-direction: column; gap: 3px; min-width: 96px; }
   .xp-labels { display: flex; justify-content: space-between; font-size: 0.68rem; font-weight: 700; color: var(--text-muted); }
   .xp-bar-bg { width: 100%; height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
-  .xp-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #fbbf24); border-radius: 999px; transition: width 0.35s ease; }
-
+  .xp-bar-fill { height: 100%; width: 20%; background: linear-gradient(90deg, #38bdf8, #fbbf24); border-radius: 999px; transition: width 0.35s ease; }
   .streak-pill {
     background: rgba(245, 158, 11, 0.14);
     border: 1px solid rgba(251, 191, 36, 0.35);
@@ -556,7 +256,6 @@ html_code = r"""<!DOCTYPE html>
     align-items: center;
     gap: 3px;
   }
-
   .timer-pill {
     width: 74px;
     min-width: 74px;
@@ -628,9 +327,16 @@ html_code = r"""<!DOCTYPE html>
     white-space: nowrap;
   }
   .mode-badge-hud {
-    display: none !important;
+    background: rgba(168, 85, 247, 0.16);
+    border: 1px solid rgba(192, 132, 252, 0.45);
+    color: #e9d5ff;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    display: none;
   }
-
   .toolbar { display: flex; align-items: center; gap: 6px; }
   button {
     background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
@@ -651,11 +357,6 @@ html_code = r"""<!DOCTYPE html>
   button:hover:not(:disabled), button:active:not(:disabled) { border-color: var(--accent-cyan); color: #ffffff; }
   button:disabled { opacity: 0.32; cursor: not-allowed; }
   .btn-hint { background: linear-gradient(135deg, #b45309 0%, #d97706 100%); border-color: #fbbf24; color: #fff; }
-  .btn-hint:hover:not(:disabled) { border-color: #fef08a; color: #fff; }
-  .btn-surrender { background: linear-gradient(135deg, #be123c 0%, #e11d48 100%); border-color: #fda4af; color: #fff; }
-  .btn-surrender:hover:not(:disabled) { border-color: #ffe4e6; color: #fff; }
-  .btn-cifras-submit { background: linear-gradient(135deg, #059669 0%, #10b981 100%); border-color: #6ee7b7; color: #fff; }
-  .btn-cifras-submit:hover:not(:disabled) { border-color: #d1fae5; color: #fff; }
   .btn-primary { background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%); border-color: #60a5fa; color: #fff; }
   .btn-continue {
     width: 100%; justify-content: center; padding: 12px 18px; font-size: 0.98rem;
@@ -677,40 +378,12 @@ html_code = r"""<!DOCTYPE html>
     color: #ffffff;
   }
   #btn-notebook-toggle { display: none; }
-
-  /* Arena principal */
   .main-arena { position: relative; flex: 1; display: flex; width: 100%; overflow: hidden; z-index: 5; }
-  .stage {
-    position: relative;
-    flex: 1;
-    height: 100%;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: clamp(6px, 1.5dvh, 14px) 14px;
-  }
-
   #fx-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 45; }
-
-  /* Cuenta atrás visual últimos 10 segundos (estilo EquilibraX) */
   @keyframes countdownPulse {
     0% { transform: translate(-50%, -50%) scale(0.72); opacity: 0.92; }
     65% { transform: translate(-50%, -50%) scale(1.06); opacity: 0.42; }
     100% { transform: translate(-50%, -50%) scale(1.18); opacity: 0; }
-  }
-  .final-countdown-overlay {
-    position: absolute;
-    top: 44%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-    z-index: 19;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
   }
   .final-countdown-overlay.active {
     display: flex;
@@ -746,6 +419,616 @@ html_code = r"""<!DOCTYPE html>
   @keyframes timerPillShake {
     from { transform: scale(1); }
     to { transform: scale(1.07); }
+  }
+  .floating-toast.show { opacity: 1; transform: translate(-50%, 4px); }
+  @keyframes balloonFloat {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-5px) rotate(2deg); }
+  }
+  .notebook-header {
+    padding: 12px 14px; font-size: 0.76rem; font-weight: 800; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid var(--border-subtle);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .notebook-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
+  .log-item { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 10px; padding: 7px 11px; }
+  .log-item.active { border-color: rgba(56, 189, 248, 0.5); background: rgba(30, 41, 59, 0.88); }
+  .log-meta { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 2px; font-weight: 600; line-height: 1.3; }
+  .stars-row { font-size: 2.2rem; letter-spacing: 5px; margin-bottom: 8px; }
+  .victory-stats { display: flex; justify-content: center; gap: 18px; margin: 12px 0 18px 0; font-size: 0.84rem; color: var(--text-muted); }
+  .victory-stats strong { font-family: 'JetBrains Mono', monospace; font-size: 1.02rem; font-weight: 900; color: #fbbf24; }
+  .levelup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 16, 0.84);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 260;
+    padding: 18px;
+  }
+  .levelup-overlay.show {
+    display: flex;
+    animation: fadeInBg 0.25s ease-out;
+  }
+  @keyframes fadeInBg {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes popLevelBanner {
+    0% { transform: scale(0.76) translateY(22px); opacity: 0; }
+    65% { transform: scale(1.04) translateY(-4px); opacity: 1; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .levelup-card {
+    position: relative;
+    background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.24) 0%, rgba(30, 27, 75, 0.96) 52%, #090e1c 100%);
+    border: 2px solid #fbbf24;
+    border-radius: 26px;
+    padding: 28px 26px 24px 26px;
+    text-align: center;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.82), 0 0 42px rgba(251, 191, 36, 0.35);
+    animation: popLevelBanner 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .levelup-ribbon {
+    display: inline-block;
+    background: linear-gradient(135deg, #f59e0b, #eab308);
+    color: #1e1b04;
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 14px;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+    margin-bottom: 12px;
+  }
+  .levelup-rank-pill {
+    display: inline-block;
+    background: rgba(56, 189, 248, 0.16);
+    border: 1px solid rgba(56, 189, 248, 0.48);
+    color: #bae6fd;
+    font-size: 0.96rem;
+    font-weight: 800;
+    padding: 5px 16px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+  .levelup-skill-box {
+    background: rgba(6, 9, 19, 0.85);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+  }
+  .levelup-skill-title {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: #34d399;
+    margin-bottom: 4px;
+  }
+  .levelup-skill-desc {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .mode-completed-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 14px;
+  }
+  .custom-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 17, 0.85);
+    backdrop-filter: blur(8px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 250;
+    padding: 16px;
+  }
+  .custom-preview-status {
+    font-size: 0.78rem;
+    margin-top: 4px;
+    font-weight: 700;
+  }
+  .notebook-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 16, 0.58);
+    backdrop-filter: blur(2px);
+    z-index: 230;
+  }
+
+  /* --- Portada: logo, etiqueta y tarjetas de modo --- */
+  .app-logo-badge {
+    width: 82px;
+    height: 72px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
+    border: 2.5px solid #fef08a;
+    color: #1e1b04;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.6rem;
+    line-height: 1;
+    box-shadow: 0 18px 40px rgba(234, 179, 8, 0.38), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+    margin-bottom: 12px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .mode-cards-layout { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; max-width: 940px; }
+  .mode-row { display: grid; gap: 18px; width: 100%; justify-content: center; }
+  .mode-row-top, .mode-row-bottom { grid-template-columns: repeat(3, minmax(210px, 260px)); }
+
+  /* Cada tarjeta elige un tono; el tono decide borde, fondo, etiqueta y progreso.
+     verde = aprender · principal = modo central · ambar = escribir · violeta = variante · rosa = reto */
+  .mode-card {
+    --tono: 148, 163, 184;
+    --tono-fondo: 23, 33, 56;
+    --tono-etiqueta: linear-gradient(135deg, #2563eb, #38bdf8);
+    --tono-texto: #7dd3fc;
+    position: relative;
+    background: linear-gradient(160deg, rgba(var(--tono-fondo), 0.5) 0%, rgba(23, 33, 56, 0.88) 100%);
+    border: 1px solid rgba(var(--tono), 0.45);
+    border-radius: 18px;
+    padding: 18px 14px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .mode-card:hover, .mode-card:active, .mode-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: rgb(var(--tono));
+    box-shadow: 0 14px 30px rgba(var(--tono), 0.26);
+  }
+  .tono-verde { --tono: 52, 211, 153; --tono-fondo: 6, 78, 59; --tono-etiqueta: linear-gradient(135deg, #059669, #10b981); --tono-texto: #6ee7b7; }
+  .tono-ambar { --tono: 251, 191, 36; --tono-fondo: 120, 53, 15; --tono-etiqueta: linear-gradient(135deg, #b45309, #d97706); --tono-texto: #fde68a; }
+  .tono-violeta { --tono: 192, 132, 252; --tono-fondo: 46, 16, 101; --tono-etiqueta: linear-gradient(135deg, #9333ea, #c084fc); --tono-texto: #e9d5ff; }
+  .tono-rosa { --tono: 251, 113, 133; --tono-fondo: 136, 19, 55; --tono-etiqueta: linear-gradient(135deg, #e11d48, #f43f5e); --tono-texto: #fda4af; }
+  .tono-principal {
+    --tono: 125, 211, 252;
+    --tono-etiqueta: #facc15;
+    border: 2px solid #7dd3fc;
+    background: linear-gradient(160deg, #1d4ed8 0%, #0369a1 100%);
+    box-shadow: 0 0 26px rgba(56, 189, 248, 0.45);
+  }
+  .mode-card .icon { font-size: 2rem; margin-bottom: 8px; }
+  .mode-card h3 { margin: 0 0 5px 0; font-size: 1.02rem; font-weight: 800; color: #fff; }
+  .mode-card p { margin: 0; font-size: 0.78rem; color: var(--text-muted); line-height: 1.38; }
+  .mode-card.tono-principal p { color: #e0f2fe; }
+
+  /* La etiqueta se apoya en el borde superior para no tapar nunca el icono. */
+  .new-pill {
+    position: absolute;
+    top: -9px;
+    right: 14px;
+    background: var(--tono-etiqueta);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 900;
+    padding: 3px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  }
+  .tono-principal .new-pill { color: #1e1b04; }
+
+  .mode-progress-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 800;
+    background: rgba(var(--tono), 0.14);
+    border: 1px solid rgba(var(--tono), 0.42);
+    color: var(--tono-texto);
+  }
+  .mode-progress-badge.completed {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(52, 211, 153, 0.55);
+    color: #6ee7b7;
+  }
+
+  /* --- Mascota con aura: portada, barra superior y ficha de perfil --- */
+  @keyframes petAuraPulse {
+    0%, 100% { opacity: 0.55; transform: scale(0.97); }
+    50% { opacity: 1; transform: scale(1.04); }
+  }
+  .splash-profile-panel {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto 24px;
+    padding: 8px 12px;
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.78);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  }
+  .splash-profile-greeting { color: #dbeafe; font-size: 0.9rem; font-weight: 900; overflow-wrap: anywhere; min-width: 0; }
+  .splash-profile-edit {
+    border: 1px solid rgba(245, 158, 11, 0.48);
+    border-radius: 999px;
+    padding: 8px 12px;
+    color: #fde68a;
+    background: rgba(120, 53, 15, 0.25);
+    font-weight: 900;
+    font-size: 0.78rem;
+  }
+  .splash-profile-edit:hover:not(:disabled) { background: rgba(120, 53, 15, 0.42); border-color: #fbbf24; }
+  .profile-player-name {
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: #f8fafc;
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* --- Crear y editar perfil --- */
+  .profile-card {
+    width: min(480px, 100%);
+    max-height: 92dvh;
+    overflow-y: auto;
+    margin: 0 auto;
+    padding: 22px;
+    background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 22px;
+    color: #f8fafc;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  }
+  .profile-card h2 { margin: 0 0 6px; font-size: 1.45rem; font-weight: 900; }
+  .profile-card p { color: #cbd5e1; margin: 0 0 14px; font-size: 0.88rem; line-height: 1.45; }
+  .profile-label { display: block; margin: 0 0 7px; font-size: 0.88rem; font-weight: 800; color: #e2e8f0; }
+  .profile-name-input {
+    width: 100%;
+    padding: 12px 14px;
+    margin: 0 0 16px;
+    border-radius: 12px;
+    border: 2px solid #334155;
+    background: #060913;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    text-align: center;
+    outline: none;
+  }
+  .profile-name-input:focus { border-color: var(--accent-cyan); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15); }
+  .avatar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+  .avatar-choice {
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding: 9px 4px;
+    border: 2px solid rgba(148, 163, 184, 0.25);
+    border-radius: 14px;
+    background: rgba(30, 41, 59, 0.65);
+  }
+  .avatar-choice .animal { font-size: 1.9rem; line-height: 1.2; }
+  .avatar-choice .animal-name { font-size: 0.74rem; font-weight: 800; color: #cbd5e1; }
+  .avatar-choice.selected {
+    border-color: #38bdf8;
+    background: linear-gradient(145deg, rgba(3, 105, 161, 0.55), rgba(30, 41, 59, 0.9));
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+  }
+  .btn-profile {
+    width: 100%;
+    padding: 12px 18px;
+    border: 1px solid #60a5fa;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.98rem;
+  }
+  .btn-profile:hover:not(:disabled) { filter: brightness(1.12); }
+
+  /* --- Mi perfil --- */
+  .pet-profile-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(2, 6, 23, 0.86);
+    backdrop-filter: blur(8px);
+  }
+  .pet-profile-modal.show { display: flex; }
+  .pet-profile-card {
+    width: min(1040px, 100%);
+    max-height: 93dvh;
+    overflow-y: auto;
+    background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 22px;
+    padding: 20px;
+    color: #f8fafc;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  }
+  .pet-profile-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .pet-profile-head h2 { margin: 0; font-size: 1.4rem; font-weight: 900; }
+  .pet-profile-intro { margin: 0 0 14px; color: #bdcbe0; font-size: 0.84rem; line-height: 1.45; }
+  .pet-profile-grid { display: grid; grid-template-columns: minmax(290px, 0.8fr) minmax(0, 1.2fr); gap: 16px; align-items: stretch; }
+  .pet-profile-left, .pet-profile-right {
+    background: rgba(7, 14, 29, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 18px;
+    padding: 14px;
+    min-width: 0;
+  }
+  .pet-profile-left { display: flex; flex-direction: column; gap: 10px; }
+  .pet-profile-right h3 { margin: 0 0 4px; font-size: 1.08rem; font-weight: 900; }
+  .pet-learning-intro { margin: 0 0 12px; color: #aab8ca; font-size: 0.8rem; line-height: 1.4; }
+  .pet-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    min-height: 146px;
+    padding: 18px 12px 12px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .pet-preview-name { font-size: 1.3rem; font-weight: 900; overflow-wrap: anywhere; }
+  .pet-info-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 16px;
+    background: rgba(30, 41, 59, 0.55);
+    color: #aab8ca;
+    font-size: 0.78rem;
+    line-height: 1.42;
+    text-align: left;
+  }
+  .pet-info-box strong { color: #e2e8f0; font-size: 0.92rem; }
+  .pet-info-box .pet-info-icon { font-size: 1.6rem; flex-shrink: 0; }
+  .pet-info-box.activo { border-color: rgba(251, 191, 36, 0.8); background: linear-gradient(115deg, rgba(120, 83, 10, 0.34), rgba(88, 58, 8, 0.2)); color: #fef3c7; }
+  .pet-info-box.activo strong { color: #fff; }
+  .pet-info-box:not(.activo) .pet-info-icon { filter: grayscale(0.7); opacity: 0.7; }
+  .aura-dots { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 4px; }
+  .aura-dots span { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.55); }
+  .aura-dots .actual { outline: 2px solid #fff; outline-offset: 1px; }
+  .pet-course-row { margin-top: 8px; padding: 10px 11px; border-radius: 14px; background: rgba(30, 41, 59, 0.72); }
+  .pet-course-top, .pet-course-note { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pet-course-name { font-size: 0.86rem; font-weight: 900; color: #f1f5f9; }
+  .pet-course-value { font-size: 0.8rem; font-weight: 900; color: #cbd5e1; white-space: nowrap; }
+  .pet-course-bar { height: 7px; margin-top: 7px; border-radius: 99px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
+  .pet-course-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #38bdf8, #34d399); }
+  .pet-course-note { align-items: flex-start; margin-top: 5px; font-size: 0.72rem; line-height: 1.35; color: #aab8ca; }
+  .pet-course-note strong { color: #7dd3fc; font-weight: 800; text-align: right; }
+  .pet-profile-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+  }
+  .pet-reset-hint { font-size: 0.72rem; color: #94a3b8; line-height: 1.35; }
+  .pet-reset-btn { padding: 10px 14px; border: 1px solid rgba(248, 113, 113, 0.58); background: rgba(127, 29, 29, 0.25); color: #fecaca; font-weight: 900; border-radius: 12px; }
+  .pet-reset-btn:hover:not(:disabled) { background: rgba(127, 29, 29, 0.48); border-color: #f87171; }
+  .pet-reset-confirm {
+    position: fixed;
+    inset: 0;
+    z-index: 10002;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(2, 6, 23, 0.88);
+    backdrop-filter: blur(6px);
+  }
+  .pet-reset-confirm.show { display: flex; }
+  .pet-reset-dialog {
+    width: min(400px, 100%);
+    padding: 20px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid rgba(248, 113, 113, 0.55);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    text-align: center;
+  }
+  .pet-reset-dialog h3 { margin: 0 0 8px; font-size: 1.08rem; }
+  .pet-reset-dialog p { margin: 0 0 16px; font-size: 0.86rem; color: #cbd5e1; line-height: 1.5; }
+  .pet-reset-dialog-actions { display: flex; gap: 9px; }
+  .pet-reset-dialog-actions button { flex: 1; padding: 11px; border-radius: 12px; }
+  .pet-reset-confirm-btn { background: #b91c1c; border-color: #f87171; color: #fff; }
+
+  /* --- Ventanas de resultado y de crear reto --- */
+  .victory-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 9, 19, 0.84);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .victory-modal {
+    margin: auto;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 420px;
+    max-height: 100%;
+    overflow-y: auto;
+    padding: 24px 28px;
+    background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
+    border: 1.5px solid rgba(52, 211, 153, 0.5);
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  }
+  .victory-title { font-size: 0.8rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .victory-sol { font-family: 'JetBrains Mono', monospace; font-size: 1.7rem; font-weight: 900; color: #34d399; margin: 6px 0; line-height: 1.35; word-break: break-word; }
+  .levelup-number {
+    font-size: 2.6rem;
+    font-weight: 900;
+    line-height: 1.05;
+    margin: 2px 0 6px 0;
+    background: linear-gradient(90deg, #ffffff 0%, #fde047 50%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .custom-card {
+    background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 22px;
+    padding: 22px;
+    width: 460px;
+    max-width: 100%;
+    max-height: 92dvh;
+    overflow-y: auto;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  }
+  .custom-preview-box {
+    margin: 12px 0;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(6, 9, 19, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    text-align: center;
+  }
+  .custom-preview-eq { font-family: 'JetBrains Mono', monospace; font-size: 1.2rem; font-weight: 800; color: #38bdf8; }
+  .log-math { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 800; color: #fff; line-height: 1.4; overflow-wrap: anywhere; }
+  .floating-toast.lesson {
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.97) 0%, rgba(15, 23, 42, 0.97) 100%);
+    border: 2px solid #34d399;
+    font-size: 0.94rem;
+    padding: 10px 20px;
+    box-shadow: 0 14px 32px rgba(16, 185, 129, 0.35);
+  }
+
+  /* --- Accesibilidad --- */
+  button:focus-visible, .mode-card:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+
+  @media (max-width: 900px) {
+    #splash-screen { justify-content: flex-start; padding: 16px 14px 28px 14px; }
+    .mode-cards-layout { max-width: 370px; }
+    .mode-cards-layout { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; max-width: 940px; }
+  .mode-row { display: grid; gap: 18px; width: 100%; justify-content: center; }
+  .mode-row-top, .mode-row-bottom { grid-template-columns: 1fr; }
+    .mode-card { display: flex; align-items: center; text-align: left; gap: 14px; padding: 13px 16px; }
+    .mode-card .icon { font-size: 1.8rem; margin-bottom: 0; flex-shrink: 0; }
+    .app-logo-badge { width: 68px; height: 60px; border-radius: 17px; font-size: 2.1rem; margin: 4px auto 8px auto; }
+    .app-title { font-size: 1.85rem; line-height: 1.15; text-align: center; }
+    .app-subtitle { font-size: 0.84rem; margin: 6px auto 14px auto; padding: 0 6px; }
+    .splash-profile-panel { gap: 9px; padding: 7px 10px; margin-bottom: 20px; }
+    .splash-profile-greeting { font-size: 0.8rem; }
+    .splash-profile-edit { padding: 7px 10px; font-size: 0.72rem; }
+    .profile-player-name { font-size: 0.72rem; max-width: 60px; }
+  }
+  @media (max-width: 480px) {
+    .xp-labels { justify-content: center; }
+    .xp-labels span:first-child { display: none; }
+    .profile-player-name { max-width: 48px; }
+  }
+  @media (max-width: 380px) {
+    .profile-player-name { display: none; }
+  }
+  @media (max-width: 340px) {
+    .player-profile .xp-box { display: none; }
+  }
+  @media (max-width: 760px) {
+    .profile-card { padding: 18px 15px; }
+    .pet-profile-card { padding: 14px; }
+    .pet-profile-grid { grid-template-columns: 1fr; }
+    .pet-profile-footer { align-items: stretch; flex-direction: column; }
+  }
+
+  /* =========================================================
+     FIN DEL ESTILO COMÚN — desde aquí, solo Make 24
+     ========================================================= */
+  html, body {
+    margin: 0;
+    padding: 0;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    background-color: #060913;
+    background: radial-gradient(circle at 50% 18%, #131e38 0%, #060913 78%);
+    color: var(--text-main);
+    overflow: hidden;
+    overscroll-behavior: none;
+    display: flex;
+    flex-direction: column;
+    transition: background 0.55s ease;
+  }
+
+  /* Tema especial y vibrante para Partida Sorpresa */
+  body.surprise-theme .hud-top {
+    background: rgba(34, 9, 20, 0.94);
+    border-color: rgba(251, 191, 36, 0.36);
+  }
+  body.surprise-theme .target-board-center {
+    border-color: rgba(251, 191, 36, 0.72);
+    box-shadow: 0 10px 32px rgba(225, 29, 72, 0.35), 0 0 22px rgba(251, 191, 36, 0.25);
+  }
+
+  .btn-hint:hover:not(:disabled) { border-color: #fef08a; color: #fff; }
+  .btn-surrender { background: linear-gradient(135deg, #be123c 0%, #e11d48 100%); border-color: #fda4af; color: #fff; }
+  .btn-surrender:hover:not(:disabled) { border-color: #ffe4e6; color: #fff; }
+  .btn-cifras-submit { background: linear-gradient(135deg, #059669 0%, #10b981 100%); border-color: #6ee7b7; color: #fff; }
+  .btn-cifras-submit:hover:not(:disabled) { border-color: #d1fae5; color: #fff; }
+
+  /* Arena principal */
+  .stage {
+    position: relative;
+    flex: 1;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(6px, 1.5dvh, 14px) 14px;
+  }
+
+  /* Cuenta atrás visual últimos 10 segundos (estilo EquilibraX) */
+  .final-countdown-overlay {
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 19;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
   }
 
   .target-board-center {
@@ -840,14 +1123,6 @@ html_code = r"""<!DOCTYPE html>
     max-width: 92%;
     text-align: center;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-  }
-  .floating-toast.show { opacity: 1; transform: translate(-50%, 4px); }
-  .floating-toast.lesson {
-    background: linear-gradient(135deg, rgba(6, 78, 59, 0.97) 0%, rgba(15, 23, 42, 0.97) 100%);
-    border: 2px solid #34d399;
-    font-size: 0.92rem;
-    padding: 9px 18px;
-    box-shadow: 0 14px 32px rgba(16, 185, 129, 0.35);
   }
   .floating-toast.penalty {
     background: linear-gradient(135deg, rgba(136, 19, 55, 0.97) 0%, rgba(15, 23, 42, 0.97) 100%);
@@ -1092,9 +1367,7 @@ html_code = r"""<!DOCTYPE html>
   button.num-tile { padding: 0; }
   button.tile-merged:hover:not(:disabled) { color: #1e1b04; }
   button:focus-visible { outline: 3px solid #ffffff; outline-offset: 3px; }
-  .victory-modal { max-height: 100%; overflow-y: auto; }
   .victory-strategy { display: none; text-align: left; font-size: 0.86rem; line-height: 1.45; color: #e0f2fe; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.4); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
-  .custom-card { max-height: 92dvh; overflow-y: auto; }
   .review-list { max-height: 30dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
   .review-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #334155; border-radius: 12px; }
   .review-info { flex: 1; font-family: 'JetBrains Mono', monospace; font-weight: 800; }
@@ -1127,11 +1400,6 @@ html_code = r"""<!DOCTYPE html>
     color: #1e1b04;
     border: 2px solid #fef08a;
     box-shadow: 0 10px 24px rgba(234, 179, 8, 0.42), inset 0 -3px 6px rgba(0, 0, 0, 0.25);
-  }
-
-  @keyframes balloonFloat {
-    0%, 100% { transform: translateY(0px) rotate(-2deg); }
-    50% { transform: translateY(-5px) rotate(2deg); }
   }
   .tile-neg {
     border-radius: 50% 50% 46% 46% !important;
@@ -1436,159 +1704,14 @@ html_code = r"""<!DOCTYPE html>
     z-index: 25;
     transition: transform 0.25s ease;
   }
-  .notebook-header {
-    padding: 12px 14px; font-size: 0.76rem; font-weight: 800; color: var(--text-muted);
-    text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 1px solid var(--border-subtle);
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .notebook-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 7px; }
-  .log-item { background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(148, 163, 184, 0.14); border-radius: 10px; padding: 7px 11px; }
-  .log-item.active { border-color: rgba(56, 189, 248, 0.5); background: rgba(30, 41, 59, 0.88); }
   .log-item.win-step { border-color: rgba(52, 211, 153, 0.65); background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(15, 23, 42, 0.9)); }
   .log-item.surrender-step { border-color: rgba(251, 113, 133, 0.55); background: rgba(136, 19, 55, 0.24); }
-  .log-meta { font-size: 0.7rem; color: var(--text-muted); margin-bottom: 2px; font-weight: 600; line-height: 1.3; }
-  .log-math { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 800; color: #fff; line-height: 1.4; }
   .log-formula { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: #93c5fd; margin-top: 2px; }
 
   .levelup-inline-note{margin:8px auto 0;padding:8px 12px;border:1px solid rgba(250,204,21,.55);border-radius:11px;background:rgba(120,83,10,.22);color:#fde68a;font-size:.84rem;font-weight:900;text-align:center;max-width:100%}
-  .victory-overlay {
-    position: absolute; inset: 0; background: rgba(6, 9, 19, 0.95);
-    backdrop-filter: blur(8px);
-    display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
-  }
-  .victory-modal {
-    margin: auto;
-    flex-shrink: 0;
-    background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
-    border: 1.5px solid rgba(52, 211, 153, 0.5); border-radius: 22px;
-    padding: 24px 28px; text-align: center; max-width: 420px; width: 100%;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-  }
-  .stars-row { font-size: 2.2rem; letter-spacing: 5px; margin-bottom: 8px; }
-  .victory-title { font-size: 0.8rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
-  .victory-sol { font-family: 'JetBrains Mono', monospace; font-size: 1.55rem; font-weight: 900; color: #34d399; margin: 6px 0 6px 0; line-height: 1.35; word-break: break-word; }
   .victory-expr { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: #7dd3fc; margin-bottom: 10px; }
-  .victory-stats { display: flex; justify-content: center; gap: 18px; margin: 12px 0 18px 0; font-size: 0.84rem; color: var(--text-muted); }
-  .victory-stats strong { font-family: 'JetBrains Mono', monospace; font-size: 1.02rem; font-weight: 900; color: #fbbf24; }
-
-  /* Anuncio espectacular de Subida de Nivel y Fin de Modo */
-  .levelup-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(4, 7, 16, 0.84);
-    backdrop-filter: blur(8px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 260;
-    padding: 18px;
-  }
-  .levelup-overlay.show {
-    display: flex;
-    animation: fadeInBg 0.25s ease-out;
-  }
-  @keyframes fadeInBg {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-  @keyframes popLevelBanner {
-    0% { transform: scale(0.76) translateY(22px); opacity: 0; }
-    65% { transform: scale(1.04) translateY(-4px); opacity: 1; }
-    100% { transform: scale(1) translateY(0); opacity: 1; }
-  }
-  .levelup-card {
-    position: relative;
-    background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.24) 0%, rgba(30, 27, 75, 0.96) 52%, #090e1c 100%);
-    border: 2px solid #fbbf24;
-    border-radius: 26px;
-    padding: 28px 26px 24px 26px;
-    text-align: center;
-    max-width: 420px;
-    width: 100%;
-    box-shadow: 0 26px 70px rgba(0, 0, 0, 0.82), 0 0 42px rgba(251, 191, 36, 0.35);
-    animation: popLevelBanner 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-  .levelup-ribbon {
-    display: inline-block;
-    background: linear-gradient(135deg, #f59e0b, #eab308);
-    color: #1e1b04;
-    font-size: 0.72rem;
-    font-weight: 900;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    padding: 4px 14px;
-    border-radius: 999px;
-    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
-    margin-bottom: 12px;
-  }
-  .levelup-number {
-    font-size: 2.6rem;
-    font-weight: 900;
-    line-height: 1.05;
-    margin: 2px 0 6px 0;
-    background: linear-gradient(90deg, #ffffff 0%, #fde047 50%, #38bdf8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  .levelup-rank-pill {
-    display: inline-block;
-    background: rgba(56, 189, 248, 0.16);
-    border: 1px solid rgba(56, 189, 248, 0.48);
-    color: #bae6fd;
-    font-size: 0.96rem;
-    font-weight: 800;
-    padding: 5px 16px;
-    border-radius: 12px;
-    margin-bottom: 14px;
-  }
-  .levelup-skill-box {
-    background: rgba(6, 9, 19, 0.85);
-    border: 1px solid rgba(52, 211, 153, 0.45);
-    border-radius: 14px;
-    padding: 12px 14px;
-    margin-bottom: 18px;
-  }
-  .levelup-skill-title {
-    font-size: 0.7rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.8px;
-    color: #34d399;
-    margin-bottom: 4px;
-  }
-  .levelup-skill-desc {
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: #f8fafc;
-  }
-  .mode-completed-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    margin-top: 14px;
-  }
 
   /* Modal Constructor de Mano Propia */
-  .custom-modal {
-    position: fixed;
-    inset: 0;
-    background: rgba(5, 8, 17, 0.85);
-    backdrop-filter: blur(8px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 250;
-    padding: 16px;
-  }
-  .custom-card {
-    background: linear-gradient(160deg, #131e38 0%, #090e1c 100%);
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    border-radius: 22px;
-    padding: 22px;
-    width: 450px;
-    max-width: 100%;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-  }
   .custom-grid-4 {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -1611,47 +1734,11 @@ html_code = r"""<!DOCTYPE html>
   .custom-num-input:focus {
     border-color: var(--accent-cyan);
   }
-  .custom-preview-box {
-    margin: 12px 0;
-    padding: 10px;
-    border-radius: 12px;
-    background: rgba(6, 9, 19, 0.9);
-    border: 1px solid rgba(56, 189, 248, 0.3);
-    text-align: center;
-  }
-  .custom-preview-eq {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 1.2rem;
-    font-weight: 800;
-    color: #38bdf8;
-  }
-  .custom-preview-status {
-    font-size: 0.78rem;
-    margin-top: 4px;
-    font-weight: 700;
-  }
-
-  .notebook-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(4, 7, 16, 0.58);
-    backdrop-filter: blur(2px);
-    z-index: 230;
-  }
   .notebook-backdrop.open {
     display: block;
   }
 
   @media (max-width: 900px) {
-    #splash-screen { justify-content: flex-start; padding: 16px 14px 28px 14px; }
-    .mode-cards-layout { max-width: 370px; gap: 10px; }
-    .mode-row-top, .mode-row-bottom { grid-template-columns: 1fr; gap: 10px; }
-    .mode-card { display: flex; align-items: center; text-align: left; gap: 14px; padding: 13px 16px; }
-    .mode-card .icon { font-size: 1.8rem; margin-bottom: 0; flex-shrink: 0; }
-    .app-logo-badge { width: 62px; height: 62px; font-size: 1.8rem; margin: 4px auto 8px auto; flex-shrink: 0; }
-    .app-title { font-size: 1.85rem; line-height: 1.15; text-align: center; }
-    .app-subtitle { font-size: 0.84rem; margin: 6px auto 14px auto; padding: 0 6px; }
 
     .hud-top { flex-wrap: wrap; padding: 5px 8px; gap: 5px; }
     .player-profile { width: 100%; justify-content: space-between; gap: 5px; flex-wrap: nowrap; }
@@ -1749,6 +1836,81 @@ html_code = r"""<!DOCTYPE html>
       padding: 12px 12px 24px 12px;
     }
   }
+
+  .app-logo-badge { font-size: 2.2rem; }
+
+  /* Avatar con aura (portada y barra superior) */
+  .splash-profile-avatar, .profile-avatar-btn {
+    position: relative;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 0;
+    background: radial-gradient(circle at 30% 25%, #334155, #0f172a);
+    font-size: 1.55rem;
+    line-height: 1;
+    box-shadow: 0 0 14px color-mix(in srgb, var(--pet-aura, #38bdf8) 40%, transparent);
+  }
+  .splash-profile-avatar::before, .profile-avatar-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid var(--pet-aura, #38bdf8);
+    border-radius: 50%;
+    animation: petAuraPulse 2.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .splash-profile-avatar[data-crown="true"]::after, .profile-avatar-btn[data-crown="true"]::after {
+    content: "👑";
+    position: absolute;
+    left: 50%;
+    top: -12px;
+    transform: translateX(-50%);
+    font-size: 14px;
+    filter: drop-shadow(0 2px 3px #000);
+  }
+  .profile-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(2, 6, 23, 0.86);
+    backdrop-filter: blur(8px);
+  }
+  .profile-modal.show { display: flex; }
+  .profile-evolution { color: #fde68a; font-size: 0.78rem; font-weight: 800; margin: 0 0 12px; }
+  .profile-actions { display: flex; gap: 10px; }
+  .profile-cancel { flex: 1; border-radius: 14px; background: #334155; border-color: #64748b; }
+
+  /* Mascota grande de la ficha */
+  .pet-avatar-aura-wrap { position: relative; flex: 0 0 104px; width: 104px; height: 104px; display: grid; place-items: center; }
+  .pet-avatar-aura-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid var(--pet-profile-aura, #38bdf8);
+    box-shadow: 0 0 18px var(--pet-profile-aura, #38bdf8), inset 0 0 12px color-mix(in srgb, var(--pet-profile-aura, #38bdf8) 35%, transparent);
+    animation: petAuraPulse 2.8s ease-in-out infinite;
+  }
+  .pet-preview-avatar { position: relative; z-index: 1; font-size: 4rem; line-height: 1; }
+  .pet-master-crown { position: absolute; z-index: 3; top: -15px; left: 50%; transform: translateX(-50%); font-size: 1.8rem; line-height: 1; display: none; }
+  .pet-avatar-aura-wrap.is-master .pet-master-crown { display: block; }
+  @media (max-width: 900px) {
+    .app-logo-badge { font-size: 1.85rem; }
+    .splash-profile-avatar, .profile-avatar-btn { flex-basis: 36px; width: 36px; height: 36px; font-size: 1.3rem; }
+  }
+  @media (max-width: 520px) {
+    .formula-keypad { display: grid; grid-template-columns: repeat(4, 1fr); }
+    .fkey-btn { min-width: 0; padding: 0 4px; font-size: 0.95rem; }
+  }
 </style>
 </head>
 <body>
@@ -1758,21 +1920,18 @@ html_code = r"""<!DOCTYPE html>
   <div id="splash-screen" role="dialog" aria-modal="true" aria-labelledby="splash-title-el">
     <div class="app-logo-badge">24</div>
     <h1 class="app-title" id="splash-title-el">Make 24</h1>
-    <p class="app-subtitle">Combina todas las fichas numéricas con las operaciones (+, −, ×, ÷) para conseguir 24 o otro objetivo</p>
-
+    <p class="app-subtitle">Combina todas las fichas numéricas con las operaciones (+, −, ×, ÷) para conseguir 24 u otro objetivo</p>
 
     <section class="splash-profile-panel" aria-label="Mi perfil de jugador">
-      <div class="splash-profile-avatar" id="splash-profile-avatar" data-stage="1">🦊</div>
-      <div class="splash-profile-main">
-        <div class="splash-profile-greeting" id="splash-profile-name">¡Qué bien tenerte aquí!</div>
-      </div>
+      <div class="splash-profile-avatar" id="splash-profile-avatar">🦊</div>
+      <div class="splash-profile-greeting" id="splash-profile-name">¡Qué bien tenerte aquí!</div>
       <button type="button" class="splash-profile-edit" id="btn-splash-edit-profile">👤 Mi perfil</button>
     </section>
 
     <div class="mode-cards-layout" id="splash-mode-cards">
       <!-- Fila superior (3 tarjetas — Progresión principal) -->
       <div class="mode-row mode-row-top">
-        <div class="mode-card mode-academy" data-splash-mode="academy" role="button" tabindex="0">
+        <div class="mode-card tono-verde" data-splash-mode="academy" role="button" tabindex="0">
           <span class="new-pill">EMPIEZA AQUÍ</span>
           <div class="icon">🎓</div>
           <div>
@@ -1782,7 +1941,7 @@ html_code = r"""<!DOCTYPE html>
           </div>
         </div>
 
-        <div class="mode-card mode-main" data-splash-mode="classic" role="button" tabindex="0">
+        <div class="mode-card tono-principal" data-splash-mode="classic" role="button" tabindex="0">
           <span class="new-pill">MODO PRINCIPAL</span>
           <div class="icon">🚀</div>
           <div>
@@ -1791,7 +1950,7 @@ html_code = r"""<!DOCTYPE html>
           </div>
         </div>
 
-        <div class="mode-card mode-formula" data-splash-mode="formula" role="button" tabindex="0">
+        <div class="mode-card tono-ambar" data-splash-mode="formula" role="button" tabindex="0">
           <span class="new-pill">TECLADO</span>
           <div class="icon">⌨️</div>
           <div>
@@ -1803,7 +1962,7 @@ html_code = r"""<!DOCTYPE html>
 
       <!-- Fila inferior (3 tarjetas — Objetivo Variable, Mano Propia y MAKE ??? último) -->
       <div class="mode-row mode-row-bottom">
-        <div class="mode-card mode-variable" data-splash-mode="variable" role="button" tabindex="0">
+        <div class="mode-card tono-violeta" data-splash-mode="variable" role="button" tabindex="0">
           <span class="new-pill">MODO DUAL</span>
           <div class="icon">🎲</div>
           <div>
@@ -1822,13 +1981,13 @@ html_code = r"""<!DOCTYPE html>
           </div>
         </div>
 
-        <div class="mode-card mode-cifras" data-splash-mode="cifras" role="button" tabindex="0">
+        <div class="mode-card tono-rosa" data-splash-mode="cifras" role="button" tabindex="0">
           <span class="new-pill">6 FICHAS</span>
           <div class="icon">🔢</div>
           <div>
             <h3>MAKE ???</h3>
             <p>Meta 1-999 con 6 fichas (1-99)<br>¡Usa todas y acércate al máximo!</p>
-            <div class="mode-progress-badge cifras-badge" id="splash-cifras-progress">Ronda 1 · Nivel 1</div>
+            <div class="mode-progress-badge" id="splash-cifras-progress">Ronda 1 · Nivel 1</div>
           </div>
         </div>
       </div>
@@ -1890,7 +2049,7 @@ html_code = r"""<!DOCTYPE html>
       </div>
       <button type="button" class="btn-secondary-modal" id="btn-random-custom" style="width:100%;margin:4px 0 10px;">🎲 Operación aleatoria</button>
       <div class="custom-preview-box">
-        <div class="custom-preview-eq" id="custom-preview-eq">[3, 3, 8, 8] → 24</div>
+        <div class="custom-preview-eq" id="custom-preview-eq">3 · 3 · 8 · 8 → 24</div>
         <div class="custom-preview-status" id="custom-preview-status" style="color:#34d399;">✅ Tiene solución exacta</div>
       </div>
       <button class="btn-continue" id="btn-apply-custom">🚀 Cargar en la Mesa</button>
@@ -1904,52 +2063,48 @@ html_code = r"""<!DOCTYPE html>
     <div class="profile-card">
       <div style="font-size:2.4rem; margin-bottom:5px;" id="profile-preview-avatar">🦊</div>
       <h2 id="profile-modal-title">¡Crea tu perfil!</h2>
-      <p id="profile-modal-copy">Elige un nombre y una mascota para acompañarte en tus retos.</p>
-      <div class="profile-game-intro">
-        <div class="profile-game-intro-title">🎯 ¡Tu aventura en Make 24!</div>
-        <p>Combina los cuatro números usando operaciones matemáticas para alcanzar el objetivo. Supera retos, descubre nuevas formas de resolverlos y haz evolucionar a tu mascota mientras aprendes.</p>
-      </div>
-      <label for="profile-name-input" style="display:block;text-align:left;font-weight:800;font-size:.85rem;">Tu nombre o apodo</label>
-      <input id="profile-name-input" class="profile-name-input" maxlength="18" autocomplete="nickname" placeholder="Máximo 18 caracteres" />
-      <div style="text-align:left;font-weight:800;font-size:.85rem;">Elige tu mascota</div>
-      <div class="avatar-options" id="avatar-options">
-        <button type="button" class="avatar-choice selected" data-avatar="🦊"><span class="avatar-animal-emoji">🦊</span><span class="avatar-animal-name">Zorro</span></button>
-        <button type="button" class="avatar-choice" data-avatar="🐼"><span class="avatar-animal-emoji">🐼</span><span class="avatar-animal-name">Panda</span></button>
-        <button type="button" class="avatar-choice" data-avatar="🦉"><span class="avatar-animal-emoji">🦉</span><span class="avatar-animal-name">Búho</span></button>
-        <button type="button" class="avatar-choice" data-avatar="🐱"><span class="avatar-animal-emoji">🐱</span><span class="avatar-animal-name">Gato</span></button>
-        <button type="button" class="avatar-choice" data-avatar="🐸"><span class="avatar-animal-emoji">🐸</span><span class="avatar-animal-name">Rana</span></button>
-        <button type="button" class="avatar-choice" data-avatar="🐯"><span class="avatar-animal-emoji">🐯</span><span class="avatar-animal-name">Tigre</span></button>
-        <button type="button" class="avatar-choice" data-avatar="🐰"><span class="avatar-animal-emoji">🐰</span><span class="avatar-animal-name">Conejo</span></button>
-        <button type="button" class="avatar-choice" data-avatar="🐵"><span class="avatar-animal-emoji">🐵</span><span class="avatar-animal-name">Mono</span></button>
+      <p id="profile-modal-copy">Elige un apodo y una mascota para tus retos.</p>
+      <label for="profile-name-input" class="profile-label">Tu nombre o apodo</label>
+      <input id="profile-name-input" class="profile-name-input" maxlength="18" autocomplete="nickname" placeholder="Por ejemplo, Alex" />
+      <div class="profile-label">Elige tu mascota</div>
+      <div class="avatar-grid" id="avatar-options">
+        <button type="button" class="avatar-choice selected" data-avatar="🦊"><span class="animal">🦊</span><span class="animal-name">Zorro</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🐼"><span class="animal">🐼</span><span class="animal-name">Panda</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🦉"><span class="animal">🦉</span><span class="animal-name">Búho</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🐱"><span class="animal">🐱</span><span class="animal-name">Gato</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🐸"><span class="animal">🐸</span><span class="animal-name">Rana</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🐯"><span class="animal">🐯</span><span class="animal-name">Tigre</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🐰"><span class="animal">🐰</span><span class="animal-name">Conejo</span></button>
+        <button type="button" class="avatar-choice" data-avatar="🐵"><span class="animal">🐵</span><span class="animal-name">Mono</span></button>
       </div>
       <div class="profile-evolution" id="profile-evolution">🌱 Tu mascota crecerá contigo al subir de nivel.</div>
-      <div class="profile-actions"><button type="button" class="profile-cancel" id="profile-cancel" style="display:none;">Cancelar</button><button type="button" class="profile-save" id="profile-save">¡Empezar!</button></div>
+      <div class="profile-actions"><button type="button" class="profile-cancel" id="profile-cancel" style="display:none;">Cancelar</button><button type="button" class="btn-profile" id="profile-save">¡Empezar! 🚀</button></div>
     </div>
   </div>
 
   <!-- FICHA COMPLETA DE PERFIL, COMO EN EQUILIBRAX -->
   <div class="pet-profile-modal" id="pet-profile-modal" role="dialog" aria-modal="true" aria-labelledby="pet-profile-title">
     <div class="pet-profile-card">
-      <div class="pet-profile-head"><h2 id="pet-profile-title">👤 Mi perfil</h2><button class="pet-profile-close" id="btn-close-pet-profile" type="button">Cerrar ✕</button></div>
+      <div class="pet-profile-head"><h2 id="pet-profile-title">👤 Mi perfil</h2><button id="btn-close-pet-profile" type="button">Cerrar ✕</button></div>
       <p class="pet-profile-intro">Tu mascota evoluciona contigo: consigue las 5 auras y desbloquea la corona de maestro en el nivel 5.</p>
       <div class="pet-profile-grid">
         <section class="pet-profile-left">
           <div class="pet-preview"><div class="pet-avatar-aura-wrap" id="pet-profile-aura-wrap"><span class="pet-preview-avatar" id="pet-profile-avatar">🦊</span><span class="pet-master-crown" id="pet-profile-crown" aria-label="Corona de maestro" title="Corona de maestro">👑</span></div><strong class="pet-preview-name" id="pet-profile-name">Jugador</strong></div>
-          <button type="button" class="pet-profile-edit-btn" id="btn-edit-from-pet-profile">✏️ Editar nombre y mascota</button>
-          <div class="pet-evolution-box" id="pet-evolution-detail">🌱 Tu mascota irá ganando aura al subir de nivel.</div>
-          <div class="pet-master-info" id="pet-master-info" role="status" aria-live="polite">👑 <strong>Corona de maestro</strong><br>Se desbloquea al alcanzar el <strong>nivel 5</strong>, junto con la quinta y última aura.</div>
+          <button type="button" class="btn-profile" id="btn-edit-from-pet-profile">✏️ Editar nombre y mascota</button>
+          <div class="pet-info-box activo" id="pet-evolution-detail"></div>
+          <div class="pet-info-box" id="pet-master-info" role="status" aria-live="polite"></div>
         </section>
         <section class="pet-profile-right" aria-labelledby="pet-learning-title">
           <h3 id="pet-learning-title">📚 Mi recorrido de aprendizaje</h3><p class="pet-learning-intro">Tu progreso, nivel y modos completados.</p>
-          <div class="pet-level-progress"><div class="pet-level-progress-top"><span id="pet-level-label">⭐ Nivel 1</span><span id="pet-level-xp">0 / 250 XP</span></div><div class="pet-course-bar"><span id="pet-level-xp-fill" style="width:0%"></span></div></div>
+          <div class="pet-course-row"><div class="pet-course-top"><span class="pet-course-name" id="pet-level-label">⭐ Nivel 1</span><span class="pet-course-value" id="pet-level-xp">0 / 250 XP</span></div><div class="pet-course-bar"><span id="pet-level-xp-fill" style="width:0%"></span></div></div>
           <div id="pet-curriculum-progress"></div>
         </section>
       </div>
-      <div class="pet-profile-footer"><span class="pet-reset-hint">Tu nombre y mascota se conservarán si reinicias el progreso.</span><button type="button" class="pet-profile-reset-btn" id="btn-open-profile-reset">↻ Reiniciar todos los puntos</button></div>
+      <div class="pet-profile-footer"><span class="pet-reset-hint">Tu nombre y mascota se conservarán si reinicias el progreso.</span><button type="button" class="pet-reset-btn" id="btn-open-profile-reset">↻ Reiniciar todos los puntos</button></div>
     </div>
   </div>
   <div class="pet-reset-confirm" id="pet-reset-confirm" role="dialog" aria-modal="true" aria-labelledby="pet-reset-title">
-    <div class="pet-reset-dialog"><h3 id="pet-reset-title">⚠️ ¿Reiniciar tu progreso?</h3><p>Volverás al nivel 1 y perderás XP, racha, retos resueltos y avance de Academia y MAKE ???. Tu nombre y mascota se conservarán.</p><div class="pet-reset-dialog-actions"><button type="button" class="pet-reset-cancel" id="btn-cancel-profile-reset">Cancelar</button><button type="button" class="pet-reset-confirm-btn" id="btn-confirm-profile-reset">Sí, reiniciar</button></div></div>
+    <div class="pet-reset-dialog"><h3 id="pet-reset-title">⚠️ ¿Reiniciar tu progreso?</h3><p>Volverás al nivel 1 y perderás XP, racha, retos resueltos y avance de Academia y MAKE ???. Tu nombre y mascota se conservarán.</p><div class="pet-reset-dialog-actions"><button type="button" id="btn-cancel-profile-reset">Cancelar</button><button type="button" class="pet-reset-confirm-btn" id="btn-confirm-profile-reset">Sí, reiniciar</button></div></div>
   </div>
 
   <!-- HUD SUPERIOR -->
@@ -2054,7 +2209,7 @@ html_code = r"""<!DOCTYPE html>
               autocorrect="off"
               autocapitalize="off"
               spellcheck="false"
-              placeholder="Ej: (6 + 6) * 2 o 6+6+6+6"
+              placeholder="Ej: (6+6)×2"
             />
             <button type="button" id="btn-check-formula" class="btn-check-formula">Comprobar ✓</button>
           </div>
@@ -2183,7 +2338,7 @@ html_code = r"""<!DOCTYPE html>
       tip: "Las fichas rojas son globos negativos. Restar un globo negativo suma: 20 − (−4) = 24.",
       target: 24,
       hand: [5, 4, 2, 6],
-      steps: ["2 − 6 = -4", "5 × 4 = 20", "20 − (-4) = 24"],
+      steps: ["2 − 6 = −4", "5 × 4 = 20", "20 − (−4) = 24"],
       formula: "5 × 4 − (2 − 6)"
     },
     {
@@ -2633,6 +2788,10 @@ html_code = r"""<!DOCTYPE html>
   }
 
   function formatNumber(val) {
+    if (val < 0) {
+      const abs = formatNumber(-val);
+      return abs === '0' ? abs : '−' + abs;
+    }
     if (Math.abs(val - Math.round(val)) < 1e-7) return String(Math.round(val));
     for (const den of [2, 3, 4, 5, 6, 7, 8, 9, 10, 12]) {
       const num = val * den;
@@ -3109,6 +3268,7 @@ html_code = r"""<!DOCTYPE html>
   let timeoutHandledForRound = -1;
   let pendingLevelUp = null;
   let isAdvancingRound = false;
+  let isMerging = false; // evita que un doble toque combine dos veces las mismas fichas
   let victoryOverlayTimer = null;
   let victoryOverlayShownRound = -1;
   let victoryOverlayScheduledRound = -1;
@@ -3468,12 +3628,11 @@ html_code = r"""<!DOCTYPE html>
     if (nameEl) nameEl.textContent = profile.playerName || 'Jugador';
     const level = Math.max(1, Number(profile.level) || 1);
     const aura = PET_AURA_COLORS[Math.min(5, level)] || PET_AURA_COLORS[1];
-    btn.dataset.stage = level >= 5 ? 3 : level >= 3 ? 2 : 1;
     btn.style.setProperty('--pet-aura', aura.color);
     btn.dataset.crown = level >= 5 ? 'true' : 'false';
     btn.title = `${profile.playerName || 'Mi perfil'} · Nivel ${level} · Aura ${aura.name}${level >= 5 ? ' · Corona' : ''}`;
     const evolution = document.getElementById('profile-evolution');
-    if (evolution) evolution.textContent = level >= 5 ? '👑 ¡Corona de maestro desbloqueada! quinta aura.' : `✨ Aura ${aura.name} · Nivel ${level}. La corona se desbloquea en el nivel 5.`;
+    if (evolution) evolution.textContent = level >= 5 ? '👑 ¡Corona de maestro desbloqueada!' : `✨ Aura ${aura.name} · Nivel ${level}. La corona se desbloquea en el nivel 5.`;
   }
 
   const PET_AURA_COLORS = {
@@ -3488,22 +3647,21 @@ html_code = r"""<!DOCTYPE html>
     const host=document.getElementById('pet-curriculum-progress'); if(!host) return;
     const cifraDone=Math.max(0,(profile.cifrasLevel-1)*CIFRAS_ROUNDS_PER_LEVEL+(profile.cifrasRound-1));
     const rows=[
-      {name:'🎓 Academia Guiada 24',value:profile.academyIdx,total:ACADEMY_LESSONS.length,detail:profile.academyIdx>=ACADEMY_LESSONS.length?'Recorrido completado':'En curso: '+Math.min(profile.academyIdx+1,ACADEMY_LESSONS.length)+' de '+ACADEMY_LESSONS.length,extra:profile.academyIdx>=ACADEMY_LESSONS.length?'¡Completada!':'Siguiente lección'},
+      {name:'🎓 Academia Guiada 24',value:profile.academyIdx,total:ACADEMY_LESSONS.length,detail:profile.academyIdx>=ACADEMY_LESSONS.length?'Recorrido completado':'En curso: '+Math.min(profile.academyIdx+1,ACADEMY_LESSONS.length)+' de '+ACADEMY_LESSONS.length,extra:profile.academyIdx>=ACADEMY_LESSONS.length?'¡Completada!':ACADEMY_LESSONS[profile.academyIdx].title.replace(/^\d+\.\s*/,'')},
       {name:'🚀 Campaña clásica 24',value:Math.max(0,profile.level-1),total:20,detail:`Nivel actual ${profile.level} · progresión continua`,extra:'Campaña infinita'},
       {name:'🔢 MAKE ???',value:cifraDone,total:Math.max(CIFRAS_ROUNDS_PER_LEVEL*5,profile.cifrasLevel*CIFRAS_ROUNDS_PER_LEVEL),detail:`Nivel ${profile.cifrasLevel} · ronda ${profile.cifrasRound}/${CIFRAS_ROUNDS_PER_LEVEL}`,extra:'Retos de cifras'},
-      {name:'⌨️ Expresión directa 24',value:profile.mode==='formula'?1:0,total:1,detail:profile.mode==='formula'?'Modo practicado':'Disponible para practicar',extra:'Taller simbólico'},
-      {name:'🎲 Objetivo variable',value:profile.mode==='variable'?1:0,total:1,detail:profile.mode==='variable'?'Modo practicado':'Disponible para practicar',extra:'Objetivo variable'}
+      {name:'⌨️ Expresión directa 24',value:profile.mode==='formula'?1:0,total:1,detail:profile.mode==='formula'?'Modo practicado':'Disponible para practicar',extra:'Escribe la fórmula'},
+      {name:'🎲 Objetivo variable',value:profile.mode==='variable'?1:0,total:1,detail:profile.mode==='variable'?'Modo practicado':'Disponible para practicar',extra:'La meta cambia'}
     ];
     host.innerHTML=rows.map(r=>{const pct=Math.max(0,Math.min(100,(r.value/Math.max(1,r.total))*100));const shown=r.total===1?(r.value?'Practicado':'—'):`${Math.min(r.value,r.total)}/${r.total}`;return `<div class="pet-course-row"><div class="pet-course-top"><span class="pet-course-name">${r.name}</span><span class="pet-course-value">${shown}</span></div><div class="pet-course-bar"><span style="width:${pct}%"></span></div><div class="pet-course-note"><span>${r.detail}</span><strong>${r.extra}</strong></div></div>`;}).join('');
   }
   function renderPetProfile(){
-    const avatar=document.getElementById('pet-profile-avatar'),name=document.getElementById('pet-profile-name'),rank=document.getElementById('pet-profile-rank');
+    const avatar=document.getElementById('pet-profile-avatar'),name=document.getElementById('pet-profile-name');
     const auraWrap=document.getElementById('pet-profile-aura-wrap');const crown=profile.level>=5;
-    const stage=crown?3:profile.level>=5?2:1;const aura=getPetAura();
-    if(avatar){avatar.textContent=profile.avatar||'🦊';avatar.dataset.stage=String(stage);avatar.style.textShadow=`0 0 18px ${aura.color}`;}
+    const aura=getPetAura();
+    if(avatar){avatar.textContent=profile.avatar||'🦊';}
     if(auraWrap){auraWrap.style.setProperty('--pet-profile-aura',crown?'#facc15':aura.color);auraWrap.classList.toggle('is-master',crown);}
     if(name) name.textContent=profile.playerName||'Jugador';
-    if(rank) rank.textContent=`${RANKS[Math.min(RANKS.length-1,profile.level-1)]} · Nivel ${profile.level}`;
     const levelLabel=document.getElementById('pet-level-label'),levelXp=document.getElementById('pet-level-xp'),levelFill=document.getElementById('pet-level-xp-fill');
     const goal=pointsForNextLevel(profile.level),currentXp=Math.max(0,Number(profile.xp)||0);
     if(levelLabel)levelLabel.textContent=`⭐ Nivel ${profile.level}`;
@@ -3511,11 +3669,20 @@ html_code = r"""<!DOCTYPE html>
     if(levelFill)levelFill.style.width=`${Math.min(100,(currentXp/Math.max(1,goal))*100)}%`;
 
     const evo=document.getElementById('pet-evolution-detail');
-    if(evo){const auraDots=Object.entries(PET_AURA_COLORS).map(([lvl,c])=>`<span title="Nivel ${lvl}: ${c.name}" style="display:inline-block;width:12px;height:12px;border-radius:50%;margin:2px;background:${c.color};border:1px solid #ffffff88;${Number(lvl)===Math.min(5,profile.level)?'outline:2px solid white;outline-offset:2px;':''}"></span>`).join('');evo.innerHTML=`<strong>✨ Aura ${aura.name}</strong><br><span style="display:block;margin:5px 0">${auraDots}</span>${crown?'Has conseguido las 5 auras y la corona de maestro.':'Hay 5 auras, una por nivel. Al alcanzar el nivel 5 consigues también la corona de maestro.'}`;}
-    const masterInfo=document.getElementById('pet-master-info');
-    if(masterInfo){masterInfo.classList.toggle('is-unlocked',crown);masterInfo.innerHTML=crown?'👑 <strong>¡Corona de maestro conseguida!</strong><br>Has alcanzado el <strong>nivel 5</strong>: has conseguido la quinta aura y la corona de maestro.':'👑 <strong>Corona de maestro</strong><br>Se desbloquea al alcanzar el <strong>nivel 5</strong>. Ahora estás en el nivel <strong>'+profile.level+'</strong>. ¡Te quedan '+Math.max(0,5-profile.level)+' niveles para conseguirla!';}
-    const xp=document.getElementById('pet-stat-xp'),solved=document.getElementById('pet-stat-solved'),streak=document.getElementById('pet-stat-streak');
-    if(xp)xp.textContent=String(profile.xp);if(solved)solved.textContent=String(profile.solvedCount);if(streak)streak.textContent=String(profile.streak);
+    if (evo) {
+      const actual = Math.min(5, profile.level);
+      const auraDots = Object.entries(PET_AURA_COLORS).map(([lvl, c]) =>
+        `<span title="Nivel ${lvl}: ${c.name}" class="${Number(lvl) === actual ? 'actual' : ''}" style="background:${c.color}"></span>`).join('');
+      evo.innerHTML = `<span class="pet-info-icon">✨</span><div><strong>Aura ${aura.name}</strong><div class="aura-dots">${auraDots}</div>Cambia de color en cada nivel · ${actual} de 5</div>`;
+    }
+    const masterInfo = document.getElementById('pet-master-info');
+    if (masterInfo) {
+      const faltan = 5 - profile.level;
+      masterInfo.classList.toggle('activo', crown);
+      masterInfo.innerHTML = `<span class="pet-info-icon">👑</span><div><strong>Corona de maestro</strong><br>${crown
+        ? '¡Conseguida! Ya la lleva tu mascota.'
+        : `Se desbloquea en el nivel 5. ${faltan === 1 ? 'Te queda 1 nivel.' : `Te quedan ${faltan} niveles.`}`}</div>`;
+    }
     renderPetCurriculumProgress();updatePlayerProfileDisplay();updateSplashProfilePanel();
   }
   function openPetProfile(){renderPetProfile();document.getElementById('pet-profile-modal').classList.add('show');}
@@ -3535,8 +3702,8 @@ html_code = r"""<!DOCTYPE html>
     const input = document.getElementById('profile-name-input');
     input.value = profile.playerName || '';
     document.getElementById('profile-modal-title').textContent = profile.profileCreated ? 'Tu perfil' : '¡Crea tu perfil!';
-    document.getElementById('profile-modal-copy').textContent = profile.profileCreated ? 'Puedes cambiar tu nombre o mascota cuando quieras. Tu progreso no se modifica.' : 'Elige un nombre y una mascota para acompañarte en tus retos.';
-    document.getElementById('profile-save').textContent = profile.profileCreated ? 'Guardar cambios' : '¡Empezar!';
+    document.getElementById('profile-modal-copy').textContent = profile.profileCreated ? 'Puedes cambiar tu nombre o mascota cuando quieras. Tu progreso no se modifica.' : 'Elige un apodo y una mascota. Combina números para llegar al objetivo y haz evolucionar a tu mascota mientras aprendes.';
+    document.getElementById('profile-save').textContent = profile.profileCreated ? 'Guardar cambios' : '¡Empezar! 🚀';
     document.getElementById('profile-cancel').style.display = profile.profileCreated ? 'block' : 'none';
     document.querySelectorAll('.avatar-choice').forEach(b => b.classList.toggle('selected', b.dataset.avatar === selectedPlayerAvatar));
     document.getElementById('profile-preview-avatar').textContent = selectedPlayerAvatar;
@@ -3822,7 +3989,7 @@ html_code = r"""<!DOCTYPE html>
   }
 
   function undoStep() {
-    if (history.length === 0 || roundCompleted || surrendered || isDirectEntryMode()) return;
+    if (history.length === 0 || isMerging || roundCompleted || surrendered || isDirectEntryMode()) return;
     clearHint();
     const last = history.pop();
     tiles = last.snapshot.map(t => ({ ...t }));
@@ -3876,7 +4043,7 @@ html_code = r"""<!DOCTYPE html>
           return;
         }
         spendXP(hintCost);
-    if (!isCustomHandMode) { addToReview('Usó una pista'); saveProgress(); updateReviewButton(); }
+        if (!isCustomHandMode) { addToReview('Usó una pista'); saveProgress(); updateReviewButton(); }
         showToast("💡 Pista activada", 'penalty', 2000);
       }
       const hb = document.getElementById('hint-banner');
@@ -4337,6 +4504,7 @@ html_code = r"""<!DOCTYPE html>
   }
 
   function executeMerge(uidA, uidB, op) {
+    if (isMerging) return;
     const idxA = tiles.findIndex(t => t.uid === uidA);
     const idxB = tiles.findIndex(t => t.uid === uidB);
     if (idxA === -1 || idxB === -1 || idxA === idxB) return;
@@ -4360,7 +4528,12 @@ html_code = r"""<!DOCTYPE html>
     const desc = `${tileA.label} ${opSym} ${tileB.label} = ${formatNumber(resVal)}`;
     const formulaDesc = `${combinedExpr} = ${formatNumber(resVal)}`;
 
+    const mergeRound = roundTransitionId;
+    isMerging = true;
     animateTileMerge(uidA, uidB, (impactX, impactY) => {
+      isMerging = false;
+      // La ronda terminó o cambió mientras volaba la ficha: no tocar la nueva mano.
+      if (mergeRound !== roundTransitionId || roundCompleted || surrendered) { renderAll(); return; }
       history.push({
         snapshot: tiles.map(t => ({ ...t })),
         desc,
@@ -4788,12 +4961,6 @@ html_code = r"""<!DOCTYPE html>
     return !document.getElementById('splash-screen').classList.contains('hidden');
   }
 
-  function renderSplashPhaseStrip() {
-    // La dificultad inicial ya no es seleccionable por el alumno.
-    const strip = document.getElementById('splash-phase-strip');
-    if (strip) strip.remove();
-  }
-
   function openSplashScreen() {
     // Salir al menú no permite repetir (y volver a puntuar) un reto terminado.
     if (pendingAdvance === 'academy') {
@@ -4819,7 +4986,6 @@ html_code = r"""<!DOCTYPE html>
     stopSurpriseRushMusic();
     document.getElementById('victory-overlay').style.display = 'none';
     document.getElementById('mode-completed-overlay').classList.remove('show');
-    renderSplashPhaseStrip();
     updateSplashProgressBadges();
     document.getElementById('splash-screen').classList.remove('hidden');
     sfx.pop();
@@ -4843,21 +5009,26 @@ html_code = r"""<!DOCTYPE html>
     startNewRound();
   }
 
+  // null si el campo está vacío o fuera de rango (así se puede borrar y volver a escribir)
+  function readCustomField(id) {
+    const el = document.getElementById(id);
+    const n = Number(el.value);
+    return el.value !== '' && Number.isInteger(n) && n >= Number(el.min) && n <= Number(el.max) ? n : null;
+  }
+
   function previewCustomHand() {
-    const nums = [1, 2, 3, 4].map(i => {
-      const el=document.getElementById('cust-n'+i);
-      const raw=parseInt(el.value,10);
-      const v=Math.max(1,Math.min(9,Number.isFinite(raw)?raw:1));
-      el.value=v; el.min=1; el.max=9;
-      return v;
-    });
-    const targetEl=document.getElementById('cust-target');
-    const tgt=Math.max(1,Math.min(100,parseInt(targetEl.value,10)||24));
-    targetEl.value=tgt;
+    const nums = [1, 2, 3, 4].map(i => readCustomField('cust-n' + i));
+    const tgt = readCustomField('cust-target');
     const prevEq=document.getElementById('custom-preview-eq');
     const prevSt=document.getElementById('custom-preview-status');
     const applyBtn=document.getElementById('btn-apply-custom');
-    prevEq.textContent=`[${nums.join(', ')}] → ${tgt}`;
+    prevEq.textContent=`${nums.map(n=>n??'?').join(' · ')} → ${tgt??'?'}`;
+    if (tgt === null || nums.includes(null)) {
+      prevSt.style.color='#fde047';
+      prevSt.textContent='✏️ Fichas del 1 al 9 y objetivo del 1 al 100';
+      applyBtn.disabled=true;
+      return;
+    }
     const plans=findBestPlans(nums.map((v,idx)=>({uid:idx,value:v,label:String(v),expr:String(v),origin:'base'})),tgt,{},1);
     if(plans.length>0){
       prevSt.style.color='#34d399';
@@ -4899,7 +5070,9 @@ html_code = r"""<!DOCTYPE html>
   }
 
   ['cust-n1', 'cust-n2', 'cust-n3', 'cust-n4', 'cust-target'].forEach(id => {
-    document.getElementById(id).addEventListener('input', previewCustomHand);
+    const field = document.getElementById(id);
+    field.addEventListener('input', previewCustomHand);
+    field.addEventListener('focus', () => field.select());
   });
 
   document.getElementById('btn-random-custom').addEventListener('click', generateRandomCustomHand);
@@ -5136,6 +5309,14 @@ html_code = r"""<!DOCTYPE html>
   window.addEventListener('resize', checkResponsive);
 
   window.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const reset = document.getElementById('pet-reset-confirm');
+      if (reset.classList.contains('show')) reset.classList.remove('show');
+      else if (document.getElementById('pet-profile-modal').classList.contains('show')) closePetProfile();
+      else if (profile.profileCreated) document.getElementById('profile-modal').classList.remove('show');
+      document.getElementById('custom-modal').style.display = 'none';
+      return;
+    }
     if (isProfileOpen()) return; // con el perfil abierto no se juega
     if (e.key === 'Enter' && e.repeat) { e.preventDefault(); return; }
     if (e.key === 'Enter') {
@@ -5185,7 +5366,6 @@ html_code = r"""<!DOCTYPE html>
     }
   });
 
-  renderSplashPhaseStrip();
   updateProfileHUD();
   checkResponsive();
   if (!profile.profileCreated) openPlayerProfile(false);
@@ -5195,4 +5375,8 @@ html_code = r"""<!DOCTYPE html>
 </html>
 """
 
-components.html(html_code, height=820, scrolling=False)
+if hasattr(st, "iframe"):  # versiones recientes de Streamlit
+    st.iframe(html_code, height=820)
+else:
+    import streamlit.components.v1 as components
+    components.html(html_code, height=820, scrolling=False)

@@ -29,6 +29,7 @@ Reintentar una mano sirve para practicar, pero no vuelve a puntuar.
 | + − * / | Operación |
 | Retroceso | Deshacer |
 | H / S / N | Pista / Solución / Nueva mano (N no funciona en la Academia) |
+| Esc | Cerrar la ventana abierta |
 | Tab y Enter | Moverse por los botones y pulsarlos |
 
 ## Cómo ejecutarlo
